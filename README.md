@@ -4,20 +4,26 @@ Warung Komok adalah sebuah aplikasi web untuk satu warung yang memungkinkan pemb
 
 ## Persiapan
 
-1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), lalu buka dan tunggu sampai siap.
-2. Install [Git](https://git-scm.com/downloads/).
-3. Buka terminal atau PowerShell, lalu jalankan:
+1. Install WSL2 lewat **PowerShell Administrator**: `wsl --install -d Ubuntu`. Restart jika diminta, lalu buka Ubuntu dan buat akun Linux.
+2. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), lalu aktifkan integrasi **Ubuntu** di **Settings > Resources > WSL Integration**.
+3. Install [VS Code](https://code.visualstudio.com/) dan ekstensi **[WSL](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-wsl)** dari Microsoft.
+4. Buka terminal **Ubuntu**, lalu jalankan:
 
-```powershell
+```bash
+sudo apt update && sudo apt install -y git
+mkdir -p ~/projects && cd ~/projects
 git clone https://github.com/andika-123140096/Tugas-Besar-KPL-Kelompok-01.git
 cd Tugas-Besar-KPL-Kelompok-01
+code .
 ```
+
+> Agar lebih cepat, simpan project di WSL (`~/projects`), bukan di folder Windows (`/mnt/c/...`). Jalankan perintah berikut dari terminal WSL di VS Code, dalam folder project.
 
 ## Jalankan pertama kali
 
 Pastikan Docker Desktop tetap terbuka, lalu jalankan satu per satu:
 
-```powershell
+```bash
 docker compose --env-file .env.development build app
 docker compose --env-file .env.development run --rm --no-deps app composer install
 docker compose --env-file .env.development up -d
@@ -28,14 +34,14 @@ Tunggu semua perintah selesai, lalu buka **http://localhost:8080** di browser. P
 
 ## Jalankan berikutnya
 
-Buka Docker Desktop dan terminal di folder project, lalu jalankan:
+Buka Docker Desktop dan terminal WSL di folder project, lalu jalankan:
 
-```powershell
+```bash
 docker compose --env-file .env.development up -d
 ```
 
 Untuk menghentikan web:
 
-```powershell
+```bash
 docker compose --env-file .env.development down
 ```
