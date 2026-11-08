@@ -1,0 +1,2 @@
+- selalu gunakan skill frontend-design sebelum menulis kode frontend.
+- selalu gunakan tailwindcss untuk menulis kode frontend.
