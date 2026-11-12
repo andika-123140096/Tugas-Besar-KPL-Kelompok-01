@@ -1,5 +1,10 @@
 - selalu gunakan skill frontend-design sebelum menulis kode frontend.
 - selalu gunakan tailwindcss untuk menulis kode frontend.
 - sebelum mengimplementasikan atau mengubah fitur, baca `docs/design/README.md` dan dokumen desain yang terkait: `docs/design/architecture.md`, `docs/design/erd.md`, serta `docs/design/dfd.md`.
+- baca juga `docs/security/README.md` dan dokumen keamanan yang terkait: `use-cases.md`, `security-requirements.md`, `abuse-cases.md`, `risk-matrix.md`, `bug-bar.md`, `stride.md`, serta `attack-surface.md` di folder `docs/security/`.
 - ikuti desain tersebut sebagai acuan implementasi, termasuk ruang lingkup fitur, pembagian role dan hak akses, aturan bisnis, wilayah layanan, struktur data, aliran proses, serta kontrol keamanan.
-- jika pengguna memberikan keputusan baru yang mengubah desain, ikuti keputusan pengguna, perbarui dokumen desain terkait, dan catat perubahan pada riwayat keputusan di `docs/design/README.md` agar dokumentasi dan implementasi tetap konsisten.
+- terapkan security requirements yang relevan dan gunakan skenario verifikasi abuse case sebagai acuan pengujian keamanan fitur yang diubah.
+- setiap use case harus memiliki abuse case yang relevan, dan setiap abuse case harus menyebut use case sasaran serta menjelaskan hubungan penyalahgunaannya. pertahankan ID UC, AC, SR, RISK, TH, AS dan referensi elemen DFD; perbarui matriks keterlacakan di `docs/security/README.md` saat hubungan berubah.
+- jika fitur, role, aturan bisnis, data, rute, atau trust boundary berubah, sinkronkan dokumen desain dan keamanan yang terdampak. jika pengguna memberikan keputusan baru yang mengubah desain, ikuti keputusan pengguna dan catat perubahan pada riwayat keputusan di `docs/design/README.md` agar dokumentasi dan implementasi tetap konsisten.
+- bedakan kontrol yang direncanakan, diimplementasikan, dan diverifikasi. jangan menyatakan pengujian lulus atau risiko residual terverifikasi tanpa bukti. catat gap spesifikasi dan jangan menganggap nilai atau kebijakan yang belum ditetapkan sebagai keputusan yang sudah disepakati.
+- sebelum demo atau rilis, ikuti `docs/security/bug-bar.md`: temuan Critical dan High wajib diperbaiki dan diuji ulang; penundaan Medium atau Low wajib memiliki alasan, penanggung jawab, tanggal target, serta catatan penerimaan risiko.
