@@ -10,7 +10,7 @@ Folder ini berisi artefak tahap Design (SDL, Minggu 2): arsitektur, ERD, dan DFD
 | [erd.md](erd.md) | ERD, tipe kolom, constraint, indeks | Design |
 | [dfd.md](dfd.md) | DFD level 0 dan 1, trust boundary, daftar elemen untuk STRIDE | Design |
 
-Tabel STRIDE dan attack surface disimpan di `docs/security/`, bukan di folder ini.
+Artefak keamanan tahap Requirements dan Design tersedia di [README keamanan](../security/README.md): daftar use case, security requirements, abuse case, matriks risiko, bug bar, [tabel STRIDE](../security/stride.md), dan [attack surface](../security/attack-surface.md). Setiap abuse case terhubung ke use case dan kontrol yang diturunkan dari desain ini. Status kontrol masih rancangan/belum diverifikasi, bukan bukti implementasi aman.
 
 ## Sumber diagram
 
@@ -89,3 +89,5 @@ Pengaturan akun bersama berada di `/akun/*`, dengan alamat pembeli di `/akun/ala
 | 12 Nov 2026 | Ganti cakupan satu kecamatan menjadi Way Huwi, Perumnas Way Kandis, Pematang Wangi, dan Way Kandis | Keputusan setelah riset kedekatan dengan titik MBK; menggantikan keputusan wilayah tunggal sebelumnya | README.md, architecture.md, erd.md, dfd.md |
 | 12 Nov 2026 | Desa/kelurahan dipilih; wilayah administratif diturunkan server; alamat lengkap bebas wajib maksimal 255 karakter dan patokan opsional terpisah | Form alamat sederhana dengan pasangan wilayah yang konsisten | README.md, architecture.md, erd.md, dfd.md |
 | 12 Nov 2026 | Perjelas pengaturan untuk semua role: akun/keamanan bersama, alamat hanya pembeli, warung hanya owner | Menindaklanjuti pembagian halaman pengaturan | README.md, architecture.md, erd.md, dfd.md |
+| 12 Nov 2026 | Tambah baseline dokumen keamanan dengan use case turunan desain dan keterlacakan UC–AC–SR–RISK–TH–AS; format Markdown rinci proporsional | Menyambungkan use case dan abuse case sesuai arahan dosen serta keputusan pengguna | docs/security/, README.md |
+| 12 Nov 2026 | Gunakan matriks risiko 3×3 (1–2 rendah, 3–4 sedang, 6–9 tinggi); bug bar memblokir Critical/High sebelum demo/rilis, penundaan Medium/Low wajib memiliki alasan, penanggung jawab, target, dan penerimaan risiko | Metode penilaian dan batas kelulusan disepakati pengguna; risiko residual tetap estimasi sampai diuji | docs/security/risk-matrix.md, docs/security/bug-bar.md, README.md |
