@@ -1,0 +1,90 @@
+# Arsitektur Warung Komok
+
+Tahap SDL: Design (Minggu 2). Dokumen ini menunjukkan komponen, konektor, dan posisi kontrol keamanan. Sumber diagram adalah blok Mermaid di bawah, yang tampil otomatis di GitHub dan GitLab.
+
+## Diagram komponen dan konektor
+
+Aplikasi berjalan dalam 3 container: Nginx, app (PHP-FPM dan scheduler), dan MySQL.
+
+```mermaid
+flowchart LR
+    B["Browser<br/>Pengunjung, Pembeli, Staf, Owner"]
+
+    subgraph HOST["Docker Compose: 3 container"]
+        N["Container 1: Nginx<br/>HTTPS, rate limit, batas body 3 MB,<br/>nosniff untuk file"]
+
+        subgraph APP["Container 2: App (PHP-FPM + scheduler lewat supervisord)"]
+            M1["Middleware 1<br/>TrustProxies, throttle,<br/>session, CSRF"]
+            M2["Middleware 2<br/>autentikasi + cek locked_at"]
+            M3["Middleware 3<br/>role: pembeli, staf, owner"]
+            C["Controller + FormRequest<br/>validasi di server"]
+            P["Policy<br/>kepemilikan data,<br/>batas target akun"]
+            S["Service<br/>transisi status, stok,<br/>upload file, audit log, pengaturan"]
+            O["Eloquent ORM<br/>parameter binding"]
+            SCH["Scheduler (schedule:work)<br/>batal otomatis, pembersihan"]
+            M1 --> M2 --> M3 --> C --> P --> S --> O
+        end
+
+        DB[("Container 3: MySQL<br/>users, orders, products,<br/>audit_logs, dst.")]
+        FS[("Volume Docker<br/>storage/app/private<br/>bukti bayar, foto produk, QRIS")]
+    end
+
+    B -- "HTTPS" --> N
+    N -- "FastCGI" --> M1
+    O -- "SQL terparameter" --> DB
+    S -- "file hasil re-encode GD" --> FS
+    SCH --> S
+```
+
+Cara membaca: diagram menunjukkan jalur operasi bisnis yang dilindungi. Semua request melewati Nginx; middleware autentikasi dan role berlaku sesuai kebutuhan rute. Katalog, registrasi, login, dan formulir reset merupakan rute publik dengan kontrol yang sesuai. Rute `/akun/*`, termasuk sesi sendiri, dapat diakses ketiga role setelah autentikasi. Policy memeriksa kepemilikan atau target sebelum data dilihat atau diubah; pembacaan model untuk pemeriksaan itu dapat dilakukan sebelumnya. Service menangani proses bisnis yang memerlukan transaksi atau beberapa perubahan terkait.
+
+## Posisi kontrol keamanan
+
+| Kontrol | Lokasi | SR / KM terkait | Catatan |
+| --- | --- | --- | --- |
+| Rate limit login, registrasi, upload bukti, link reset, checkout | Middleware 1 (`throttle:nama`, limiter didefinisikan di satu tempat) dan Nginx | KM-02 | Login 5 per menit per username dan IP, hasil 429 dan tercatat |
+| IP asli di belakang Nginx | Middleware 1 (TrustProxies) | KM-02, KM-08 | Tanpa ini rate limit dan audit mencatat IP container |
+| Sesi: regenerasi saat login, invalidasi saat logout, cookie HttpOnly, Secure, SameSite=Lax, `SESSION_LIFETIME=120` | Middleware 1, driver sesi database | KM-03 | Sesi disimpan di tabel `sessions` |
+| Pengelolaan sesi sendiri | `/akun/sesi`, autentikasi dan Policy kepemilikan sesi | KM-03, KM-04 | Daftar sesi yang belum kedaluwarsa, akhiri satu sesi lain atau semua sesi lain; ID sesi mentah tidak dikirim ke browser |
+| CSRF | Middleware 1 | KM-06 | Semua POST, PUT, PATCH, DELETE, hasil 419 bila token tidak valid |
+| Autentikasi dan penolakan akun terkunci | Middleware 2, dan saat login (kredensial `locked_at` harus null) | KM-02 | Pesan galat seragam untuk username salah, password salah, atau akun terkunci |
+| Otorisasi lapis 1: area per role | Middleware 3 pada grup rute (`/staf/*`, `/owner/*`, rute pembeli) | KM-04 | Pelanggaran role hasilnya 403, deny by default |
+| Otorisasi lapis 2: kepemilikan dan target | Policy | KM-04 | Data pribadi dan sesi hanya milik sendiri; administrasi akun membatasi staf ke target pembeli dan owner ke target staf |
+| Validasi input | FormRequest di controller | KM-05 | Desa/kelurahan wajib dari empat wilayah layanan; kecamatan dan kabupaten/kota diturunkan dari pilihan, provinsi Lampung dan negara Indonesia tetap. Alamat lengkap bebas wajib maksimal 255 karakter setelah trim, patokan opsional maksimal 255 karakter |
+| Query aman | Eloquent ORM atau query builder | KM-05 | Tanpa raw query dari input |
+| Output escaping | Blade (`{{ }}`) | KM-06 | Teks bebas (alamat lengkap, patokan, deskripsi, alasan blokir, alasan penolakan, username gagal login) di-escape saat tampil |
+| Upload file | Service upload tunggal | KM-05 | JPEG atau PNG, 2 MB, tipe dari isi file, batas dimensi, re-encode GD, nama acak |
+| Penyajian file | Route Laravel | KM-04 | `X-Content-Type-Options: nosniff` dan Content-Type tetap; bukti bayar hanya untuk pemilik dan staf, QRIS pesanan hanya untuk pemilik dan staf, pratinjau QRIS pengaturan hanya owner |
+| Transisi status dan stok | Service dengan update bersyarat dalam transaksi | KM-04 | Mencegah dua proses mengubah pesanan yang sama |
+| Audit log | Service, ditulis dalam transaksi yang sama dengan perubahan | KM-08 | Tanpa password, token, atau link reset, hanya owner yang boleh membaca |
+| Pengaturan warung | `/owner/pengaturan`, middleware owner dan otorisasi aksi | KM-04, KM-05, KM-08 | Hanya ongkir tetap dan gambar QRIS; perubahan dicatat sebagai `settings.updated`, nilai lama pesanan tetap |
+| Konfigurasi dan rahasia | `.env` di luar repositori, `.env.example` tanpa nilai | KM-07 | Mode debug mati saat demo dan rilis, galat generik untuk pengguna |
+| Dependensi | `composer audit` | KM-09 | Hasil disimpan di `docs/evidence/` |
+
+## Design requirements
+
+| Prinsip | Penerapan di Warung Komok |
+| --- | --- |
+| Least privilege | Tiga role dengan area terpisah. Staf hanya menyentuh akun pembeli, owner hanya akun staf. Owner tidak bisa mengubah pesanan. |
+| Deny by default | Rute publik dinyatakan eksplisit. Rute pribadi memakai autentikasi, area staf/owner/pembeli dibatasi role, dan rute akun bersama memeriksa kepemilikan. Otorisasi menolak bila tidak ada aturan yang mengizinkan. |
+| Complete mediation | Autentikasi dan otorisasi diperiksa pada setiap request yang dilindungi. Akses data milik orang lain dicek di server, tidak hanya disembunyikan di tampilan. |
+| Fail-safe defaults | Registrasi selalu menetapkan role pembeli di server. `role` tidak masuk `$fillable`. Akun staf baru dibuat nonaktif. |
+| Economy of mechanism | Satu tabel `users` untuk semua role, satu service upload, satu service transisi status, satu enum aksi audit. |
+| Separation of privilege | Pembeli hanya memicu upload bukti. Verifikasi, pengiriman, dan penyelesaian hanya oleh staf. Pembuatan akun staf hanya oleh owner. |
+
+## Catatan desain penting
+
+- **Hak akses dua lapis.** Pada area khusus role, middleware role menjawab "boleh masuk area ini?", Policy menjawab "boleh menyentuh data ini?". Rute akun bersama memakai autentikasi dan pemeriksaan kepemilikan. Middleware role saja tidak mencegah IDOR.
+- **Sesi aktif milik sendiri.** Semua role dapat melihat perangkat/browser (perkiraan dari user agent), IP, aktivitas terakhir dalam UTC+7, dan penanda sesi saat ini. Tersedia aksi akhiri satu sesi lain dan akhiri semua sesi lain setelah konfirmasi password saat ini. Sesi saat ini diakhiri lewat logout biasa. Pengguna tidak dapat melihat atau mengakhiri sesi orang lain; staf dan owner hanya memaksa logout akun target lewat reset, blokir, atau penghapusan akun staf sesuai kewenangannya. Sesi yang diakhiri harus ditolak pada request berikutnya, termasuk bila ada request lama yang masih berjalan.
+- **Empat wilayah layanan.** Pembeli memilih Way Huwi, Perumnas Way Kandis, Pematang Wangi, atau Way Kandis dari satu daftar tetap di konfigurasi aplikasi. Pemetaan lengkap mengikuti [README desain](README.md#wilayah-layanan-dan-alamat-pengiriman): Way Huwi berada di Jati Agung/Lampung Selatan, tiga lainnya di Tanjung Senang/Bandar Lampung; provinsi Lampung dan negara Indonesia tetap. Server menyusun wilayah berdasarkan pilihan yang valid, tanpa mempercayai kecamatan/kabupaten dari browser. Ongkir tetap sama untuk keempat wilayah. Tidak perlu API wilayah, pencarian jalan, tabel hierarki wilayah, atau perhitungan radius otomatis.
+- **Alamat lengkap bebas.** Form alamat pembeli berisi satu pilihan desa/kelurahan, satu kolom alamat lengkap wajib (jalan, gang, nomor rumah, RT/RW, dusun/perumahan, maksimal 255 karakter), dan patokan opsional terpisah (maksimal 255 karakter). Teks di-trim, alamat tidak boleh kosong, dan seluruh teks di-escape saat ditampilkan. Tampilkan keterangan "Pastikan alamat berada di desa/kelurahan yang dipilih." Checkout memvalidasi ulang profil dan menyalin alamat, patokan, serta wilayah hasil pemetaan ke pesanan. Daftar wilayah memvalidasi cakupan administratif; kesesuaian lokasi fisik dengan teks alamat tetap diperiksa secara operasional.
+- **Pengaturan semua role.** `/akun/*` memuat profil (nama dan nomor telepon), ubah password, dan sesi sendiri untuk pembeli, staf, serta owner. Bagian alamat di `/akun/alamat` hanya untuk pembeli dan dilindungi di server. Owner mendapat bagian warung melalui `/owner/pengaturan`. Staf dan owner tidak diwajibkan mengisi alamat pengiriman untuk memiliki akun.
+- **Pengaturan owner.** Satu baris `store_settings` menyimpan ongkir rupiah dan path gambar QRIS. Owner dapat mengubah keduanya, memakai validasi upload yang sama, serta melihat pratinjau sebelum menyimpan. Checkout ditolak dengan pesan yang jelas jika QRIS belum diatur. Ongkir dan referensi file QRIS dibaca konsisten lalu disalin ke pesanan saat checkout. File QRIS memakai nama baru setiap penggantian; file lama dipertahankan selama masih dirujuk pesanan. File unggahan baru dibersihkan bila penyimpanan pengaturan gagal.
+- **Chart sederhana.** Halaman `/owner/statistik` menampilkan chart batang jumlah pesanan dibuat per hari (semua status, berdasarkan `created_at`) dan chart garis omzet produk per hari (hanya pesanan selesai, berdasarkan `completed_at`, sebesar `total - shipping_fee`). Pilihan periode 7 atau 30 hari kalender dalam UTC+7, termasuk hari ini; hari tanpa transaksi bernilai nol. Agregasi langsung dari `orders`, tanpa tabel statistik, ekspor, atau proses latar tambahan. Chart memakai satuan terpisah antara jumlah dan rupiah.
+- **Scheduler adalah komponen keamanan.** Kalau prosesnya mati, pesanan tidak kedaluwarsa dan stok tidak kembali. Proses ini perlu dipantau (supervisord memulai ulang bila mati).
+- **Batasan yang diterima.** Pelaku yang diblokir masih bisa mendaftar akun baru. Pertahanan utamanya throttle registrasi dan rate limit Nginx. Audit log hanya baca ditegakkan di layer aplikasi, bukan di level database.
+
+## Referensi mekanisme framework
+
+- [Laravel 13: HTTP Session](https://laravel.com/framework/docs/13.x/session) untuk driver sesi database dan siklus hidup sesi. Halaman pengelolaan sesi sendiri merupakan fitur aplikasi yang perlu diimplementasikan.
+- [Laravel 13: Database Transactions](https://laravel.com/framework/docs/13.x/database#database-transactions) untuk operasi database yang harus berhasil atau dibatalkan bersama. Transaksi database tidak mencakup file; penanganan file gagal/tersisa perlu dilakukan terpisah.

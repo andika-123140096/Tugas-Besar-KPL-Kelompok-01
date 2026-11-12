@@ -1,2 +1,5 @@
 - selalu gunakan skill frontend-design sebelum menulis kode frontend.
 - selalu gunakan tailwindcss untuk menulis kode frontend.
+- sebelum mengimplementasikan atau mengubah fitur, baca `docs/design/README.md` dan dokumen desain yang terkait: `docs/design/architecture.md`, `docs/design/erd.md`, serta `docs/design/dfd.md`.
+- ikuti desain tersebut sebagai acuan implementasi, termasuk ruang lingkup fitur, pembagian role dan hak akses, aturan bisnis, wilayah layanan, struktur data, aliran proses, serta kontrol keamanan.
+- jika pengguna memberikan keputusan baru yang mengubah desain, ikuti keputusan pengguna, perbarui dokumen desain terkait, dan catat perubahan pada riwayat keputusan di `docs/design/README.md` agar dokumentasi dan implementasi tetap konsisten.
