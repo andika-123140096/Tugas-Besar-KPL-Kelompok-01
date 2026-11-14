@@ -211,10 +211,10 @@ Pada setiap alur, kegagalan autentikasi, otorisasi, atau validasi menghentikan o
 | --- | --- |
 | Aktor dan tujuan | Staf membuat reset, memblokir, atau membuka blokir pembeli. |
 | Prasyarat/pemicu | Login staf; memilih akun target pembeli. |
-| Alur normal | 1. Server memeriksa role target. 2. Reset/blokir memaksa logout target sesuai desain. 3. Reset menghasilkan link berumur 1 jam yang ditampilkan sekali, membatalkan token lama akun target secara atomik; blokir menyimpan status/alasan. 4. Buka blokir merupakan aksi eksplisit. 5. Catat aksi administrasi. 6. Setelah identitas dan nomor pemilik dipastikan, staf menyerahkan link manual melalui WhatsApp pribadi ke nomor yang telah dikonfirmasi. |
+| Alur normal | 1. Server memeriksa role target. 2. Reset/blokir memaksa logout target sesuai desain. 3. Reset menghasilkan link berumur 1 jam yang ditampilkan sekali, membatalkan token lama akun target secara atomik; blokir menyimpan status dan alasan wajib 1–255 karakter pada akun serta audit, mencabut sesi dan token yang belum dipakai. 4. Buka blokir merupakan aksi eksplisit yang langsung mengaktifkan password yang ada; alasan aktif dikosongkan, riwayatnya tetap di audit. Sesi/link lama tidak pulih. 5. Catat aksi administrasi. 6. Setelah identitas dan nomor pemilik dipastikan, staf menyerahkan link manual melalui WhatsApp pribadi ke nomor yang telah dikonfirmasi. |
 | Alternatif | Target staf/owner, reset terhadap akun diblokir, atau akses tanpa kewenangan: ditolak. Blokir tidak otomatis membatalkan pesanan menunggu pembayaran. |
 | Hasil | Hanya akun pembeli target yang terpengaruh; staf tidak mendapat halaman sesi pengguna lain. |
-| DFD dan abuse case | P5, D1, D4, TB1/TB2; AC-11, AC-23, AC-27. |
+| DFD dan abuse case | P5, D1, D4, TB1/TB2; AC-06, AC-07, AC-11, AC-23, AC-27. |
 
 <a id="uc-17"></a>
 
@@ -224,10 +224,10 @@ Pada setiap alur, kegagalan autentikasi, otorisasi, atau validasi menghentikan o
 | --- | --- |
 | Aktor dan tujuan | Owner membuat, mereset, atau menghapus permanen akun staf. |
 | Prasyarat/pemicu | Login owner; mengirim aksi dengan target staf. |
-| Alur normal | 1. Server membatasi target ke staf. 2. Akun baru nonaktif sampai setup password; link ditampilkan sekali. 3. Reset memaksa logout target; setiap penerbitan ulang membatalkan token lama akun target secara atomik. 4. Penghapusan menghapus sesi/token milik staf serta menulis audit dalam transaksi; referensi historis menjadi NULL, salinan identitas tetap ada. 5. Setelah identitas dan nomor pemilik dipastikan, owner menyerahkan link setup/reset manual melalui WhatsApp pribadi ke nomor yang telah dikonfirmasi. |
+| Alur normal | 1. Server membatasi target ke staf. 2. Akun baru nonaktif sampai setup password; link ditampilkan sekali. 3. Reset memaksa logout target; setiap penerbitan ulang membatalkan token lama akun target secara atomik. 4. Setelah konfirmasi username target, penghapusan menghapus sesi/token milik staf serta menulis audit dalam transaksi; referensi historis menjadi NULL, salinan identitas tetap ada. 5. Setelah identitas dan nomor pemilik dipastikan, owner menyerahkan link setup/reset manual melalui WhatsApp pribadi ke nomor yang telah dikonfirmasi. |
 | Alternatif | Target pembeli/owner atau akses oleh staf: ditolak. Token pengguna lain yang dibuat staf terhapus tetap mengikuti masa berlaku, dengan `created_by` menjadi NULL. |
 | Hasil | Administrasi staf selesai tanpa menghapus riwayat pesanan atau audit. |
-| DFD dan abuse case | P5, D1, D3, D4, TB1/TB2; AC-11, AC-24, AC-27. |
+| DFD dan abuse case | P5, D1, D3, D4, TB1/TB2; AC-06, AC-07, AC-11, AC-24, AC-27. |
 
 <a id="uc-18"></a>
 

@@ -18,7 +18,7 @@ class EnsureAccountIsActive
         }
 
         $current = User::query()->find($user->getAuthIdentifier());
-        if ($current === null || $current->isLocked()) {
+        if ($current === null || $current->isLocked() || $request->session()->get('auth.session_version', 0) !== $current->session_version) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

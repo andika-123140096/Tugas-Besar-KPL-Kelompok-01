@@ -99,15 +99,15 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 
 | Bagian | Skenario |
 | --- | --- |
-| Use case sasaran | [UC-04](use-cases.md#uc-04), [UC-05](use-cases.md#uc-05), [UC-09](use-cases.md#uc-09), [UC-12](use-cases.md#uc-12), [UC-18](use-cases.md#uc-18), [UC-20](use-cases.md#uc-20). |
-| Hubungan ke use case | Mengancam UC-04: integritas profil sendiri; UC-05: alamat sendiri dan cakupan layanan; UC-09: keamanan pembacaan katalog/foto; UC-12: kerahasiaan dan keutuhan riwayat; UC-18: integritas produk/stok dan riwayat; UC-20: keutuhan dan kerahasiaan audit. |
+| Use case sasaran | [UC-04](use-cases.md#uc-04), [UC-05](use-cases.md#uc-05), [UC-09](use-cases.md#uc-09), [UC-12](use-cases.md#uc-12), [UC-16](use-cases.md#uc-16), [UC-17](use-cases.md#uc-17), [UC-18](use-cases.md#uc-18), [UC-20](use-cases.md#uc-20). |
+| Hubungan ke use case | Mengancam UC-04: integritas profil sendiri; UC-05: alamat sendiri dan cakupan layanan; UC-09: keamanan pembacaan katalog/foto; UC-12: kerahasiaan dan keutuhan riwayat; UC-16: integritas tampilan akun dan alasan blokir; UC-17: integritas tampilan akun staf; UC-18: integritas produk/stok dan riwayat; UC-20: keutuhan dan kerahasiaan audit. |
 | Pelaku | Pembeli, staf berbahaya, atau pengunjung pengirim username gagal login. |
 | Tujuan penyalahgunaan | Menjalankan skrip saat data dibuka pembeli, staf, atau owner. |
 | Prasyarat | Teks bebas atau header user agent tersimpan/ditampilkan pada salah satu halaman. |
 | Langkah serangan | 1. Isi nama, alamat, patokan, deskripsi, catatan, alasan, atau username uji dengan markup berbahaya. 2. Buka halaman profil/katalog/pesanan/audit yang menampilkannya. 3. Periksa apakah markup dieksekusi. |
 | Dampak | Aksi menggunakan sesi korban dan kebocoran data yang dapat dibaca halaman. |
 | Mitigasi rancangan | [SR-06](security-requirements.md#sr-06) — Validasi input, profil/alamat dan keranjang; [SR-10](security-requirements.md#sr-10) — Output escaping; [SR-18](security-requirements.md#sr-18) — Audit atomik dan minimisasi data. |
-| DFD, risiko, STRIDE, permukaan | E2/E3, P1/P2/P4/P5/P6, D1–D4, TB1; [RISK-06](risk-matrix.md#risk-06), [TH-06](stride.md#th-06); [AS-05](attack-surface.md#as-05), [AS-07](attack-surface.md#as-07), [AS-10](attack-surface.md#as-10), [AS-15](attack-surface.md#as-15), [AS-16](attack-surface.md#as-16). |
+| DFD, risiko, STRIDE, permukaan | E2/E3, P1/P2/P4/P5/P6, D1–D4, TB1; [RISK-06](risk-matrix.md#risk-06), [TH-06](stride.md#th-06); [AS-05](attack-surface.md#as-05), [AS-07](attack-surface.md#as-07), [AS-10](attack-surface.md#as-10), [AS-15](attack-surface.md#as-15), [AS-16](attack-surface.md#as-16), [AS-13](attack-surface.md#as-13), [AS-14](attack-surface.md#as-14). |
 | Verifikasi AC-06 — belum dijalankan | Seluruh titik tampil memperlakukan payload sebagai teks, termasuk log username gagal login dan ringkasan user agent. Cookie HttpOnly saja bukan bukti pencegahan XSS. |
 
 <a id="ac-07"></a>
@@ -116,15 +116,15 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 
 | Bagian | Skenario |
 | --- | --- |
-| Use case sasaran | [UC-03](use-cases.md#uc-03), [UC-04](use-cases.md#uc-04), [UC-06](use-cases.md#uc-06), [UC-10](use-cases.md#uc-10), [UC-21](use-cases.md#uc-21). |
-| Hubungan ke use case | Mengancam UC-03: pengakhiran akses; UC-04: integritas profil sendiri; UC-06: keamanan perubahan password; UC-10: integritas keranjang sendiri; UC-21: integritas pengaturan pembayaran. |
+| Use case sasaran | [UC-03](use-cases.md#uc-03), [UC-04](use-cases.md#uc-04), [UC-06](use-cases.md#uc-06), [UC-10](use-cases.md#uc-10), [UC-16](use-cases.md#uc-16), [UC-17](use-cases.md#uc-17), [UC-21](use-cases.md#uc-21). |
+| Hubungan ke use case | Mengancam UC-03: pengakhiran akses; UC-04: integritas profil sendiri; UC-06: keamanan perubahan password; UC-10: integritas keranjang sendiri; UC-16: keabsahan blokir/buka blokir; UC-17: keabsahan penghapusan staf; UC-21: integritas pengaturan pembayaran. |
 | Pelaku | Pelaku dengan halaman eksternal yang dikunjungi pengguna login. |
 | Tujuan penyalahgunaan | Membuat browser korban menjalankan perubahan tanpa niat korban. |
 | Prasyarat | Korban memiliki sesi aktif pada aplikasi. |
 | Langkah serangan | 1. Siapkan permintaan perubahan akun, keranjang, logout, atau pengaturan. 2. Hilangkan/ganti token CSRF. 3. Kirim melalui browser korban atau simulasi lintas origin. |
 | Dampak | Perubahan akun/operasi warung menggunakan otoritas korban. |
 | Mitigasi rancangan | [SR-09](security-requirements.md#sr-09) — CSRF; [SR-04](security-requirements.md#sr-04) — Otorisasi role; [SR-05](security-requirements.md#sr-05) — Kepemilikan objek dan batas target. |
-| DFD, risiko, STRIDE, permukaan | E2–E4, P1/P2/P8, TB1; [RISK-07](risk-matrix.md#risk-07), [TH-07](stride.md#th-07); [AS-03](attack-surface.md#as-03), [AS-05](attack-surface.md#as-05), [AS-08](attack-surface.md#as-08), [AS-17](attack-surface.md#as-17). |
+| DFD, risiko, STRIDE, permukaan | E2–E4, P1/P2/P5/P8, TB1; [RISK-07](risk-matrix.md#risk-07), [TH-07](stride.md#th-07); [AS-03](attack-surface.md#as-03), [AS-05](attack-surface.md#as-05), [AS-08](attack-surface.md#as-08), [AS-17](attack-surface.md#as-17), [AS-13](attack-surface.md#as-13), [AS-14](attack-surface.md#as-14). |
 | Verifikasi AC-07 — belum dijalankan | Semua POST/PUT/PATCH/DELETE browser tanpa CSRF valid menghasilkan 419 tanpa perubahan. Tinjau pula seluruh rute perubahan lain; contoh UC di sini tidak membatasi cakupan middleware. |
 
 <a id="ac-08"></a>
@@ -304,7 +304,7 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | Bagian | Skenario |
 | --- | --- |
 | Use case sasaran | [UC-13](use-cases.md#uc-13), [UC-18](use-cases.md#uc-18), [UC-21](use-cases.md#uc-21). |
-| Hubungan ke use case | Mengancam UC-13: keamanan QRIS dan pengajuan bukti; UC-18: integritas produk/stok dan riwayat; UC-21: integritas pengaturan pembayaran. |
+| Hubungan ke use case | Mengancam UC-13: keamanan QRIS dan pengajuan bukti; UC-16: integritas tampilan akun dan alasan blokir; UC-17: integritas tampilan akun staf; UC-18: integritas produk/stok dan riwayat; UC-16: keabsahan blokir/buka blokir; UC-17: keabsahan penghapusan staf; UC-21: integritas pengaturan pembayaran. |
 | Pelaku | Pembeli, staf, atau owner dengan akses upload. |
 | Tujuan penyalahgunaan | Menyimpan konten aktif, mengganti file lain, atau menghabiskan memori/disk. |
 | Prasyarat | Salah satu rute bukti bayar, foto produk, atau QRIS dapat diakses sesuai role. |
@@ -397,7 +397,7 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | Dampak | Pengambilalihan akun administratif dan kelanjutan akses akun terkunci. |
 | Mitigasi rancangan | [SR-04](security-requirements.md#sr-04) — Otorisasi role; [SR-05](security-requirements.md#sr-05) — Kepemilikan objek dan batas target; [SR-08](security-requirements.md#sr-08) — Siklus hidup token reset/setup; [SR-18](security-requirements.md#sr-18) — Audit atomik dan minimisasi data; [SR-23](security-requirements.md#sr-23) — Sesi sendiri dan pencabutan efektif. |
 | DFD, risiko, STRIDE, permukaan | E3, P5, D1/D4, TB1/TB2; [RISK-23](risk-matrix.md#risk-23), [TH-23](stride.md#th-23); [AS-13](attack-surface.md#as-13). |
-| Verifikasi AC-23 — belum dijalankan | Hanya staf terhadap pembeli diizinkan; reset akun diblokir ditolak, buka blokir eksplisit, sesi target tak berlaku sesudah reset/blokir. Tidak ada halaman kelola sesi pengguna lain; pesanan menunggu bayar tidak otomatis dibatalkan karena blokir. |
+| Verifikasi AC-23 — belum dijalankan | Hanya staf terhadap pembeli diizinkan; reset akun diblokir ditolak, buka blokir eksplisit langsung mengaktifkan password yang ada. Alasan blokir 1–255 karakter tersimpan pada akun dan audit; alasan aktif dikosongkan saat buka blokir. Sesi/link lama tetap ditolak setelah buka blokir, termasuk request lama yang selesai belakangan. Tidak ada halaman kelola sesi pengguna lain; pesanan menunggu bayar tidak otomatis dibatalkan karena blokir. |
 
 <a id="ac-24"></a>
 
@@ -414,7 +414,7 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | Dampak | Akun administratif tak sah, hilangnya data/jejak dan akses staf terhapus yang bertahan. |
 | Mitigasi rancangan | [SR-01](security-requirements.md#sr-01) — Role ditetapkan server; [SR-04](security-requirements.md#sr-04) — Otorisasi role; [SR-05](security-requirements.md#sr-05) — Kepemilikan objek dan batas target; [SR-08](security-requirements.md#sr-08) — Siklus hidup token reset/setup; [SR-18](security-requirements.md#sr-18) — Audit atomik dan minimisasi data; [SR-23](security-requirements.md#sr-23) — Sesi sendiri dan pencabutan efektif; [SR-24](security-requirements.md#sr-24) — Penghapusan permanen dengan riwayat utuh. |
 | DFD, risiko, STRIDE, permukaan | E4, P5, D1/D3/D4, TB1/TB2; [RISK-24](risk-matrix.md#risk-24), [TH-24](stride.md#th-24); [AS-14](attack-surface.md#as-14), [AS-18](attack-surface.md#as-18). |
-| Verifikasi AC-24 — belum dijalankan | Hanya owner untuk target staf; staf baru nonaktif. Hapus staf menghapus sesi/token miliknya dan menulis audit atomik. Snapshot aktor tetap, actor_id/verified_by menjadi NULL; token target lain tetap sesuai expiry dengan created_by NULL. |
+| Verifikasi AC-24 — belum dijalankan | Hanya owner untuk target staf; staf baru nonaktif; username konfirmasi salah menolak penghapusan. Hapus staf menghapus sesi/token miliknya dan menulis audit atomik. Snapshot aktor tetap, actor_id/verified_by menjadi NULL; token target lain tetap sesuai expiry dengan created_by NULL. |
 
 <a id="ac-25"></a>
 
@@ -474,7 +474,7 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | Bagian | Skenario |
 | --- | --- |
 | Use case sasaran | [UC-11](use-cases.md#uc-11), [UC-21](use-cases.md#uc-21). |
-| Hubungan ke use case | Mengancam UC-11: integritas pembuatan pesanan/stok; UC-21: integritas pengaturan pembayaran. |
+| Hubungan ke use case | Mengancam UC-11: integritas pembuatan pesanan/stok; UC-16: keabsahan blokir/buka blokir; UC-17: keabsahan penghapusan staf; UC-21: integritas pengaturan pembayaran. |
 | Pelaku | Staf/pembeli tanpa kewenangan, atau pemicu request paralel pada akun owner. |
 | Tujuan penyalahgunaan | Mengganti tujuan pembayaran atau mengubah instruksi pesanan lama. |
 | Prasyarat | Pengaturan ongkir/QRIS dapat diganti owner; checkout dapat berjalan bersamaan. |
@@ -508,7 +508,7 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | Bagian | Skenario |
 | --- | --- |
 | Use case sasaran | [UC-02](use-cases.md#uc-02), [UC-11](use-cases.md#uc-11), [UC-21](use-cases.md#uc-21). |
-| Hubungan ke use case | Mengancam UC-02: identitas saat masuk; UC-11: integritas pembuatan pesanan/stok; UC-21: integritas pengaturan pembayaran. |
+| Hubungan ke use case | Mengancam UC-02: identitas saat masuk; UC-11: integritas pembuatan pesanan/stok; UC-16: keabsahan blokir/buka blokir; UC-17: keabsahan penghapusan staf; UC-21: integritas pengaturan pembayaran. |
 | Pelaku | Pengunjung atau pihak yang mendapat artefak konfigurasi. |
 | Tujuan penyalahgunaan | Mengambil rahasia, mengakses penyimpanan langsung, atau mengeksploitasi komponen platform. |
 | Prasyarat | Aplikasi berjalan pada Docker Compose dengan Nginx, app, MySQL, volume, dan dependensi PHP. |

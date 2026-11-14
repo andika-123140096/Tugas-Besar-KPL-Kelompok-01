@@ -32,6 +32,8 @@ erDiagram
         VARCHAR(20) phone
         DATETIME locked_at "nullable"
         ENUM lock_reason "nullable: reset atau blocked"
+        VARCHAR(255) blocked_reason "nullable, alasan blokir aktif"
+        BIGINT session_version "default 0, versi pencabutan sesi"
     }
     sessions {
         VARCHAR(255) id PK
@@ -139,6 +141,8 @@ erDiagram
 | phone | VARCHAR(20) | NOT NULL | Angka dengan plus opsional di awal, tidak harus unik |
 | locked_at | DATETIME | NULL | Terisi berarti akun nonaktif |
 | lock_reason | ENUM('reset','blocked') | NULL | `reset` untuk reset atau setup akun, `blocked` untuk blokir |
+| blocked_reason | VARCHAR(255) | NULL | Alasan blokir baru wajib 1–255 karakter setelah trim; di luar field profil yang dapat diisi pengguna. Dikosongkan saat buka blokir, salinan alasan tetap di audit |
+| session_version | BIGINT UNSIGNED | NOT NULL, DEFAULT 0 | Naik saat blokir/buka blokir dan dibandingkan dengan versi pada sesi login; sesi lama tetap ditolak setelah akun aktif lagi |
 
 Alamat pengiriman hanya digunakan pembeli. Kolom `address`, `delivery_landmark`, `village`, `district`, `regency`, dan `province` boleh NULL di skema karena satu tabel juga menampung staf dan owner; staf/owner tidak mengisi alamat pengiriman. Form alamat pembeli mewajibkan alamat lengkap dan desa/kelurahan yang valid, lalu server menyimpan seluruh wilayah turunannya bersama. Checkout menolak profil yang alamatnya belum lengkap atau wilayahnya tidak termasuk daftar layanan. Pemetaan mengikuti [tabel wilayah layanan](README.md#wilayah-layanan-dan-alamat-pengiriman); nilai wilayah administratif kiriman browser tidak dipakai sebagai sumber kebenaran.
 

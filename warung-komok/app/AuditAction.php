@@ -11,5 +11,8 @@ enum AuditAction: string
     case PasswordLinkIssued = 'password.link_issued';
     case PasswordReset = 'password.reset';
     case StaffCreated = 'staff.created';
+    case CustomerBlocked = 'customer.blocked';
+    case CustomerUnblocked = 'customer.unblocked';
+    case StaffDeleted = 'staff.deleted';
     case LoginFailed = 'login.failed';
 }

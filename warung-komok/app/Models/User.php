@@ -12,22 +12,31 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 #[Fillable(['full_name', 'username', 'phone', 'password', 'address', 'delivery_landmark', 'village', 'district', 'regency', 'province'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'session_version', 'blocked_reason'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory;
 
-    protected $attributes = ['role' => 'pembeli'];
+    protected $attributes = ['role' => 'pembeli', 'session_version' => 0];
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'role' => UserRole::class, 'locked_at' => 'immutable_datetime', 'lock_reason' => AccountLockReason::class];
+        return ['password' => 'hashed', 'role' => UserRole::class, 'locked_at' => 'immutable_datetime', 'lock_reason' => AccountLockReason::class, 'session_version' => 'integer'];
     }
 
     public function isLocked(): bool
     {
         return $this->locked_at !== null;
+    }
+
+    public function statusLabel(): string
+    {
+        if (! $this->isLocked()) {
+            return 'Aktif';
+        }
+
+        return $this->lock_reason === AccountLockReason::Blocked ? 'Diblokir' : 'Menunggu password baru';
     }
 
     /** @return HasMany<UserSession, $this> */

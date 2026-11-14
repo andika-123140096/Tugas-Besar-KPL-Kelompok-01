@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Account\AccountAdministrationController;
 use App\Http\Controllers\Account\AddressController;
 use App\Http\Controllers\Account\PasswordController;
 use App\Http\Controllers\Account\PasswordRecoveryController;
@@ -36,15 +37,23 @@ Route::get('/reset/{token}', [ResetPasswordController::class, 'edit'])->name('pa
 Route::post('/reset/{token}', [ResetPasswordController::class, 'update'])->middleware('throttle:recovery-use')->name('password.update');
 
 Route::middleware(['auth', 'role:staf'])->prefix('staf/pembeli')->name('staff.customers.')->group(function (): void {
-    Route::get('/', [PasswordRecoveryController::class, 'index'])->name('index');
+    Route::get('/', [AccountAdministrationController::class, 'index'])->name('index');
     Route::get('/{user}/reset', [PasswordRecoveryController::class, 'confirm'])->name('recovery.confirm');
     Route::post('/{user}/reset', [PasswordRecoveryController::class, 'issue'])->middleware('throttle:recovery-issue')->name('recovery.issue');
+    Route::get('/{user}', [AccountAdministrationController::class, 'show'])->name('show');
+    Route::get('/{user}/blokir', [AccountAdministrationController::class, 'confirmBlock'])->name('block.confirm');
+    Route::post('/{user}/blokir', [AccountAdministrationController::class, 'block'])->name('block');
+    Route::get('/{user}/buka-blokir', [AccountAdministrationController::class, 'confirmUnblock'])->name('unblock.confirm');
+    Route::post('/{user}/buka-blokir', [AccountAdministrationController::class, 'unblock'])->name('unblock');
 });
 
 Route::middleware(['auth', 'role:owner'])->prefix('owner/staf')->name('owner.staff.')->group(function (): void {
-    Route::get('/', [PasswordRecoveryController::class, 'index'])->name('index');
+    Route::get('/', [AccountAdministrationController::class, 'index'])->name('index');
     Route::get('/buat', [PasswordRecoveryController::class, 'create'])->name('create');
     Route::post('/', [PasswordRecoveryController::class, 'store'])->middleware('throttle:recovery-issue')->name('store');
     Route::get('/{user}/reset', [PasswordRecoveryController::class, 'confirm'])->name('recovery.confirm');
     Route::post('/{user}/reset', [PasswordRecoveryController::class, 'issue'])->middleware('throttle:recovery-issue')->name('recovery.issue');
+    Route::get('/{user}', [AccountAdministrationController::class, 'show'])->name('show');
+    Route::get('/{user}/hapus', [AccountAdministrationController::class, 'confirmDelete'])->name('destroy.confirm');
+    Route::delete('/{user}', [AccountAdministrationController::class, 'destroy'])->name('destroy');
 });

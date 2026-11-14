@@ -30,6 +30,7 @@ class AuthenticatedSessionController extends Controller
         }
 
         $request->session()->regenerate();
+        $request->session()->put('auth.session_version', Auth::user()->session_version);
         $request->session()->forget('url.intended');
         $request->session()->put('password_hash_'.Auth::getDefaultDriver(), Auth::guard()->hashPasswordForCookie(Auth::user()->getAuthPassword()));
 
