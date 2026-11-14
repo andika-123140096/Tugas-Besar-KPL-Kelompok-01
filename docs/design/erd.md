@@ -270,7 +270,7 @@ Satu baris untuk satu warung, bukan tabel key-value umum. Dibuat saat inisialisa
 | Kolom | Tipe | Constraint | Keterangan |
 | --- | --- | --- | --- |
 | id | TINYINT UNSIGNED | PK, CHECK (id = 1) | Membatasi tabel ke satu baris |
-| shipping_fee | INT UNSIGNED | NOT NULL, CHECK (shipping_fee >= 0) | Satu ongkir tetap dalam rupiah untuk keempat desa/kelurahan layanan |
+| shipping_fee | INT UNSIGNED | NOT NULL, CHECK (shipping_fee >= 0) | Satu ongkir tetap Rp0–Rp4.294.967.295 dalam rupiah bulat untuk keempat desa/kelurahan layanan |
 | qris_image_path | VARCHAR(100) | NULL | Nama file gambar QRIS acak; wajib tersedia sebelum menerima checkout |
 | updated_at | DATETIME | NOT NULL | Waktu perubahan terakhir |
 

@@ -304,7 +304,7 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | Bagian | Skenario |
 | --- | --- |
 | Use case sasaran | [UC-13](use-cases.md#uc-13), [UC-18](use-cases.md#uc-18), [UC-21](use-cases.md#uc-21). |
-| Hubungan ke use case | Mengancam UC-13: keamanan QRIS dan pengajuan bukti; UC-16: integritas tampilan akun dan alasan blokir; UC-17: integritas tampilan akun staf; UC-18: integritas produk/stok dan riwayat; UC-16: keabsahan blokir/buka blokir; UC-17: keabsahan penghapusan staf; UC-21: integritas pengaturan pembayaran. |
+| Hubungan ke use case | Mengancam UC-13: keamanan QRIS dan pengajuan bukti; UC-18: integritas produk/stok dan riwayat; UC-21: integritas pengaturan pembayaran. |
 | Pelaku | Pembeli, staf, atau owner dengan akses upload. |
 | Tujuan penyalahgunaan | Menyimpan konten aktif, mengganti file lain, atau menghabiskan memori/disk. |
 | Prasyarat | Salah satu rute bukti bayar, foto produk, atau QRIS dapat diakses sesuai role. |
@@ -312,7 +312,7 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | Dampak | Eksekusi konten berbahaya jika file dilayani salah, kebocoran file, atau gangguan layanan. |
 | Mitigasi rancangan | [SR-12](security-requirements.md#sr-12) — Validasi/re-encode upload; [SR-13](security-requirements.md#sr-13) — Otorisasi dan penyajian file; [SR-17](security-requirements.md#sr-17) — Pengaturan ongkir/QRIS konsisten; [SR-19](security-requirements.md#sr-19) — Konfigurasi/platform aman; [SR-25](security-requirements.md#sr-25) — Limiter operasi sensitif. |
 | DFD, risiko, STRIDE, permukaan | E2/E3/E4, P4/P6/P8, D5, TB1/TB2; [RISK-18](risk-matrix.md#risk-18), [TH-18](stride.md#th-18); [AS-11](attack-surface.md#as-11), [AS-15](attack-surface.md#as-15), [AS-17](attack-surface.md#as-17), [AS-19](attack-surface.md#as-19). |
-| Verifikasi AC-18 — belum dijalankan | Service yang sama menolak file tidak sah, re-encode gambar sah, menamai acak dan menyimpan privat. File tidak dieksekusi; Content-Type tetap/nosniff. Batas dimensi harus ditetapkan sebelum uji ekstrem final; file baru tak dirujuk dibersihkan sesuai alur. |
+| Verifikasi AC-18 — belum dijalankan | Service yang sama menolak file tidak sah, re-encode gambar sah, menamai acak dan menyimpan privat. File tidak dieksekusi; Content-Type tetap/nosniff. Untuk QRIS uji batas 2.097.152 byte dan sisi 2048 piksel, termasuk satu byte/piksel di atas batas; file baru tak dirujuk dibersihkan sesuai alur. |
 
 <a id="ac-19"></a>
 
@@ -474,7 +474,7 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | Bagian | Skenario |
 | --- | --- |
 | Use case sasaran | [UC-11](use-cases.md#uc-11), [UC-21](use-cases.md#uc-21). |
-| Hubungan ke use case | Mengancam UC-11: integritas pembuatan pesanan/stok; UC-16: keabsahan blokir/buka blokir; UC-17: keabsahan penghapusan staf; UC-21: integritas pengaturan pembayaran. |
+| Hubungan ke use case | Mengancam UC-11: integritas pembuatan pesanan/stok; UC-21: integritas pengaturan pembayaran. |
 | Pelaku | Staf/pembeli tanpa kewenangan, atau pemicu request paralel pada akun owner. |
 | Tujuan penyalahgunaan | Mengganti tujuan pembayaran atau mengubah instruksi pesanan lama. |
 | Prasyarat | Pengaturan ongkir/QRIS dapat diganti owner; checkout dapat berjalan bersamaan. |
@@ -482,7 +482,7 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | Dampak | Dana diarahkan keliru, total berbeda, atau QRIS pesanan lama hilang. |
 | Mitigasi rancangan | [SR-04](security-requirements.md#sr-04) — Otorisasi role; [SR-09](security-requirements.md#sr-09) — CSRF; [SR-12](security-requirements.md#sr-12) — Validasi/re-encode upload; [SR-14](security-requirements.md#sr-14) — Perhitungan/snapshot checkout; [SR-17](security-requirements.md#sr-17) — Pengaturan ongkir/QRIS konsisten; [SR-18](security-requirements.md#sr-18) — Audit atomik dan minimisasi data; [SR-24](security-requirements.md#sr-24) — Penghapusan permanen dengan riwayat utuh. |
 | DFD, risiko, STRIDE, permukaan | E3/E4, P3/P8, D3/D4/D5/D6, TB1/TB2; [RISK-28](risk-matrix.md#risk-28), [TH-28](stride.md#th-28); [AS-09](attack-surface.md#as-09), [AS-17](attack-surface.md#as-17), [AS-19](attack-surface.md#as-19). |
-| Verifikasi AC-28 — belum dijalankan | Hanya owner mengubah dan melihat pratinjau pengaturan; ongkir integer nonnegatif dan upload valid. Checkout memperoleh satu versi konsisten. Referensi/file QRIS lama tetap untuk pesanan lama; settings.updated atomik dan unggahan baru tak dirujuk dibersihkan. |
+| Verifikasi AC-28 — belum dijalankan | Hanya owner mengubah dan melihat pratinjau pengaturan; ongkir rupiah bulat Rp0–Rp4.294.967.295 dan upload valid. Checkout memperoleh satu versi konsisten. Referensi/file QRIS lama tetap untuk pesanan lama; settings.updated atomik dan unggahan baru tak dirujuk dibersihkan saat rollback. Simulasi hasil commit tidak pasti tidak menghapus file yang mungkin sudah dirujuk. |
 
 <a id="ac-29"></a>
 
@@ -508,7 +508,7 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | Bagian | Skenario |
 | --- | --- |
 | Use case sasaran | [UC-02](use-cases.md#uc-02), [UC-11](use-cases.md#uc-11), [UC-21](use-cases.md#uc-21). |
-| Hubungan ke use case | Mengancam UC-02: identitas saat masuk; UC-11: integritas pembuatan pesanan/stok; UC-16: keabsahan blokir/buka blokir; UC-17: keabsahan penghapusan staf; UC-21: integritas pengaturan pembayaran. |
+| Hubungan ke use case | Mengancam UC-02: identitas saat masuk; UC-11: integritas pembuatan pesanan/stok; UC-21: integritas pengaturan pembayaran. |
 | Pelaku | Pengunjung atau pihak yang mendapat artefak konfigurasi. |
 | Tujuan penyalahgunaan | Mengambil rahasia, mengakses penyimpanan langsung, atau mengeksploitasi komponen platform. |
 | Prasyarat | Aplikasi berjalan pada Docker Compose dengan Nginx, app, MySQL, volume, dan dependensi PHP. |

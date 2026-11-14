@@ -15,4 +15,5 @@ enum AuditAction: string
     case CustomerUnblocked = 'customer.unblocked';
     case StaffDeleted = 'staff.deleted';
     case LoginFailed = 'login.failed';
+    case SettingsUpdated = 'settings.updated';
 }

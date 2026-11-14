@@ -276,8 +276,8 @@ Pada setiap alur, kegagalan autentikasi, otorisasi, atau validasi menghentikan o
 | --- | --- |
 | Aktor dan tujuan | Owner melihat/mengubah ongkir tetap dan gambar QRIS warung. |
 | Prasyarat/pemicu | Login owner; membuka `/owner/pengaturan`. |
-| Alur normal | 1. Tampilkan pengaturan/pratinjau yang diotorisasi. 2. Validasi ongkir integer nonnegatif dan gambar. 3. Simpan pengaturan pada baris `id=1` bersama audit `settings.updated`. 4. Pakai nama baru untuk QRIS baru dan pertahankan file yang dirujuk pesanan lama. |
-| Alternatif | Role lain, tarif/gambar tidak valid, atau commit gagal: tidak mengubah pengaturan dan bersihkan unggahan baru yang tersisa. QRIS awal kosong menyebabkan checkout ditolak. |
+| Alur normal | 1. Tampilkan pengaturan/pratinjau yang diotorisasi. 2. Validasi ongkir rupiah bulat Rp0–Rp4.294.967.295 dan QRIS JPEG/PNG maksimal 2 MiB (2.097.152 byte), 2048 × 2048 piksel. 3. Simpan pengaturan pada baris `id=1` bersama audit `settings.updated`. 4. Pakai nama baru untuk QRIS baru dan pertahankan file yang dirujuk pesanan lama. |
+| Alternatif | Role lain, tarif/gambar tidak valid, atau transaksi batal: tidak mengubah pengaturan dan bersihkan unggahan baru yang tersisa. Jika hasil commit tidak dapat dipastikan, pertahankan file agar referensi yang mungkin sudah tersimpan tidak rusak. QRIS awal kosong menyebabkan checkout ditolak. |
 | Hasil | Pesanan baru memakai pengaturan baru; pesanan lama tetap memakai salinannya. Tidak ada pengaturan wilayah atau konfigurasi keamanan melalui halaman ini. |
 | DFD dan abuse case | P8, D4, D5, D6, TB1/TB2; AC-07, AC-18, AC-28, AC-30. |
 

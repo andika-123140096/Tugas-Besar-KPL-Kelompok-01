@@ -9,6 +9,7 @@ use App\Http\Controllers\Account\SessionController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\Owner\StoreSettingController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -35,6 +36,12 @@ Route::middleware('auth')->group(function (): void {
 
 Route::get('/reset/{token}', [ResetPasswordController::class, 'edit'])->name('password.reset');
 Route::post('/reset/{token}', [ResetPasswordController::class, 'update'])->middleware('throttle:recovery-use')->name('password.update');
+
+Route::middleware(['auth', 'role:owner'])->prefix('owner/pengaturan')->name('owner.settings.')->group(function (): void {
+    Route::get('/', [StoreSettingController::class, 'edit'])->name('edit');
+    Route::patch('/', [StoreSettingController::class, 'update'])->name('update');
+    Route::get('/qris', [StoreSettingController::class, 'qris'])->name('qris');
+});
 
 Route::middleware(['auth', 'role:staf'])->prefix('staf/pembeli')->name('staff.customers.')->group(function (): void {
     Route::get('/', [AccountAdministrationController::class, 'index'])->name('index');
