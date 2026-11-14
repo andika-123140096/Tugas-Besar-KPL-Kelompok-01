@@ -31,6 +31,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
         $request->session()->forget('url.intended');
+        $request->session()->put('password_hash_'.Auth::getDefaultDriver(), Auth::guard()->hashPasswordForCookie(Auth::user()->getAuthPassword()));
 
         return redirect()->route('account.profile.edit');
     }

@@ -1,16 +1,16 @@
-<x-dynamic-component :component="$user->role === App\UserRole::Pembeli ? 'layouts.customer' : 'layouts.workspace'" title="Pengaturan akun">
-    <x-page-header title="Profil" description="Data akun yang kamu gunakan di Warung Komok." />
-    <div class="max-w-2xl">
-        <nav aria-label="Pengaturan akun" class="mb-8 flex flex-wrap gap-2 border-b border-line pb-5">
-            <x-nav-link route="account.profile.edit" :current="true">Profil</x-nav-link>
-            <x-nav-link route="account.password.edit">Password</x-nav-link>
-            <x-nav-link route="account.sessions.index">Sesi aktif</x-nav-link>
-            @if($user->role === App\UserRole::Pembeli)<x-nav-link route="account.address.edit">Alamat</x-nav-link>@endif
-        </nav>
-        <dl class="divide-y divide-line text-sm">
-            @foreach(['Nama lengkap' => $user->full_name, 'Username' => $user->username, 'Nomor telepon' => $user->phone, 'Jenis akun' => $user->role->label()] as $label => $value)
-                <div class="grid gap-2 py-5 sm:grid-cols-[160px_minmax(0,1fr)]"><dt class="text-muted">{{ $label }}</dt><dd class="break-words font-medium">{{ $value }}</dd></div>
-            @endforeach
-        </dl>
-    </div>
-</x-dynamic-component>
+<x-layouts.account title="Profil" description="Perbarui nama dan nomor telepon akunmu.">
+    <dl class="mb-8 grid gap-5 border-b border-line pb-8 text-sm sm:grid-cols-2">
+        <div><dt class="text-muted">Username</dt><dd class="mt-2 break-words font-medium">{{ $user->username }}</dd></div>
+        <div><dt class="text-muted">Jenis akun</dt><dd class="mt-2 font-medium">{{ $user->role->label() }}</dd></div>
+    </dl>
+    <form method="POST" action="{{ route('account.profile.update') }}" class="max-w-lg space-y-6">
+        @csrf @method('PATCH')
+        <x-field name="full_name" label="Nama lengkap">
+            <x-input name="full_name" :value="old('full_name', $user->full_name)" :invalid="$errors->has('full_name')" aria-describedby="full_name-error" autocomplete="name" maxlength="100" required />
+        </x-field>
+        <x-field name="phone" label="Nomor telepon">
+            <x-input name="phone" type="tel" :value="old('phone', $user->phone)" :invalid="$errors->has('phone')" aria-describedby="phone-error" autocomplete="tel" maxlength="20" required />
+        </x-field>
+        <x-button type="submit">Simpan profil</x-button>
+    </form>
+</x-layouts.account>

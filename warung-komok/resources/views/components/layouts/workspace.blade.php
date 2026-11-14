@@ -14,7 +14,7 @@
             <p class="mt-3 pl-12 text-xs text-muted">{{ $user->role->label() }}</p>
             <nav aria-label="Navigasi ruang kerja" class="mt-12 flex flex-1 flex-col gap-2">
                 @foreach($items as $label => $route)
-                    <x-nav-link :route="$route" :current="request()->routeIs($route)">{{ $label }}</x-nav-link>
+                    <x-nav-link :route="$route" :current="$route === 'account.profile.edit' ? request()->routeIs('account.*') : request()->routeIs($route)">{{ $label }}</x-nav-link>
                 @endforeach
             </nav>
             <div class="mt-10 border-t border-line pt-5">
@@ -32,8 +32,9 @@
                     <summary class="rounded-lg px-3 py-2 text-sm font-medium">Menu</summary>
                     <nav aria-label="Navigasi ruang kerja seluler" class="absolute top-full right-0 z-20 flex w-60 flex-col gap-1 rounded-xl border border-line bg-white p-3 shadow-lg">
                         @foreach($items as $label => $route)
-                            <x-nav-link :route="$route" :current="request()->routeIs($route)">{{ $label }}</x-nav-link>
+                            <x-nav-link :route="$route" :current="$route === 'account.profile.edit' ? request()->routeIs('account.*') : request()->routeIs($route)">{{ $label }}</x-nav-link>
                         @endforeach
+                        <form method="POST" action="{{ route('logout') }}" class="border-t border-line pt-2">@csrf<x-button type="submit" variant="quiet">Keluar</x-button></form>
                     </nav>
                 </details>
                 <span class="hidden max-w-md truncate text-sm text-muted lg:block">{{ $user->full_name }}</span>

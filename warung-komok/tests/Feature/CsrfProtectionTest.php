@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Http\Middleware\RequireCsrfToken;
 use App\Models\User;
+use App\Models\UserSession;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -47,6 +48,36 @@ class CsrfProtectionTest extends TestCase
         } else {
             $this->assertDatabaseCount('users', 0);
         }
+    }
+
+    public static function settingsMutations(): array
+    {
+        $cases = [];
+        foreach ([['PATCH', '/akun/profil'], ['PATCH', '/akun/alamat'], ['PUT', '/akun/password'],
+            ['DELETE', '/akun/sesi/lainnya'], ['DELETE', '/akun/sesi/'.str_repeat('a', 64)]] as [$method, $path]) {
+            $cases[] = [$method, $path, null];
+            $cases[] = [$method, $path, 'wrong-token'];
+        }
+
+        return $cases;
+    }
+
+    #[DataProvider('settingsMutations')]
+    public function test_settings_changes_require_csrf_without_business_effects(string $method, string $path, ?string $token): void
+    {
+        $actor = User::factory()->create();
+        $hash = $actor->password;
+        $other = UserSession::factory()->for($actor)->create();
+        $this->actingAs($actor)->withSession(['_token' => 'expected-test-token'])->withHeader('Sec-Fetch-Site', 'same-origin')
+            ->call($method, $path, ['_token' => $token, 'full_name' => 'Injected name', 'phone' => '081234567890',
+                'village' => 'Way Huwi', 'address' => 'Jl. Melati', 'current_password' => 'factory-test-password',
+                'password' => 'new-test-password', 'password_confirmation' => 'new-test-password'])
+            ->assertStatus(419)->assertDontSee('factory-test-password')->assertDontSee('new-test-password');
+        $this->assertNotSame('Injected name', $actor->fresh()->full_name);
+        $this->assertNull($actor->address);
+        $this->assertSame($hash, $actor->password);
+        $this->assertDatabaseHas('sessions', ['id' => $other->id]);
+        $this->assertDatabaseCount('audit_logs', 0);
     }
 
     public function test_matching_token_allows_registration(): void
