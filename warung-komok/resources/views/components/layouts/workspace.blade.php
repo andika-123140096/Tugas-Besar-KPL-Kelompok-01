@@ -32,7 +32,6 @@
                 <div class="lg:hidden"><x-brand /></div>
                 <x-button variant="quiet" :icon-only="true" class="max-lg:hidden" aria-label="Ciutkan sidebar" aria-controls="workspace-sidebar" aria-expanded="true" data-sidebar-toggle hidden><x-icon name="panel" /></x-button>
                 <x-breadcrumbs :items="$breadcrumbs" class="hidden flex-1 lg:block" />
-                <span class="ml-auto hidden max-w-48 truncate text-xs text-muted lg:block">{{ $user->full_name }}</span>
                 <x-button variant="quiet" :icon-only="true" class="lg:hidden" aria-label="Buka menu" aria-controls="mobile-navigation" aria-expanded="false" data-dialog-open="mobile-navigation" data-navigation-open hidden><x-icon name="menu" /></x-button>
             </header>
             <noscript><nav aria-label="Navigasi tanpa JavaScript" class="flex flex-wrap gap-2 border-b border-line p-4 lg:hidden"><x-navigation :items="$items" variant="navbar" /><form method="POST" action="{{ route('logout') }}">@csrf<x-button type="submit" variant="quiet">Keluar</x-button></form></nav></noscript>
