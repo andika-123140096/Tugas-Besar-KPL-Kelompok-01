@@ -1,5 +1,5 @@
 @php($staff = $target->role === App\UserRole::Staf)
-<x-layouts.workspace :title="$staff ? 'Detail staf' : 'Detail pelanggan'">
+<x-layouts.workspace :title="$staff ? 'Detail staf' : 'Detail pelanggan'" :breadcrumbs="[['label' => $staff ? 'Staf' : 'Pelanggan', 'url' => route($staff ? 'owner.staff.index' : 'staff.customers.index')], ['label' => $target->username]]">
     <x-page-header :title="$staff ? 'Detail akun staf' : 'Detail akun pelanggan'" description="Tinjau identitas dan status sebelum melakukan tindakan pada akun ini." />
     <div class="max-w-2xl">
         @if(session('status'))<x-alert :title="session('status')" class="mb-8" />@endif

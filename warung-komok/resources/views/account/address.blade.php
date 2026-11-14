@@ -15,7 +15,7 @@
                 @endforeach
             </x-select>
         </x-field>
-        <dl class="grid gap-5 rounded-lg border border-line px-5 py-5 text-sm sm:grid-cols-2" data-address-region aria-live="polite">
+        <dl class="grid gap-4 rounded-lg bg-surface p-4 text-sm sm:grid-cols-2" data-address-region aria-live="polite">
             <div><dt class="text-muted">Kecamatan</dt><dd class="mt-2 font-medium" data-address-district>{{ $selectedArea['district'] ?? 'Pilih desa/kelurahan dahulu' }}</dd></div>
             <div><dt class="text-muted">Kabupaten/kota</dt><dd class="mt-2 font-medium" data-address-regency>{{ $selectedArea['regency'] ?? 'Pilih desa/kelurahan dahulu' }}</dd></div>
             <div><dt class="text-muted">Provinsi</dt><dd class="mt-2 font-medium">{{ config('service_areas.province') }}</dd></div>

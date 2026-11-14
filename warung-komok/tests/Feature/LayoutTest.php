@@ -22,10 +22,12 @@ class LayoutTest extends TestCase
     {
         $this->get('/')->assertOk()->assertSee('lang="id"', false)
             ->assertSee('Warung Komok')->assertSee('Kebutuhan harian,')
-            ->assertSee('Keranjang')->assertSee('Pesanan saya')->assertSee('Produk belum tersedia')
+            ->assertDontSee('Keranjang')->assertDontSee('Pesanan saya')->assertSee('Produk belum tersedia')
             ->assertSee('Way Huwi')->assertSee('Perumnas Way Kandis')
             ->assertSee('Pematang Wangi')->assertSee('Way Kandis')
-            ->assertSee('Langsung ke konten')->assertDontSee('Laravel');
+            ->assertSee('Langsung ke konten')->assertDontSee('Laravel')
+            ->assertSee('data-navigation-drawer', false)->assertSee('aria-controls="mobile-navigation"', false)
+            ->assertSee('aria-expanded="false"', false)->assertSee('Navigasi tanpa JavaScript');
     }
 
     public function test_query_parameters_do_not_select_an_admin_layout(): void
@@ -33,6 +35,33 @@ class LayoutTest extends TestCase
         $this->get('/?role=owner')->assertOk()->assertDontSee('Audit log')->assertDontSee('Pengaturan warung');
         $this->get('/owner/staf')->assertRedirect(route('login'));
         $this->get('/staf/pembeli')->assertRedirect(route('login'));
+    }
+
+    public function test_breadcrumbs_escape_labels_link_parents_and_keep_the_current_page_as_text(): void
+    {
+        $items = [
+            ['label' => 'Staf', 'url' => route('owner.staff.index')],
+            ['label' => '<script>name</script>', 'url' => '/unused-current-page'],
+        ];
+
+        $this->blade('<x-breadcrumbs :items="$items" />', compact('items'))
+            ->assertSee('aria-label="Breadcrumb"', false)
+            ->assertSee('href="'.route('owner.staff.index').'"', false)
+            ->assertSee('aria-current="page"', false)
+            ->assertSee('&lt;script&gt;name&lt;/script&gt;', false)
+            ->assertDontSee('<script>name</script>', false)
+            ->assertDontSee('/unused-current-page');
+    }
+
+    public function test_account_layout_uses_the_page_title_and_explicit_breadcrumbs_without_the_request_url(): void
+    {
+        $this->actingAs(User::factory()->make());
+        $this->app['request']->server->set('REQUEST_URI', '/reset/private-test-token?token=private-test-token');
+
+        $this->blade('<x-layouts.account title="Profil" description="Informasi akun">Isi profil</x-layouts.account>')
+            ->assertSee('<title>Profil', false)->assertSee('aria-label="Breadcrumb"', false)
+            ->assertSee('Pengaturan akun')->assertSee('Profil')->assertSee('Isi profil')
+            ->assertDontSee('private-test-token');
     }
 
     public function test_guest_layout_does_not_repopulate_passwords(): void
@@ -57,7 +86,10 @@ class LayoutTest extends TestCase
         $this->actingAs($user);
         $this->blade('<x-layouts.workspace title="Pengaturan akun"><x-page-header title="Profil" description="Perbarui nama dan nomor telepon." /></x-layouts.workspace>')
             ->assertSee($allowed)->assertDontSee($excluded)->assertSee('Profil')
-            ->assertSee('&lt;script&gt;name&lt;/script&gt;', false)->assertDontSee('<script>name</script>', false);
+            ->assertSee('&lt;script&gt;name&lt;/script&gt;', false)->assertDontSee('<script>name</script>', false)
+            ->assertDontSee('Segera tersedia')->assertDontSee('Statistik')
+            ->assertSee('data-sidebar-toggle', false)->assertSee('aria-controls="workspace-sidebar"', false)
+            ->assertSee('data-navigation-drawer', false)->assertSee('aria-label="Breadcrumb"', false);
     }
 
     public static function deniedWorkspaceUsers(): array

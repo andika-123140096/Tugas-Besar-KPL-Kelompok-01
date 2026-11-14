@@ -80,8 +80,8 @@ Pengaturan akun bersama berada di `/akun/*`, dengan alamat pembeli di `/akun/ala
 
 ## Arah antarmuka
 
-- Pembeli menggunakan top navbar; staf dan owner menggunakan sidebar. Prioritas penggunaan dan demo adalah laptop, dengan penyesuaian responsif untuk HP.
-- Latar dominan putih, ruang kosong lapang, dan aksen merah. Teks serta garis menggunakan warna netral agar tetap terbaca. Detail token warna, ukuran, dan tipografi disusun dan ditinjau sebelum implementasi frontend.
+- Pembeli menggunakan top navbar; staf dan owner menggunakan sidebar setinggi viewport yang dapat diciutkan. Pada lebar di bawah 1024 px, navigasi dibuka melalui tombol menu dan drawer dengan dukungan keyboard serta pengembalian fokus. Breadcrumb menunjukkan posisi halaman; menu hanya menampilkan fitur yang rutenya sudah tersedia. Preferensi sidebar tersimpan lokal di browser dan tidak memengaruhi hak akses.
+- Latar dominan putih dengan permukaan sekunder abu-abu muda, aksen merah, dan tipografi Instrument Sans. Tata letak bersih dan praktis memakai hierarki judul, form dengan lebar baca terbatas, tab akun yang dapat digulir, serta daftar responsif untuk layar kecil. Bayangan digunakan pada elemen melayang; warna status selalu disertai teks.
 - Setiap fitur utama memiliki halaman sendiri; katalog dan keranjang terpisah. Pengaturan profil, password, sesi, dan alamat juga berupa halaman terpisah. Pengaturan warung tetap mencakup ongkir dan QRIS di `/owner/pengaturan` sesuai ruang lingkup yang sudah ditetapkan.
 - Login dan registrasi memakai form di tengah halaman putih. Konten form rata kiri, dengan lebar yang dibatasi untuk keterbacaan.
 - Frontend mengikuti skill `frontend-design` dan memakai Tailwind CSS. Alurnya: susun token visual dan wireframe, tinjau terhadap brief Warung Komok, implementasikan, lalu evaluasi tampilan. Fokus keyboard, pesan validasi yang jelas, kontras, serta penghormatan terhadap preferensi pengurangan gerak menjadi bagian pemeriksaan UI.

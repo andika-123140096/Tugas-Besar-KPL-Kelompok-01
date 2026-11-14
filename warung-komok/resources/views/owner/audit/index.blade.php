@@ -1,7 +1,7 @@
 <x-layouts.workspace title="Audit log">
     <x-page-header title="Audit log" description="Telusuri aktivitas akun dan perubahan penting di warung." />
 
-    <form method="GET" action="{{ route('owner.audit.index') }}" class="mb-8 border-b border-line pb-8">
+    <form method="GET" action="{{ route('owner.audit.index') }}" class="mb-6 rounded-lg border border-line bg-surface p-4">
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <x-field name="actor" label="Username pelaku">
                 <x-input name="actor" :value="old('actor', $filters['actor'] ?? '')" :invalid="$errors->has('actor')" maxlength="30" autocomplete="off" aria-describedby="actor-error" />
@@ -33,34 +33,36 @@
         </div>
     @else
         <p class="mb-4 text-sm text-muted">Menampilkan {{ $events->firstItem() }}–{{ $events->lastItem() }} dari {{ $events->total() }} peristiwa</p>
-        <div class="hidden lg:block">
+        <div class="hidden xl:block">
             <x-table caption="Daftar peristiwa audit">
                 <x-slot:head>
-                    <th scope="col" class="px-5 py-4 font-medium">Waktu (WIB)</th>
-                    <th scope="col" class="px-5 py-4 font-medium">Pelaku</th>
-                    <th scope="col" class="px-5 py-4 font-medium">Aktivitas dan sasaran</th>
-                    <th scope="col" class="px-5 py-4 font-medium">Rincian</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Waktu (WIB)</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Pelaku</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Aktivitas dan sasaran</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Rincian</th>
                 </x-slot:head>
                 @foreach($events as $event)
                     <tr>
                         <td class="whitespace-nowrap"><time datetime="{{ $event['time_iso'] }}">{{ $event['time'] }}</time></td>
-                        <td class="max-w-48 break-words"><p class="font-medium">{{ $event['actor_username'] }}</p><p class="mt-1 text-muted">{{ $event['actor_role'] }}</p></td>
-                        <td class="max-w-sm break-words"><p class="font-medium">{{ $event['action'] }}</p><p class="mt-1 text-muted">{{ $event['target_label'] ?? 'Tanpa sasaran khusus' }}</p></td>
+                        <td class="max-w-48 wrap-anywhere"><p class="font-medium">{{ $event['actor_username'] }}</p><p class="mt-1 text-muted">{{ $event['actor_role'] }}</p></td>
+                        <td class="max-w-sm wrap-anywhere"><p class="font-medium">{{ $event['action'] }}</p><p class="mt-1 text-muted">{{ $event['target_label'] ?? 'Tanpa sasaran khusus' }}</p></td>
                         <td><a href="{{ route('owner.audit.show', $event['id']) }}" class="inline-flex min-h-11 items-center rounded-sm font-medium text-brand underline-offset-4 hover:underline">Lihat detail<span class="sr-only"> peristiwa {{ $event['id'] }}</span></a></td>
                     </tr>
                 @endforeach
             </x-table>
         </div>
-        <ul class="divide-y divide-line border-y border-line lg:hidden" aria-label="Daftar peristiwa audit">
+        <ul class="divide-y divide-line rounded-lg border border-line px-4 xl:hidden" aria-label="Daftar peristiwa audit">
             @foreach($events as $event)
-                <li class="space-y-3 py-6">
-                    <p class="text-sm text-muted"><time datetime="{{ $event['time_iso'] }}">{{ $event['time'] }}</time></p>
-                    <p class="break-words font-semibold">{{ $event['action'] }}</p>
+                <li class="space-y-2 py-4">
+                    <div class="flex flex-wrap items-center justify-between gap-x-3 text-xs">
+                        <time datetime="{{ $event['time_iso'] }}" class="text-muted">{{ $event['time'] }}</time>
+                        <a href="{{ route('owner.audit.show', $event['id']) }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-brand underline-offset-4 hover:underline">Lihat detail<span class="sr-only"> peristiwa {{ $event['id'] }}</span><x-icon name="chevron" class="size-3.5" /></a>
+                    </div>
+                    <p class="text-sm font-semibold wrap-anywhere">{{ $event['action'] }}</p>
                     <dl class="grid grid-cols-[5rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm leading-6">
-                        <dt class="text-muted">Pelaku</dt><dd class="break-words">{{ $event['actor_username'] }}<span class="block text-muted">{{ $event['actor_role'] }}</span></dd>
-                        <dt class="text-muted">Sasaran</dt><dd class="break-words">{{ $event['target_label'] ?? 'Tanpa sasaran khusus' }}</dd>
+                        <dt class="text-muted">Pelaku</dt><dd class="wrap-anywhere">{{ $event['actor_username'] }}<span class="block text-muted">{{ $event['actor_role'] }}</span></dd>
+                        <dt class="text-muted">Sasaran</dt><dd class="wrap-anywhere">{{ $event['target_label'] ?? 'Tanpa sasaran khusus' }}</dd>
                     </dl>
-                    <a href="{{ route('owner.audit.show', $event['id']) }}" class="inline-flex min-h-11 items-center rounded-sm text-sm font-medium text-brand underline-offset-4 hover:underline">Lihat detail<span class="sr-only"> peristiwa {{ $event['id'] }}</span></a>
                 </li>
             @endforeach
         </ul>

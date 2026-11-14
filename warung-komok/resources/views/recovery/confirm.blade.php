@@ -1,4 +1,4 @@
-<x-layouts.workspace title="Pemulihan akun">
+<x-layouts.workspace title="Pemulihan akun" :breadcrumbs="[['label' => auth()->user()->role === App\UserRole::Owner ? 'Staf' : 'Pelanggan', 'url' => route(auth()->user()->role === App\UserRole::Owner ? 'owner.staff.index' : 'staff.customers.index')], ['label' => $target->username, 'url' => route(auth()->user()->role === App\UserRole::Owner ? 'owner.staff.show' : 'staff.customers.show', $target)], ['label' => 'Link password baru']]">
     <x-page-header title="Buat link password baru" description="Pastikan link diterima langsung oleh pemilik akun yang benar." />
     <div class="max-w-2xl">
         <dl class="mb-8 grid gap-5 border-y border-line py-6 text-sm sm:grid-cols-2">

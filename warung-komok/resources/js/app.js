@@ -1,3 +1,100 @@
+const desktopViewport = window.matchMedia('(min-width: 1024px)');
+const workspace = document.querySelector('[data-workspace]');
+const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
+const navigationDrawer = document.querySelector('[data-navigation-drawer]');
+let navigationTrigger;
+
+document.querySelectorAll('[data-navigation-open]').forEach((button) => { button.hidden = false; });
+
+if (workspace && sidebarToggle instanceof HTMLButtonElement) {
+    const setCollapsed = (collapsed) => {
+        workspace.dataset.collapsed = String(collapsed);
+        sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+        sidebarToggle.setAttribute('aria-label', collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar');
+    };
+    try {
+        setCollapsed(localStorage.getItem('komok.sidebar.collapsed') === 'true');
+    } catch {
+        setCollapsed(false);
+    }
+    sidebarToggle.hidden = false;
+    sidebarToggle.addEventListener('click', () => {
+        const collapsed = workspace.dataset.collapsed !== 'true';
+        setCollapsed(collapsed);
+        try {
+            localStorage.setItem('komok.sidebar.collapsed', String(collapsed));
+        } catch {
+            // Navigation remains usable when browser storage is unavailable.
+        }
+    });
+
+    const tooltip = document.createElement('div');
+    tooltip.id = 'navigation-tooltip';
+    tooltip.role = 'tooltip';
+    tooltip.hidden = true;
+    tooltip.className = 'pointer-events-none fixed z-50 max-w-64 rounded-md bg-ink px-3 py-2 text-xs font-medium text-white shadow-lg';
+    document.body.append(tooltip);
+    let tooltipAnchor;
+    const hideTooltip = () => {
+        tooltip.hidden = true;
+        tooltipAnchor?.removeAttribute('aria-describedby');
+        tooltipAnchor = undefined;
+    };
+    document.querySelectorAll('[data-nav-tooltip]').forEach((link) => {
+        const showTooltip = () => {
+            if (!desktopViewport.matches || workspace.dataset.collapsed !== 'true') return;
+            hideTooltip();
+            tooltipAnchor = link;
+            tooltip.textContent = link.dataset.navTooltip;
+            tooltip.hidden = false;
+            const bounds = link.getBoundingClientRect();
+            tooltip.style.left = `${bounds.right + 12}px`;
+            tooltip.style.top = `${Math.min(bounds.top + (bounds.height - tooltip.offsetHeight) / 2, innerHeight - tooltip.offsetHeight - 8)}px`;
+            link.setAttribute('aria-describedby', tooltip.id);
+        };
+        link.addEventListener('mouseenter', showTooltip);
+        link.addEventListener('focus', showTooltip);
+        link.addEventListener('mouseleave', hideTooltip);
+        link.addEventListener('blur', hideTooltip);
+    });
+    sidebarToggle.addEventListener('click', hideTooltip);
+    window.addEventListener('resize', hideTooltip);
+    document.addEventListener('scroll', hideTooltip, true);
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') hideTooltip(); });
+}
+
+if (navigationDrawer instanceof HTMLDialogElement) {
+    navigationDrawer.addEventListener('close', () => {
+        document.documentElement.classList.remove('overflow-hidden');
+        navigationTrigger?.setAttribute('aria-expanded', 'false');
+        const focusTarget = desktopViewport.matches
+            ? sidebarToggle ?? document.querySelector('header nav a')
+            : navigationTrigger;
+        focusTarget?.focus({ preventScroll: true });
+    });
+    navigationDrawer.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab') return;
+        const controls = [...navigationDrawer.querySelectorAll('a[href], button:not(:disabled), [tabindex="0"]')]
+            .filter((element) => element.getClientRects().length > 0);
+        const first = controls[0];
+        const last = controls.at(-1);
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first?.focus();
+        }
+    });
+    navigationDrawer.addEventListener('click', (event) => {
+        if (event.target instanceof Element && event.target.closest('a[href]')) navigationDrawer.close();
+    });
+    desktopViewport.addEventListener('change', () => {
+        if (desktopViewport.matches && navigationDrawer.open) navigationDrawer.close();
+    });
+    window.addEventListener('pagehide', () => { if (navigationDrawer.open) navigationDrawer.close(); });
+}
+
 document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
     const trigger = event.target.closest('[data-dialog-open]');
@@ -12,6 +109,11 @@ document.addEventListener('click', (event) => {
             if (label) label.textContent = trigger.dataset.sessionLabel ?? '';
         }
         dialog.showModal();
+        if (dialog === navigationDrawer) {
+            navigationTrigger = trigger;
+            trigger.setAttribute('aria-expanded', 'true');
+            document.documentElement.classList.add('overflow-hidden');
+        }
     }
 });
 

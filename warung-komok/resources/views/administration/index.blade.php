@@ -1,9 +1,9 @@
 <x-layouts.workspace :title="$staff ? 'Akun staf' : 'Akun pelanggan'">
     <x-page-header :title="$staff ? 'Akun staf' : 'Akun pelanggan'" :description="$staff ? 'Kelola akun staf dan bantu pemulihan aksesnya.' : 'Tinjau akun pelanggan dan kelola aksesnya.'">
-        <x-slot:actions>@if($staff)<x-button :href="route('owner.staff.create')">Buat akun staf</x-button>@endif</x-slot:actions>
+        <x-slot:actions>@if($staff)<x-button :href="route('owner.staff.create')"><x-icon name="plus" class="size-4" />Buat akun staf</x-button>@endif</x-slot:actions>
     </x-page-header>
     @if(session('status'))<x-alert :title="session('status')" class="mb-8" />@endif
-    <form method="GET" action="{{ route($staff ? 'owner.staff.index' : 'staff.customers.index') }}" class="mb-8 grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_200px_auto]">
+    <form method="GET" action="{{ route($staff ? 'owner.staff.index' : 'staff.customers.index') }}" class="mb-6 grid items-end gap-4 rounded-lg border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_220px_auto]">
         <x-field name="q" label="Cari nama atau username">
             <x-input name="q" :value="request('q')" :invalid="$errors->has('q')" aria-describedby="q-error" autocomplete="off" maxlength="100" />
         </x-field>
@@ -22,15 +22,24 @@
         <p class="mb-4 text-sm text-muted">Menampilkan {{ $accounts->firstItem() }}–{{ $accounts->lastItem() }} dari {{ $accounts->total() }} akun</p>
         <div class="hidden md:block">
             <x-table :caption="$staff ? 'Daftar akun staf' : 'Daftar akun pelanggan'">
-                <x-slot:head><th scope="col" class="px-5 py-4 font-medium">Nama dan username</th><th scope="col" class="px-5 py-4 font-medium">Nomor telepon</th><th scope="col" class="px-5 py-4 font-medium">Status</th><th scope="col" class="px-5 py-4 font-medium">Akun</th></x-slot:head>
+                <x-slot:head><th scope="col" class="px-4 py-3 font-medium">Nama dan username</th><th scope="col" class="px-4 py-3 font-medium">Nomor telepon</th><th scope="col" class="px-4 py-3 font-medium">Status</th><th scope="col" class="px-4 py-3 font-medium">Akun</th></x-slot:head>
                 @foreach($accounts as $account)
-                    <tr><td class="max-w-sm break-words"><p class="font-medium">{{ $account->full_name }}</p><p class="mt-1 text-muted">{{ $account->username }}</p></td><td>{{ $account->phone }}</td><td>{{ $account->statusLabel() }}</td><td><a href="{{ route($staff ? 'owner.staff.show' : 'staff.customers.show', $account) }}" class="rounded-sm font-medium text-brand underline-offset-4 hover:underline">Lihat detail<span class="sr-only"> {{ $account->username }}</span></a></td></tr>
+                    <tr><td class="max-w-sm wrap-anywhere"><p class="font-medium">{{ $account->full_name }}</p><p class="mt-1 text-muted">{{ $account->username }}</p></td><td>{{ $account->phone }}</td><td><x-account-status :user="$account" /></td><td><a href="{{ route($staff ? 'owner.staff.show' : 'staff.customers.show', $account) }}" class="rounded-sm font-medium text-brand underline-offset-4 hover:underline">Lihat detail<span class="sr-only"> {{ $account->username }}</span></a></td></tr>
                 @endforeach
             </x-table>
         </div>
-        <ul class="divide-y divide-line border-y border-line md:hidden" aria-label="{{ $staff ? 'Daftar akun staf' : 'Daftar akun pelanggan' }}">
+        <ul class="divide-y divide-line rounded-lg border border-line px-4 md:hidden" aria-label="{{ $staff ? 'Daftar akun staf' : 'Daftar akun pelanggan' }}">
             @foreach($accounts as $account)
-                <li class="space-y-3 py-5"><div><p class="break-words font-medium">{{ $account->full_name }}</p><p class="mt-1 break-words text-sm text-muted">{{ $account->username }}</p></div><p class="text-sm">{{ $account->phone }}</p><p class="text-sm text-muted">{{ $account->statusLabel() }}</p><a href="{{ route($staff ? 'owner.staff.show' : 'staff.customers.show', $account) }}" class="inline-flex min-h-11 items-center rounded-sm text-sm font-medium text-brand underline-offset-4 hover:underline">Lihat detail<span class="sr-only"> {{ $account->username }}</span></a></li>
+                <li class="py-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0"><p class="text-sm font-semibold wrap-anywhere">{{ $account->full_name }}</p><p class="mt-1 text-xs text-muted wrap-anywhere">{{ $account->username }}</p></div>
+                        <div class="max-w-32 shrink-0"><x-account-status :user="$account" /></div>
+                    </div>
+                    <div class="mt-2 flex flex-wrap items-center justify-between gap-x-3 text-sm">
+                        <p class="text-muted">{{ $account->phone }}</p>
+                        <a href="{{ route($staff ? 'owner.staff.show' : 'staff.customers.show', $account) }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-brand underline-offset-4 hover:underline">Lihat detail<span class="sr-only"> {{ $account->username }}</span><x-icon name="chevron" class="size-3.5" /></a>
+                    </div>
+                </li>
             @endforeach
         </ul>
         <x-pagination :paginator="$accounts" />

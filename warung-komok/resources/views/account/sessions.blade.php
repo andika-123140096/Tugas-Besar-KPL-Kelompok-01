@@ -3,12 +3,13 @@
     <p class="mb-6 text-sm leading-6 text-muted">Nama perangkat dan browser merupakan perkiraan. Gunakan Keluar untuk mengakhiri sesi perangkat ini.</p>
     <ul class="divide-y divide-line border-y border-line">
         @forelse($sessions as $session)
-            <li class="flex flex-wrap items-start justify-between gap-4 py-6">
-                <div class="min-w-0">
+            <li class="flex flex-wrap items-start gap-4 py-5">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-md bg-surface text-muted"><x-icon name="device" /></span>
+                <div class="min-w-0 flex-1 basis-40">
                     <p class="font-medium">{{ $session['device'] }}</p>
                     <p class="mt-2 text-sm text-muted">IP: {{ $session['ip'] }}</p>
                     <p class="mt-1 text-sm leading-6 text-muted">Aktivitas terakhir: {{ $session['last_active'] }}</p>
-                    @if($session['current'])<p class="mt-3 text-sm font-medium text-brand">Sesi ini</p>@endif
+                    @if($session['current'])<p class="mt-2 inline-flex items-center gap-1.5 rounded-md bg-brand/6 px-2 py-1 text-xs font-medium text-brand"><x-icon name="check" class="size-3.5" />Sesi ini</p>@endif
                 </div>
                 @unless($session['current'])
                     <x-button variant="danger" data-dialog-open="session-confirm" :data-session-revoke-url="route('account.sessions.destroy', $session['handle'])" :data-session-label="$session['device']">Akhiri sesi</x-button>

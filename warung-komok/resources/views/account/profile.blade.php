@@ -1,6 +1,6 @@
 <x-layouts.account title="Profil" description="Perbarui nama dan nomor telepon akunmu.">
-    <dl class="mb-8 grid gap-5 border-b border-line pb-8 text-sm sm:grid-cols-2">
-        <div><dt class="text-muted">Username</dt><dd class="mt-2 break-words font-medium">{{ $user->username }}</dd></div>
+    <dl class="mb-6 grid gap-4 rounded-lg bg-surface p-4 text-sm sm:grid-cols-2">
+        <div><dt class="text-muted">Username</dt><dd class="mt-2 wrap-anywhere font-medium">{{ $user->username }}</dd></div>
         <div><dt class="text-muted">Jenis akun</dt><dd class="mt-2 font-medium">{{ $user->role->label() }}</dd></div>
     </dl>
     <form method="POST" action="{{ route('account.profile.update') }}" class="max-w-lg space-y-6">

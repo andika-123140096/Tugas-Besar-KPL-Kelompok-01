@@ -1,4 +1,4 @@
-<x-layouts.workspace title="Blokir pelanggan">
+<x-layouts.workspace title="Blokir pelanggan" :breadcrumbs="[['label' => 'Pelanggan', 'url' => route('staff.customers.index')], ['label' => $target->username, 'url' => route('staff.customers.show', $target)], ['label' => 'Blokir akun']]">
     <x-page-header title="Blokir akun pelanggan" description="Akun yang diblokir tidak dapat masuk atau memakai link reset lama." />
     <div class="max-w-2xl">
         <x-account-summary :target="$target" />

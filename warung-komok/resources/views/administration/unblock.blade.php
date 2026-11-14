@@ -1,4 +1,4 @@
-<x-layouts.workspace title="Buka blokir pelanggan">
+<x-layouts.workspace title="Buka blokir pelanggan" :breadcrumbs="[['label' => 'Pelanggan', 'url' => route('staff.customers.index')], ['label' => $target->username, 'url' => route('staff.customers.show', $target)], ['label' => 'Buka blokir']]">
     <x-page-header title="Buka blokir akun pelanggan" description="Pemilik dapat masuk kembali menggunakan password yang ada." />
     <div class="max-w-2xl">
         <x-account-summary :target="$target" />
