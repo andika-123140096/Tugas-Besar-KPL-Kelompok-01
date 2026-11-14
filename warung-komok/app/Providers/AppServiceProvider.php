@@ -2,23 +2,35 @@
 
 namespace App\Providers;
 
+use App\AuthRateLimits;
+use App\Models\User;
+use App\Models\UserSession;
+use App\Policies\UserPolicy;
+use App\Policies\UserSessionPolicy;
+use Illuminate\Cache\RateLimiter;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Symfony\Component\HttpFoundation\Response;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
-        //
+        $this->app->afterResolving(RateLimiter::class, function (RateLimiter $limiter): void {
+            $limiter->for('login', fn (Request $request): Limit => Limit::perMinute(5)
+                ->by(AuthRateLimits::loginKey($request))
+                ->response(fn (Request $request, array $headers): Response => AuthRateLimits::response($request, $headers, login: true)));
+            $limiter->for('registration', fn (Request $request): Limit => Limit::perMinute(5)
+                ->by(hash('sha256', (string) $request->ip()))
+                ->response(fn (Request $request, array $headers): Response => AuthRateLimits::response($request, $headers, login: false)));
+        });
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        //
+        Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(UserSession::class, UserSessionPolicy::class);
     }
 }

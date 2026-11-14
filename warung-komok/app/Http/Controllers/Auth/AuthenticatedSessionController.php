@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
+use App\Services\LoginAudit;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
+
+class AuthenticatedSessionController extends Controller
+{
+    public function create(): Response
+    {
+        return response()->view('auth.login')->header('Cache-Control', 'no-store, private');
+    }
+
+    public function store(LoginRequest $request, LoginAudit $audit): RedirectResponse
+    {
+        $accepted = Auth::attemptWhen($request->safe()->only(['username', 'password']),
+            fn (User $user): bool => ! $user->isLocked());
+
+        if (! $accepted) {
+            $audit->record($request);
+            throw ValidationException::withMessages(['username' => 'Username atau password tidak sesuai.']);
+        }
+
+        $request->session()->regenerate();
+        $request->session()->forget('url.intended');
+
+        return redirect()->route('account.profile.edit');
+    }
+
+    public function destroy(Request $request): RedirectResponse
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home');
+    }
+}

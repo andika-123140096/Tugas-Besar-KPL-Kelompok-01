@@ -127,7 +127,7 @@ erDiagram
 | --- | --- | --- | --- |
 | id | BIGINT UNSIGNED | PK, auto increment | |
 | full_name | VARCHAR(100) | NOT NULL | |
-| username | VARCHAR(30) | NOT NULL, UNIQUE | Collation case-insensitive (misalnya `utf8mb4_unicode_ci`) supaya unik tanpa peka huruf besar-kecil. Format dibatasi di validasi. |
+| username | VARCHAR(30) | NOT NULL, UNIQUE | Collation case-insensitive (misalnya `utf8mb4_unicode_ci`) supaya unik tanpa peka huruf besar-kecil. Pendaftaran baru: 3–30 karakter ASCII berupa huruf Latin, angka, titik, underscore, atau tanda minus. |
 | password | VARCHAR(255) | NOT NULL | Hash Argon2id (`Hash::make` dengan driver `argon2id`), tidak pernah plaintext; password masukan 10–128 karakter pada registrasi/perubahan/reset/setup/seed owner |
 | role | ENUM('pembeli','staf','owner') | NOT NULL, DEFAULT 'pembeli' | Tidak masuk `$fillable`, registrasi menetapkan `pembeli` di server |
 | address | VARCHAR(255) | NULL di database; wajib pada form alamat pembeli | Satu teks bebas untuk jalan, gang, nomor rumah, RT/RW, dusun atau perumahan; setelah trim tidak kosong, maksimal 255 karakter |

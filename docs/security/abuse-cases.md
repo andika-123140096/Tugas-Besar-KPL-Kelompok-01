@@ -40,7 +40,7 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | Dampak | Pertumbuhan data dan beban layanan; blokir akun tidak membuktikan pemblokiran orang yang sama. |
 | Mitigasi rancangan | [SR-02](security-requirements.md#sr-02) — Autentikasi, limiter login dan sumber IP; [SR-25](security-requirements.md#sr-25) — Limiter operasi sensitif. |
 | DFD, risiko, STRIDE, permukaan | E1, P1, D1, TB1; [RISK-02](risk-matrix.md#risk-02), [TH-02](stride.md#th-02); [AS-01](attack-surface.md#as-01), [AS-02](attack-surface.md#as-02). |
-| Verifikasi AC-02 — belum dijalankan | Setelah nilai limiter disepakati, buktikan permintaan melampaui batas ditolak 429. Catat bahwa akun baru dengan data valid masih mungkin dibuat; jangan mengklaim pencegahan identitas ganda. |
+| Verifikasi AC-02 — belum dijalankan | Lima permintaan registrasi per IP dalam 60 detik, termasuk input tidak valid, mencapai batas; permintaan keenam ditolak 429 tanpa akun tambahan. Uji IP berbeda dan berakhirnya jendela 60 detik. Catat bahwa akun baru dengan data valid masih mungkin dibuat; jangan mengklaim pencegahan identitas ganda. |
 
 <a id="ac-03"></a>
 
@@ -57,7 +57,7 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | Dampak | Pengambilalihan akun dan jejak sumber keliru; layanan login dapat terganggu. |
 | Mitigasi rancangan | [SR-02](security-requirements.md#sr-02) — Autentikasi, limiter login dan sumber IP; [SR-18](security-requirements.md#sr-18) — Audit atomik dan minimisasi data; [SR-19](security-requirements.md#sr-19) — Konfigurasi/platform aman. |
 | DFD, risiko, STRIDE, permukaan | E1–E4, P1, D1/D4, TB1; [RISK-03](risk-matrix.md#risk-03), [TH-03](stride.md#th-03); [AS-01](attack-surface.md#as-01), [AS-03](attack-surface.md#as-03). |
-| Verifikasi AC-03 — belum dijalankan | Uji batas login yang ditetapkan, pesan gagal seragam, dan header IP palsu dari sumber tidak tepercaya. Pastikan 429 dan IP audit sesuai jalur proxy; rincian gabungan kunci limiter masih gap. |
+| Verifikasi AC-03 — belum dijalankan | Uji lima percobaan per pasangan username + IP; percobaan keenam ditolak 429 dan dicatat. Variasi huruf besar-kecil, spasi tepi, atau alias collation akun yang sama tidak melewati batas; username/IP berbeda serta lewat 60 detik diuji terpisah. Pesan gagal seragam; header forwarding palsu tidak mengubah IP audit dari koneksi Nginx. |
 
 <a id="ac-04"></a>
 

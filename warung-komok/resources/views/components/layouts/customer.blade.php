@@ -7,7 +7,13 @@
                 <x-nav-link route="home" :current="request()->routeIs('home')">Produk</x-nav-link>
                 <x-nav-link route="cart.index">Keranjang</x-nav-link>
                 <x-nav-link route="orders.index">Pesanan saya</x-nav-link>
-                <x-nav-link route="account.profile.edit">Akun</x-nav-link>
+                @auth
+                    <x-nav-link route="account.profile.edit" :current="request()->routeIs('account.*')">Akun</x-nav-link>
+                    <form method="POST" action="{{ route('logout') }}">@csrf<x-button type="submit" variant="quiet">Keluar</x-button></form>
+                @else
+                    <x-nav-link route="login">Masuk</x-nav-link>
+                    <x-button :href="route('register')">Daftar</x-button>
+                @endauth
             </nav>
         </div>
     </header>
