@@ -39,4 +39,15 @@ class AuthRateLimits
             'returnRoute' => $login ? 'login' : 'register',
         ], 429, $headers)->header('Cache-Control', 'no-store, private');
     }
+
+    /** @param array<string, string> $headers */
+    public static function recoveryResponse(Request $request, array $headers): Response
+    {
+        $seconds = max(1, (int) ($headers['Retry-After'] ?? 60));
+        $message = 'Terlalu banyak percobaan. Coba lagi dalam '.$seconds.' detik.';
+
+        return $request->expectsJson()
+            ? response()->json(['message' => $message], 429, $headers)
+            : response()->view('recovery.throttled', ['message' => $message], 429, $headers);
+    }
 }

@@ -25,6 +25,11 @@ class AppServiceProvider extends ServiceProvider
             $limiter->for('registration', fn (Request $request): Limit => Limit::perMinute(5)
                 ->by(hash('sha256', (string) $request->ip()))
                 ->response(fn (Request $request, array $headers): Response => AuthRateLimits::response($request, $headers, login: false)));
+            $limiter->for('recovery-issue', fn (Request $request): Limit => Limit::perMinute(5)->by((string) $request->user()?->id)
+                ->response(fn (Request $request, array $headers): Response => AuthRateLimits::recoveryResponse($request, $headers)));
+            $limiter->for('recovery-use', fn (Request $request): Limit => Limit::perMinute(5)->by(hash('sha256', (string) $request->ip()))
+                ->response(fn (Request $request, array $headers): Response => AuthRateLimits::recoveryResponse($request, $headers)));
+
         });
     }
 

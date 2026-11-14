@@ -8,5 +8,8 @@ enum AuditAction: string
     case PasswordChanged = 'password.changed';
     case SessionRevoked = 'session.revoked';
     case SessionOthersRevoked = 'session.others_revoked';
+    case PasswordLinkIssued = 'password.link_issued';
+    case PasswordReset = 'password.reset';
+    case StaffCreated = 'staff.created';
     case LoginFailed = 'login.failed';
 }

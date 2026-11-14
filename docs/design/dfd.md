@@ -79,7 +79,7 @@ flowchart LR
     ST -- "kredensial, profil, password lama/baru,<br/>lihat/akhiri sesi sendiri" --> P1
     OW -- "kredensial, profil, password lama/baru,<br/>lihat/akhiri sesi sendiri" --> P1
     P1 <--> D1
-    P1 -- "login.failed, password.changed,<br/>session.revoked, session.others_revoked" --> D4
+    P1 -- "login.failed, password.changed, password.reset,<br/>session.revoked, session.others_revoked" --> D4
     P1 -- "hasil akun, daftar sesi sendiri" --> PB
     P1 -- "hasil akun, daftar sesi sendiri" --> ST
     P1 -- "hasil akun, daftar sesi sendiri" --> OW
@@ -192,7 +192,7 @@ flowchart LR
 
 ## Aturan lintas proses
 
-- **Password dan pemulihan.** P1 memvalidasi password 10–128 karakter. Perubahan melalui pengaturan mewajibkan password saat ini dan mengakhiri semua sesi akun termasuk perangkat saat ini, tanpa dapat dipulihkan request lama. P1/P5 menyerialisasi penerbitan ulang dan konsumsi token per akun agar link lama tidak dipakai sesudah digantikan; pembatalan dan penerbitan baru atomik. Kanal WhatsApp bersifat manual di luar aplikasi, tanpa API/integrasi atau data store baru; kerahasiaan dan kebenaran penerima tetap perlu prosedur operasional.
+- **Password dan pemulihan.** P1 memvalidasi password 10–128 karakter. Perubahan melalui pengaturan mewajibkan password saat ini dan mengakhiri semua sesi akun termasuk perangkat saat ini, membatalkan token reset/setup yang belum dipakai secara atomik, dan tidak dapat dipulihkan request lama. P1/P5 menyerialisasi penerbitan ulang dan konsumsi token per akun agar link lama tidak dipakai sesudah digantikan; pembatalan dan penerbitan baru atomik. Kanal WhatsApp bersifat manual di luar aplikasi, tanpa API/integrasi atau data store baru; kerahasiaan dan kebenaran penerima tetap perlu prosedur operasional.
 - **Owner awal.** P5 menerima jalur seed internal dari E5, membuat owner pertama dengan kredensial environment dan hash Argon2id, mengunci baris D6 `id=1` untuk serialisasi, serta mencatat `owner.seeded` ke D4 dalam transaksi yang sama. E5 berada di dalam boundary server karena memerlukan akses runtime; tidak menambah trust boundary atau role aplikasi. Seed ulang tidak mengubah owner/akun lain dan seed bersamaan tidak membuat owner awal ganda. Jalur ini tidak menyediakan reset owner.
 - **Hapus permanen.** P6 menghapus produk, item keranjang terkait ikut terhapus dan referensi `order_items.product_id` menjadi NULL. P4 dan P7 hanya mengembalikan stok produk yang masih ada; pesanan lama tetap memakai salinan item. P5 menghapus akun staf beserta sesi dan token miliknya, sementara referensi staf pada pesanan dan audit menjadi NULL. Kewenangan tetap staf untuk produk dan owner untuk akun staf.
 - **Sesi sendiri.** P1 melayani ketiga role untuk sesi masing-masing. Pengakhiran sesi sendiri tidak memberi staf/owner hak mengelola sesi akun lain. Baris sesi kedaluwarsa yang tersisa sampai pembersihan P7 tidak muncul sebagai sesi aktif.

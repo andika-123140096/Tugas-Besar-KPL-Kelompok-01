@@ -48,6 +48,7 @@ class AccountSettings
             $current->password = $newPassword;
             $current->save();
             $current->sessions()->delete();
+            $current->passwordResetTokens()->whereNull('used_at')->delete();
             $this->audit->record($current, AuditAction::PasswordChanged, $ipAddress);
         });
     }

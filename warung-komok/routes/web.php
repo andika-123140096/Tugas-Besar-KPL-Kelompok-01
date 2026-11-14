@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\Account\AddressController;
 use App\Http\Controllers\Account\PasswordController;
+use App\Http\Controllers\Account\PasswordRecoveryController;
 use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Account\SessionController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Auth\ResetPasswordController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -28,4 +30,21 @@ Route::middleware('auth')->group(function (): void {
     Route::delete('/akun/sesi/lainnya', [SessionController::class, 'destroyOthers'])->name('account.sessions.destroy-others');
     Route::delete('/akun/sesi/{handle}', [SessionController::class, 'destroy'])->where('handle', '[a-f0-9]{64}')->name('account.sessions.destroy');
     Route::get('/akun/profil', [ProfileController::class, 'show'])->name('account.profile.edit');
+});
+
+Route::get('/reset/{token}', [ResetPasswordController::class, 'edit'])->name('password.reset');
+Route::post('/reset/{token}', [ResetPasswordController::class, 'update'])->middleware('throttle:recovery-use')->name('password.update');
+
+Route::middleware(['auth', 'role:staf'])->prefix('staf/pembeli')->name('staff.customers.')->group(function (): void {
+    Route::get('/', [PasswordRecoveryController::class, 'index'])->name('index');
+    Route::get('/{user}/reset', [PasswordRecoveryController::class, 'confirm'])->name('recovery.confirm');
+    Route::post('/{user}/reset', [PasswordRecoveryController::class, 'issue'])->middleware('throttle:recovery-issue')->name('recovery.issue');
+});
+
+Route::middleware(['auth', 'role:owner'])->prefix('owner/staf')->name('owner.staff.')->group(function (): void {
+    Route::get('/', [PasswordRecoveryController::class, 'index'])->name('index');
+    Route::get('/buat', [PasswordRecoveryController::class, 'create'])->name('create');
+    Route::post('/', [PasswordRecoveryController::class, 'store'])->middleware('throttle:recovery-issue')->name('store');
+    Route::get('/{user}/reset', [PasswordRecoveryController::class, 'confirm'])->name('recovery.confirm');
+    Route::post('/{user}/reset', [PasswordRecoveryController::class, 'issue'])->middleware('throttle:recovery-issue')->name('recovery.issue');
 });

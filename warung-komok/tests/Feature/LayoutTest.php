@@ -31,8 +31,8 @@ class LayoutTest extends TestCase
     public function test_query_parameters_do_not_select_an_admin_layout(): void
     {
         $this->get('/?role=owner')->assertOk()->assertDontSee('Audit log')->assertDontSee('Pengaturan warung');
-        $this->get('/owner/staf')->assertNotFound();
-        $this->get('/staf/pembeli')->assertNotFound();
+        $this->get('/owner/staf')->assertRedirect(route('login'));
+        $this->get('/staf/pembeli')->assertRedirect(route('login'));
     }
 
     public function test_guest_layout_does_not_repopulate_passwords(): void

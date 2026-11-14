@@ -142,7 +142,7 @@ erDiagram
 
 Alamat pengiriman hanya digunakan pembeli. Kolom `address`, `delivery_landmark`, `village`, `district`, `regency`, dan `province` boleh NULL di skema karena satu tabel juga menampung staf dan owner; staf/owner tidak mengisi alamat pengiriman. Form alamat pembeli mewajibkan alamat lengkap dan desa/kelurahan yang valid, lalu server menyimpan seluruh wilayah turunannya bersama. Checkout menolak profil yang alamatnya belum lengkap atau wilayahnya tidak termasuk daftar layanan. Pemetaan mengikuti [tabel wilayah layanan](README.md#wilayah-layanan-dan-alamat-pengiriman); nilai wilayah administratif kiriman browser tidak dipakai sebagai sumber kebenaran.
 
-Perubahan password melalui pengaturan akun memerlukan password saat ini dan mengakhiri seluruh sesi milik akun, termasuk sesi saat ini. Batas 10–128 karakter adalah batas input password, terpisah dari kapasitas kolom hash 255 karakter. Input tidak dipotong agar sesuai batas. Kebijakan token yang masih tersisa setelah perubahan password biasa masih mengikuti gap spesifikasi keamanan.
+Perubahan password melalui pengaturan akun memerlukan password saat ini dan mengakhiri seluruh sesi milik akun, termasuk sesi saat ini. Batas 10–128 karakter adalah batas input password, terpisah dari kapasitas kolom hash 255 karakter. Input tidak dipotong agar sesuai batas. Perubahan password biasa juga membatalkan semua token reset/setup yang belum dipakai dalam transaksi yang sama.
 
 Owner pertama dibuat melalui seeder khusus setup dengan `full_name`, `username`, `phone`, dan password dari environment; `role` ditetapkan menjadi `owner` oleh server dan akun awal aktif. Tidak ada kredensial bawaan dalam kode. Jika owner sudah ada, seeder tidak mengubahnya. Jika username berbenturan dengan akun lain, operasi ditolak tanpa promosi role atau penimpaan password. Pemeriksaan dan pembuatan diserialisasi dengan mengunci baris `store_settings.id=1`; pembuatan beserta audit `owner.seeded` memakai satu transaksi. Baris pengaturan tidak diubah oleh seed owner. Tidak menambahkan tabel atau kolom khusus owner.
 
@@ -169,7 +169,7 @@ Perubahan password melalui pengaturan mengakhiri semua sesi akun, termasuk sesi 
 | --- | --- | --- | --- |
 | id | BIGINT UNSIGNED | PK, auto increment | |
 | user_id | BIGINT UNSIGNED | NOT NULL, FK users.id ON DELETE CASCADE | |
-| token_hash | CHAR(64) | NOT NULL, UNIQUE | Hash dari token acak panjang, token asli tidak disimpan |
+| token_hash | CHAR(64) | NOT NULL, UNIQUE | SHA-256 dari token CSPRNG 32 byte (256 bit) yang dikodekan hex; token asli tidak disimpan |
 | expires_at | DATETIME | NOT NULL | Waktu dibuat ditambah 1 jam |
 | used_at | DATETIME | NULL | |
 | created_by | BIGINT UNSIGNED | NULL, FK users.id ON DELETE SET NULL | Staf atau owner yang membuat link |

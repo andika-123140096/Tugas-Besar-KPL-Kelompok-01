@@ -82,7 +82,7 @@ Pada setiap alur, kegagalan autentikasi, otorisasi, atau validasi menghentikan o
 | Aktor dan tujuan | Semua role mengganti password melalui pengaturan keamanan sendiri. |
 | Prasyarat/pemicu | Login aktif; mengirim password saat ini dan password baru. |
 | Alur normal | 1. Server mengikat target ke akun login dan memverifikasi password saat ini. 2. Validasi password baru 10–128 karakter tanpa pemotongan. 3. Simpan hash Argon2id dan audit `password.changed` dalam satu transaksi. 4. Akhiri seluruh sesi akun, termasuk sesi saat ini, dan minta login kembali. |
-| Alternatif | Password saat ini salah/tidak ada, password baru di luar batas, atau permintaan lintas akun: ditolak tanpa perubahan hash/sesi. Request lama tidak boleh menghidupkan sesi setelah perubahan berhasil. Kebijakan token lain setelah perubahan biasa tetap merupakan gap spesifikasi. |
+| Alternatif | Password saat ini salah/tidak ada, password baru di luar batas, atau permintaan lintas akun: ditolak tanpa perubahan hash/sesi. Request lama tidak boleh menghidupkan sesi setelah perubahan berhasil. Semua token reset/setup yang belum dipakai dibatalkan dalam transaksi perubahan password. |
 | Hasil | Password diperbarui tanpa kredensial dalam halaman/log; semua sesi lama ditolak dan pengguna login kembali. |
 | DFD dan abuse case | P1, D1, D4, TB1/TB2; AC-04, AC-05, AC-07, AC-09. |
 
@@ -107,10 +107,10 @@ Pada setiap alur, kegagalan autentikasi, otorisasi, atau validasi menghentikan o
 | --- | --- |
 | Aktor dan tujuan | Pemegang link yang sah menetapkan password pembeli/staf sesuai target link. |
 | Prasyarat/pemicu | Link dibuat melalui UC-16 atau UC-17 dan diserahkan manual lewat WhatsApp pribadi ke nomor pemilik yang telah dikonfirmasi; membuka `/reset/{token}`. |
-| Alur normal | 1. Server mencocokkan token dengan hash tersimpan. 2. Periksa bahwa token adalah link terbaru akun target, berumur paling lama 1 jam, belum dipakai, dan status target mengizinkan. 3. Validasi password baru 10–128 karakter. 4. Gunakan token sekali dan simpan hash Argon2id secara konsisten dengan penerbitan ulang dalam transaksi per akun. |
+| Alur normal | 1. Server mencocokkan token dengan hash tersimpan. 2. Periksa bahwa token adalah link terbaru akun target, berumur paling lama 1 jam, belum dipakai, dan status target mengizinkan. 3. Validasi password baru 10–128 karakter. 4. Gunakan token sekali, simpan hash Argon2id, akhiri semua sesi target, dan catat audit dalam transaksi per akun. Status menunggu password dibuka; target masuk kembali melalui login. |
 | Alternatif | Token salah, kedaluwarsa, sudah dipakai, digantikan link baru, atau akun diblokir: ditolak. Penerbitan ulang membatalkan token lama secara atomik. Kanal WhatsApp sudah ditetapkan, tetapi rincian prosedur pembuktian identitas penerima masih perlu ditutup sebelum penggunaan operasional. |
 | Hasil | Target dapat menggunakan password baru; reset tidak membuka blokir. Reset owner tidak termasuk alur administrasi yang dirancang. |
-| DFD dan abuse case | P1, P5, D1, TB1/TB2; AC-09, AC-11. |
+| DFD dan abuse case | P1, P5, D1/D4, TB1/TB2; AC-09, AC-11. |
 
 <a id="uc-09"></a>
 
