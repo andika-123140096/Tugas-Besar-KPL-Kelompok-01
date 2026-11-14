@@ -9,6 +9,7 @@ use App\Http\Controllers\Account\SessionController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\Owner\AuditLogController;
 use App\Http\Controllers\Owner\StoreSettingController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,6 +42,11 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner/pengaturan')->name('own
     Route::get('/', [StoreSettingController::class, 'edit'])->name('edit');
     Route::patch('/', [StoreSettingController::class, 'update'])->name('update');
     Route::get('/qris', [StoreSettingController::class, 'qris'])->name('qris');
+});
+
+Route::middleware(['auth', 'role:owner'])->prefix('owner/audit-log')->name('owner.audit.')->group(function (): void {
+    Route::get('/', [AuditLogController::class, 'index'])->name('index');
+    Route::get('/{auditLog}', [AuditLogController::class, 'show'])->whereNumber('auditLog')->name('show');
 });
 
 Route::middleware(['auth', 'role:staf'])->prefix('staf/pembeli')->name('staff.customers.')->group(function (): void {

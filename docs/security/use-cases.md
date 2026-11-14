@@ -263,7 +263,7 @@ Pada setiap alur, kegagalan autentikasi, otorisasi, atau validasi menghentikan o
 | --- | --- |
 | Aktor dan tujuan | Owner menelusuri aksi penting pada sistem. |
 | Prasyarat/pemicu | Login owner; membuka daftar audit dengan filter/paginasi. |
-| Alur normal | 1. Otorisasi owner. 2. Baca log sesuai filter. 3. Tampilkan salinan aktor/target, waktu, IP, aksi enum, dan metadata terpilih dengan escaping. |
+| Alur normal | 1. Otorisasi owner pada daftar dan detail `/owner/audit-log/{auditLog}`. 2. Baca 20 peristiwa per halaman, urut waktu terbaru lalu ID terbaru; filter aksi, pencarian literal username salinan pelaku, serta tanggal awal/akhir inklusif dalam WIB. 3. Tampilkan salinan aktor/target, waktu WIB, IP, aksi enum, dan metadata terpilih per aksi dengan escaping. Username percobaan login tidak dianggap identitas terverifikasi. |
 | Alternatif | Role lain atau percobaan edit/hapus audit melalui aplikasi: ditolak. Password, token, link reset, dan pengenal/payload sesi tidak boleh masuk log. |
 | Hasil | Riwayat dapat dibaca meski staf/produk telah dihapus; audit hanya tambah melalui aplikasi. |
 | DFD dan abuse case | P6, D4, TB1/TB2; AC-06, AC-27. |

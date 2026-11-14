@@ -465,7 +465,7 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | Dampak | Akuntabilitas hilang dan data rahasia dapat digunakan mengambil alih akun. |
 | Mitigasi rancangan | [SR-04](security-requirements.md#sr-04) — Otorisasi role; [SR-10](security-requirements.md#sr-10) — Output escaping; [SR-18](security-requirements.md#sr-18) — Audit atomik dan minimisasi data; [SR-19](security-requirements.md#sr-19) — Konfigurasi/platform aman; [SR-22](security-requirements.md#sr-22) — Paginasi/filter dan agregasi terbatas; [SR-24](security-requirements.md#sr-24) — Penghapusan permanen dengan riwayat utuh. |
 | DFD, risiko, STRIDE, permukaan | E3/E4, P1/P3/P4/P5/P6/P7/P8, D4, TB1/TB2; [RISK-27](risk-matrix.md#risk-27), [TH-27](stride.md#th-27); [AS-13](attack-surface.md#as-13), [AS-14](attack-surface.md#as-14), [AS-16](attack-surface.md#as-16), [AS-18](attack-surface.md#as-18). |
-| Verifikasi AC-27 — belum dijalankan | Audit hanya tambah dan dibaca owner; aktor dari server, metadata whitelist dan escaping; rollback bila audit wajib gagal. Tidak ada rahasia/pengenal sesi. FK NULL tidak menghapus snapshot. Catat bahwa akses DB langsung tidak dijamin tahan ubah oleh desain ini. |
+| Verifikasi AC-27 — belum dijalankan | Audit hanya tambah; daftar/detail dibaca owner dengan 20 peristiwa per halaman, filter tervalidasi dan batas hari WIB yang inklusif. Aktor dari server, metadata tampilan whitelist per aksi dan escaping; rollback bila audit wajib gagal. Tidak ada rahasia/pengenal sesi. FK NULL tidak menghapus snapshot. Catat bahwa akses DB langsung tidak dijamin tahan ubah oleh desain ini. |
 
 <a id="ac-28"></a>
 

@@ -16,4 +16,22 @@ enum AuditAction: string
     case StaffDeleted = 'staff.deleted';
     case LoginFailed = 'login.failed';
     case SettingsUpdated = 'settings.updated';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::OwnerSeeded => 'Owner awal disiapkan',
+            self::PasswordChanged => 'Password diubah',
+            self::SessionRevoked => 'Satu sesi diakhiri',
+            self::SessionOthersRevoked => 'Sesi lain diakhiri',
+            self::PasswordLinkIssued => 'Link password dibuat',
+            self::PasswordReset => 'Password ditetapkan melalui link',
+            self::StaffCreated => 'Akun staf dibuat',
+            self::CustomerBlocked => 'Akun pelanggan diblokir',
+            self::CustomerUnblocked => 'Blokir pelanggan dibuka',
+            self::StaffDeleted => 'Akun staf dihapus',
+            self::LoginFailed => 'Login gagal',
+            self::SettingsUpdated => 'Pengaturan warung diubah',
+        };
+    }
 }

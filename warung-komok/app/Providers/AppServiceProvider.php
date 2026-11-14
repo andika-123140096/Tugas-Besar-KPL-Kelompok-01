@@ -3,9 +3,11 @@
 namespace App\Providers;
 
 use App\AuthRateLimits;
+use App\Models\AuditLog;
 use App\Models\StoreSetting;
 use App\Models\User;
 use App\Models\UserSession;
+use App\Policies\AuditLogPolicy;
 use App\Policies\StoreSettingPolicy;
 use App\Policies\UserPolicy;
 use App\Policies\UserSessionPolicy;
@@ -37,6 +39,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Gate::policy(AuditLog::class, AuditLogPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(StoreSetting::class, StoreSettingPolicy::class);
         Gate::policy(UserSession::class, UserSessionPolicy::class);

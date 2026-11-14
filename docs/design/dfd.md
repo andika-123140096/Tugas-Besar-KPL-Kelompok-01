@@ -161,7 +161,7 @@ flowchart LR
 | P3 | Checkout | `/checkout` |
 | P4 | Pembayaran dan verifikasi pesanan | `/pesanan/*`, `/staf/pesanan/*` |
 | P5 | Administrasi akun | `/staf/pembeli/*`, `/owner/staf*`; seeder owner awal melalui akses runtime, tanpa rute HTTP |
-| P6 | Produk, statistik, audit log | `/staf/produk*`, `/owner/statistik`, `/owner/audit-log` |
+| P6 | Produk, statistik, audit log | `/staf/produk*`, `/owner/statistik`, `/owner/audit-log*` |
 | P7 | Scheduler | Tidak ada rute, berjalan di dalam container app |
 | P8 | Pengaturan warung | `GET /owner/pengaturan`, `PATCH /owner/pengaturan`, `GET /owner/pengaturan/qris` |
 

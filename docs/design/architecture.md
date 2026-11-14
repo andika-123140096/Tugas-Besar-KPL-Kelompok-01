@@ -64,7 +64,7 @@ Seeder owner adalah jalur inisialisasi internal melalui akses runtime, bukan req
 | Upload file | Service upload tunggal | KM-05 | JPEG atau PNG, tipe dari isi file, re-encode GD, nama acak; QRIS maksimal 2 MiB (2.097.152 byte) dan 2048 × 2048 piksel |
 | Penyajian file | Route Laravel | KM-04 | `X-Content-Type-Options: nosniff` dan Content-Type tetap; bukti bayar hanya untuk pemilik dan staf, QRIS pesanan hanya untuk pemilik dan staf, pratinjau QRIS pengaturan hanya owner |
 | Transisi status dan stok | Service dengan update bersyarat dalam transaksi | KM-04 | Mencegah dua proses mengubah pesanan yang sama |
-| Audit log | Service, ditulis dalam transaksi yang sama dengan perubahan | KM-08 | Tanpa password, token, atau link reset, hanya owner yang boleh membaca |
+| Audit log | Service, ditulis dalam transaksi yang sama dengan perubahan | KM-08 | Tanpa password, token, atau link reset; hanya owner membaca daftar/detail. Daftar 20 peristiwa per halaman, filter aksi, username salinan pelaku, dan tanggal WIB |
 | Pengaturan warung | `/owner/pengaturan`, middleware owner dan otorisasi aksi | KM-04, KM-05, KM-08 | Hanya ongkir tetap dan gambar QRIS; perubahan dicatat sebagai `settings.updated`, nilai lama pesanan tetap |
 | Konfigurasi dan rahasia | `.env` di luar repositori, `.env.example` tanpa nilai | KM-07 | Mode debug mati saat demo dan rilis, galat generik untuk pengguna |
 | Dependensi | `composer audit` | KM-09 | Hasil disimpan di `docs/evidence/` |
