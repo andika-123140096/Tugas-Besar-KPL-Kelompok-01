@@ -34,7 +34,7 @@ Semua diagram ditulis dengan Mermaid di dalam berkas `.md`, jadi sumbernya ikut 
 
 ## Wilayah layanan dan alamat pengiriman
 
-Patokan asal pengiriman adalah [MBK Markas Besar Komok](https://maps.app.goo.gl/4gwdwY9q5KhaTZvo7), pada koordinat `-5.376525, 105.288189`, sesuai titik yang dikonfirmasi pengguna. Cakupan awal ditetapkan berdasarkan pilihan desa/kelurahan berikut, bukan radius atau perhitungan jarak otomatis.
+Patokan asal pengiriman adalah [MBK Markas Besar Komok](https://maps.app.goo.gl/4gwdwY9q5KhaTZvo7), pada koordinat `-5.376525, 105.288189`. Cakupan awal ditetapkan berdasarkan pilihan desa/kelurahan berikut, bukan radius atau perhitungan jarak otomatis.
 
 | Desa/Kelurahan | Kecamatan | Kabupaten/Kota | Provinsi | Negara |
 | --- | --- | --- | --- | --- |
@@ -71,23 +71,4 @@ Pengaturan akun bersama berada di `/akun/*`, dengan alamat pembeli di `/akun/ala
 
 | Tanggal | Keputusan | Alasan | Dampak |
 | --- | --- | --- | --- |
-| 11 Nov 2026 | Satu tabel `users` dengan tiga role, hak akses dua lapis (middleware role dan Policy) | Sederhana, mudah diuji | architecture.md, erd.md |
-| 11 Nov 2026 | Salinan data di `order_items`, `orders`, dan `audit_logs` | Riwayat tetap benar walau produk, daftar area, atau akun staf berubah | erd.md |
-| 11 Nov 2026 | Stok per produk, batas bayar 1 jam, ongkir tetap | Ditambahkan ke desain, berbeda dari proposal | erd.md, dfd.md |
-| 12 Nov 2026 | Tambah `rejection_reason` di `orders` | Pembeli dan staf perlu tahu alasan penolakan | erd.md, dfd.md |
-| 12 Nov 2026 | Tambah `regency` dan `province` di `users`, diisi server dari daftar area | Profil pembeli lengkap, checkout tetap menyalin dari daftar terbaru | erd.md |
-| 12 Nov 2026 | Tambah tombol Buka blokir (`/staf/pembeli/{user}/buka-blokir`), reset ditolak untuk akun yang diblokir | Menghindari blokir terbuka lewat link reset | dfd.md (P5) |
-| 12 Nov 2026 | Blokir tidak lagi membatalkan pesanan Menunggu pembayaran | Pesanan sudah kedaluwarsa otomatis lewat scheduler, mengurangi kompleksitas | dfd.md (P5, P7) |
-| 12 Nov 2026 | Aksi audit dibuat enum di kode, jenis aksi dikurangi | Konsisten dan lebih ringkas | erd.md, architecture.md |
-| 12 Nov 2026 | Scheduler jadi proses kedua di container app, container tetap 3 | Batasan infrastruktur | architecture.md |
-| 12 Nov 2026 | Zona waktu UTC+7, paginasi dan filter wajib di semua daftar, aturan password 10 karakter | Ketentuan umum | architecture.md |
-| 12 Nov 2026 | Pertahankan hapus permanen produk dan staf; pengembalian stok melewati produk yang sudah dihapus | Keputusan pengguna, riwayat memakai salinan data | erd.md, dfd.md |
-| 12 Nov 2026 | Pertahankan pengelolaan sesi sendiri untuk semua role | Pengguna ingin bisa mengelola sesi aktif | architecture.md, erd.md, dfd.md |
-| 12 Nov 2026 | Statistik dibatasi ke chart jumlah pesanan dan omzet produk | Kebutuhan statistik sederhana | architecture.md, erd.md |
-| 12 Nov 2026 | Wilayah layanan tetap Jati Agung, Lampung Selatan, Lampung, Indonesia | Hanya melayani satu kecamatan; menggantikan asumsi banyak area | architecture.md, erd.md, dfd.md |
-| 12 Nov 2026 | Tambah satu baris `store_settings` untuk ongkir dan QRIS yang diatur owner | Pengaturan operasional melalui aplikasi | architecture.md, erd.md, dfd.md |
-| 12 Nov 2026 | Ganti cakupan satu kecamatan menjadi Way Huwi, Perumnas Way Kandis, Pematang Wangi, dan Way Kandis | Keputusan setelah riset kedekatan dengan titik MBK; menggantikan keputusan wilayah tunggal sebelumnya | README.md, architecture.md, erd.md, dfd.md |
-| 12 Nov 2026 | Desa/kelurahan dipilih; wilayah administratif diturunkan server; alamat lengkap bebas wajib maksimal 255 karakter dan patokan opsional terpisah | Form alamat sederhana dengan pasangan wilayah yang konsisten | README.md, architecture.md, erd.md, dfd.md |
-| 12 Nov 2026 | Perjelas pengaturan untuk semua role: akun/keamanan bersama, alamat hanya pembeli, warung hanya owner | Menindaklanjuti pembagian halaman pengaturan | README.md, architecture.md, erd.md, dfd.md |
-| 12 Nov 2026 | Tambah baseline dokumen keamanan dengan use case turunan desain dan keterlacakan UC–AC–SR–RISK–TH–AS; format Markdown rinci proporsional | Menyambungkan use case dan abuse case sesuai arahan dosen serta keputusan pengguna | docs/security/, README.md |
-| 12 Nov 2026 | Gunakan matriks risiko 3×3 (1–2 rendah, 3–4 sedang, 6–9 tinggi); bug bar memblokir Critical/High sebelum demo/rilis, penundaan Medium/Low wajib memiliki alasan, penanggung jawab, target, dan penerimaan risiko | Metode penilaian dan batas kelulusan disepakati pengguna; risiko residual tetap estimasi sampai diuji | docs/security/risk-matrix.md, docs/security/bug-bar.md, README.md |
+| 14 Nov 2026 | Gunakan Argon2 dengan varian Argon2id untuk hash password pada registrasi, perubahan, reset, dan setup; driver Laravel `argon2id` | Perubahan algoritma sesuai arahan pengguna | architecture.md, erd.md, serta persyaratan, use case, dan verifikasi di docs/security/. Parameter biaya masih perlu ditetapkan; perubahan ini hanya dokumentasi, belum implementasi atau verifikasi. |

@@ -1,6 +1,6 @@
 # Keamanan Warung Komok
 
-Folder ini memuat artefak tahap **Requirements dan Design** SDL berdasarkan desain 12 November 2026. Isinya adalah baseline persyaratan dan threat modeling, **bukan laporan audit implementasi atau bukti aplikasi aman**. Seluruh kontrol berstatus direncanakan/belum diverifikasi; skenario uji belum dijalankan dan risiko residual masih perkiraan.
+Folder ini memuat artefak tahap **Requirements dan Design** SDL berdasarkan desain 12 November 2026, dengan pembaruan algoritma hash password pada 14 November 2026. Isinya adalah baseline persyaratan dan threat modeling, **bukan laporan audit implementasi atau bukti aplikasi aman**. Seluruh kontrol berstatus direncanakan/belum diverifikasi; skenario uji belum dijalankan dan risiko residual masih perkiraan.
 
 ## Isi dan sumber
 
@@ -120,7 +120,7 @@ Gap berikut ditemukan dari baseline desain. Catatan ini tidak mengizinkan implem
 | --- | --- | --- |
 | Limiter dan sumber IP | Login 5/menit per username dan IP; limiter juga untuk registrasi, reset, upload bukti dan checkout. | Kunci gabungan vs bucket username/IP terpisah, normalisasi username, interval reset limiter, nilai tiap aksi selain login, serta daftar proxy tepercaya. Uji spoofing IP dan batas setelah konfigurasi disepakati. |
 | Upload | JPEG/PNG, file 2 MB, body Nginx 3 MB, pemeriksaan isi, batas dimensi, re-encode GD. | Nilai dimensi/total piksel, rincian satuan ukuran dan batas tepat, serta penanganan resource decode. Jangan mengklaim batas dimensi sudah terbukti. |
-| Password | Riwayat desain menyebut aturan 10 karakter; bcrypt; password tidak masuk log. | Tegaskan minimum vs panjang tepat, batas panjang/byte, konfirmasi password lama saat perubahan biasa, serta sesi/token lain setelah password berubah. Penolakan di bawah 10 sesuai kedua interpretasi; nilai lain belum disimpulkan. |
+| Password | Aturan 10 karakter dari baseline desain; hash Argon2 dengan varian Argon2id (`HASH_DRIVER=argon2id`) sesuai keputusan 14 November 2026; password/hash tidak masuk tampilan atau log. | Tetapkan parameter biaya `memory`, `time`, dan `threads` berdasarkan pengukuran pada lingkungan target, serta verifikasi dukungan Argon2id pada runtime PHP. Tegaskan minimum vs panjang tepat, batas panjang/byte, konfirmasi password lama saat perubahan biasa, serta sesi/token lain setelah password berubah. Penolakan di bawah 10 sesuai kedua interpretasi; nilai lain belum disimpulkan. |
 | Reset/setup | Acak panjang, hash, 1 jam, sekali pakai, ditampilkan sekali, blocked tidak boleh reset. | Besar entropi, kebijakan token lama ketika link baru diterbitkan, kanal penyerahan manual dan pembuktian penerima; redaksi URL token pada access log dan kebocoran melalui metadata browser perlu ditinjau. Tidak ada alur reset owner yang dirancang. |
 | Status dan tenggat pembayaran | Tujuh status, bayar 1 jam, update bersyarat, selesai final. | Lengkapi tabel transisi termasuk unggah ulang bukti, penilaian tepat pada tenggat dan prioritas upload/scheduler; tetapkan hasil konflik tanpa membuka status final. |
 | Verifikasi pembayaran manual | Staf memutuskan, upload tidak otomatis dibayar. | Prosedur pencocokan transaksi, bukti yang digunakan staf dan perlakuan gambar palsu/berulang. RISK-19 residual tinggi belum diterima secara operasional. |

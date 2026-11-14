@@ -21,7 +21,7 @@ erDiagram
         BIGINT id PK
         VARCHAR(100) full_name
         VARCHAR(30) username UK
-        VARCHAR(255) password "hash bcrypt"
+        VARCHAR(255) password "hash Argon2id"
         VARCHAR(10) role "pembeli, staf, owner"
         VARCHAR(255) address "nullable untuk staf dan owner"
         VARCHAR(255) delivery_landmark "nullable, patokan"
@@ -128,7 +128,7 @@ erDiagram
 | id | BIGINT UNSIGNED | PK, auto increment | |
 | full_name | VARCHAR(100) | NOT NULL | |
 | username | VARCHAR(30) | NOT NULL, UNIQUE | Collation case-insensitive (misalnya `utf8mb4_unicode_ci`) supaya unik tanpa peka huruf besar-kecil. Format dibatasi di validasi. |
-| password | VARCHAR(255) | NOT NULL | Hash bcrypt (`Hash::make`), tidak pernah plaintext |
+| password | VARCHAR(255) | NOT NULL | Hash Argon2id (`Hash::make` dengan driver `argon2id`), tidak pernah plaintext |
 | role | VARCHAR(10) | NOT NULL, CHECK IN ('pembeli','staf','owner') | Tidak masuk `$fillable`, registrasi menetapkan `pembeli` di server |
 | address | VARCHAR(255) | NULL di database; wajib pada form alamat pembeli | Satu teks bebas untuk jalan, gang, nomor rumah, RT/RW, dusun atau perumahan; setelah trim tidak kosong, maksimal 255 karakter |
 | delivery_landmark | VARCHAR(255) | NULL | Patokan opsional terpisah dari alamat lengkap, maksimal 255 karakter; teks kosong disimpan sebagai NULL |

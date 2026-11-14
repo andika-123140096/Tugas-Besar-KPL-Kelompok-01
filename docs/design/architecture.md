@@ -48,6 +48,7 @@ Cara membaca: diagram menunjukkan jalur operasi bisnis yang dilindungi. Semua re
 | Pengelolaan sesi sendiri | `/akun/sesi`, autentikasi dan Policy kepemilikan sesi | KM-03, KM-04 | Daftar sesi yang belum kedaluwarsa, akhiri satu sesi lain atau semua sesi lain; ID sesi mentah tidak dikirim ke browser |
 | CSRF | Middleware 1 | KM-06 | Semua POST, PUT, PATCH, DELETE, hasil 419 bila token tidak valid |
 | Autentikasi dan penolakan akun terkunci | Middleware 2, dan saat login (kredensial `locked_at` harus null) | KM-02 | Pesan galat seragam untuk username salah, password salah, atau akun terkunci |
+| Hash password Argon2id | `Hash::make` dengan `HASH_DRIVER=argon2id`, verifikasi melalui `Hash::check` | [SR-07](../security/security-requirements.md#sr-07), KM-05 | Berlaku pada registrasi, perubahan, reset, dan setup password; runtime PHP harus mendukung Argon2id. Parameter `memory`, `time`, dan `threads` masih perlu ditetapkan pada [gap spesifikasi](../security/README.md#gap-spesifikasi-dan-tindak-lanjut) |
 | Otorisasi lapis 1: area per role | Middleware 3 pada grup rute (`/staf/*`, `/owner/*`, rute pembeli) | KM-04 | Pelanggaran role hasilnya 403, deny by default |
 | Otorisasi lapis 2: kepemilikan dan target | Policy | KM-04 | Data pribadi dan sesi hanya milik sendiri; administrasi akun membatasi staf ke target pembeli dan owner ke target staf |
 | Validasi input | FormRequest di controller | KM-05 | Desa/kelurahan wajib dari empat wilayah layanan; kecamatan dan kabupaten/kota diturunkan dari pilihan, provinsi Lampung dan negara Indonesia tetap. Alamat lengkap bebas wajib maksimal 255 karakter setelah trim, patokan opsional maksimal 255 karakter |
@@ -86,5 +87,6 @@ Cara membaca: diagram menunjukkan jalur operasi bisnis yang dilindungi. Semua re
 
 ## Referensi mekanisme framework
 
+- [Laravel 13: Hashing](https://laravel.com/framework/docs/13.x/hashing) untuk driver `argon2id`, `Hash::make`, `Hash::check`, dan parameter biaya Argon2. [PHP: password_hash](https://www.php.net/manual/en/function.password-hash.php) menjelaskan kebutuhan dukungan Argon2id pada runtime PHP.
 - [Laravel 13: HTTP Session](https://laravel.com/framework/docs/13.x/session) untuk driver sesi database dan siklus hidup sesi. Halaman pengelolaan sesi sendiri merupakan fitur aplikasi yang perlu diimplementasikan.
 - [Laravel 13: Database Transactions](https://laravel.com/framework/docs/13.x/database#database-transactions) untuk operasi database yang harus berhasil atau dibatalkan bersama. Transaksi database tidak mencakup file; penanganan file gagal/tersisa perlu dilakukan terpisah.

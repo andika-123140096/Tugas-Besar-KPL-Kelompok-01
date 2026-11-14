@@ -1,6 +1,6 @@
 # Use case Warung Komok
 
-Tahap SDL: Requirements. Baseline: [README desain](../design/README.md), [arsitektur](../design/architecture.md), [ERD](../design/erd.md), dan [DFD](../design/dfd.md), 12 November 2026. Daftar ini diturunkan dari desain, bukan hasil pengamatan fitur yang sudah berjalan. Hubungan lengkap dengan abuse case ada di [matriks keterlacakan](README.md#matriks-keterlacakan).
+Tahap SDL: Requirements. Baseline: [README desain](../design/README.md), [arsitektur](../design/architecture.md), [ERD](../design/erd.md), dan [DFD](../design/dfd.md), 12 November 2026, dengan pembaruan algoritma hash password pada 14 November 2026. Daftar ini diturunkan dari desain, bukan hasil pengamatan fitur yang sudah berjalan. Hubungan lengkap dengan abuse case ada di [matriks keterlacakan](README.md#matriks-keterlacakan).
 
 ## Aktor dan aturan bersama
 
@@ -16,7 +16,7 @@ Pada setiap alur, kegagalan autentikasi, otorisasi, atau validasi menghentikan o
 | --- | --- |
 | Aktor dan tujuan | Pengunjung membuat akun pembeli. |
 | Prasyarat/pemicu | Belum login; mengirim formulir registrasi. |
-| Alur normal | 1. Isi identitas, username, telepon, dan password. 2. Server memvalidasi input dan keunikan username tanpa peka huruf besar-kecil. 3. Server menetapkan role pembeli dan menyimpan hash password. |
+| Alur normal | 1. Isi identitas, username, telepon, dan password. 2. Server memvalidasi input dan keunikan username tanpa peka huruf besar-kecil. 3. Server menetapkan role pembeli dan menyimpan hash password Argon2id. |
 | Alternatif | Input tidak valid, username terpakai, atau throttle tercapai: pendaftaran ditolak. Pengisian alamat dapat dilakukan melalui UC-05 sebelum checkout. |
 | Hasil | Akun pembeli terbentuk tanpa kemampuan memilih role administratif. |
 | DFD dan abuse case | P1, D1, TB1/TB2; AC-01, AC-02. |
@@ -81,7 +81,7 @@ Pada setiap alur, kegagalan autentikasi, otorisasi, atau validasi menghentikan o
 | --- | --- |
 | Aktor dan tujuan | Semua role mengganti password melalui pengaturan keamanan sendiri. |
 | Prasyarat/pemicu | Login aktif; mengirim perubahan password. |
-| Alur normal | 1. Server mengikat target ke akun login. 2. Validasi password baru menurut aturan 10 karakter pada riwayat desain. 3. Simpan hash bcrypt. 4. Catat `password.changed` tanpa kredensial. |
+| Alur normal | 1. Server mengikat target ke akun login. 2. Validasi password baru menurut aturan 10 karakter pada baseline desain. 3. Simpan hash Argon2id. 4. Catat `password.changed` tanpa kredensial. |
 | Alternatif | Password tidak memenuhi aturan atau permintaan lintas akun: ditolak. Detail konfirmasi password lama serta kebijakan sesi setelah perubahan masih merupakan gap spesifikasi, lihat README keamanan. |
 | Hasil | Hash password diperbarui tanpa mengirim password ke halaman/log. |
 | DFD dan abuse case | P1, D1, D4, TB1/TB2; AC-05, AC-07, AC-09. |
@@ -107,7 +107,7 @@ Pada setiap alur, kegagalan autentikasi, otorisasi, atau validasi menghentikan o
 | --- | --- |
 | Aktor dan tujuan | Pemegang link yang sah menetapkan password pembeli/staf sesuai target link. |
 | Prasyarat/pemicu | Link dibuat melalui UC-16 atau UC-17 dan diberikan kepada pemilik akun; membuka `/reset/{token}`. |
-| Alur normal | 1. Server mencocokkan token dengan hash tersimpan. 2. Periksa masa berlaku 1 jam, belum dipakai, dan status target. 3. Validasi password baru. 4. Gunakan token sekali dan simpan hash password secara konsisten. |
+| Alur normal | 1. Server mencocokkan token dengan hash tersimpan. 2. Periksa masa berlaku 1 jam, belum dipakai, dan status target. 3. Validasi password baru. 4. Gunakan token sekali dan simpan hash password Argon2id secara konsisten. |
 | Alternatif | Token salah, kedaluwarsa, sudah dipakai, atau akun diblokir: ditolak. Kanal penyerahan link dan pembatalan token lama saat penerbitan ulang belum dirinci dalam desain. |
 | Hasil | Target dapat menggunakan password baru; reset tidak membuka blokir. Reset owner tidak termasuk alur administrasi yang dirancang. |
 | DFD dan abuse case | P1, P5, D1, TB1/TB2; AC-09, AC-11. |

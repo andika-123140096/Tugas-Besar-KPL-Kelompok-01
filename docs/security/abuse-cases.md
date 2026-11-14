@@ -159,7 +159,7 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | Dampak | Password mudah ditebak atau kredensial tersingkap untuk pengambilalihan akun. |
 | Mitigasi rancangan | [SR-07](security-requirements.md#sr-07) — Validasi dan hash password; [SR-18](security-requirements.md#sr-18) — Audit atomik dan minimisasi data. |
 | DFD, risiko, STRIDE, permukaan | P1/P5, D1/D4, TB1/TB2; [RISK-09](risk-matrix.md#risk-09), [TH-09](stride.md#th-09); [AS-04](attack-surface.md#as-04), [AS-05](attack-surface.md#as-05), [AS-18](attack-surface.md#as-18). |
-| Verifikasi AC-09 — belum dijalankan | Validasi konsisten pada semua alur; DB memakai bcrypt dan keluaran/log tidak mengandung password/hash. Kebijakan konfirmasi password lama dan sesi setelah perubahan tetap ditandai belum diputuskan. |
+| Verifikasi AC-09 — belum dijalankan | Validasi konsisten pada semua alur; `password_get_info` pada hash password tersimpan menunjukkan `algoName` = `argon2id`, dan `Hash::check` menerima password uji benar serta menolak yang salah. Keluaran/log tidak mengandung password/hash. Parameter biaya Argon2id, kebijakan konfirmasi password lama, dan sesi setelah perubahan tetap ditandai belum diputuskan. |
 
 <a id="ac-10"></a>
 
