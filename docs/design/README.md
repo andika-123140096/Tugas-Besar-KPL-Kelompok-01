@@ -32,6 +32,17 @@ Semua diagram ditulis dengan Mermaid di dalam berkas `.md`, jadi sumbernya ikut 
 - Owner mengatur ongkir tetap dan gambar QRIS di `/owner/pengaturan`. Cakupan pengaturan ini mengikuti pembahasan ongkir dan QRIS; konfigurasi keamanan tetap dikelola di aplikasi.
 - Ongkir dan referensi gambar QRIS disalin saat checkout. Perubahan pengaturan berlaku untuk pesanan baru.
 
+## Autentikasi dan pemulihan akun
+
+- Password pada registrasi, perubahan, reset, setup staf, dan seed owner memiliki panjang **10–128 karakter**. Input di luar batas ditolak, bukan dipotong. Hash tetap memakai Argon2id.
+- Perubahan password melalui pengaturan akun mewajibkan password saat ini. Setelah perubahan berhasil, **semua sesi akun tersebut berakhir**, termasuk sesi perangkat yang dipakai mengganti password; pengguna harus login kembali. Request lama tidak boleh menghidupkan kembali sesi yang sudah diakhiri.
+- Hanya **link reset/setup terbaru untuk akun target yang sama** yang boleh berlaku. Penerbitan link baru membatalkan token lama yang belum dipakai dalam transaksi yang sama; link baru tetap berlaku 1 jam dan sekali pakai.
+- Staf/owner menyerahkan link secara manual melalui **WhatsApp pribadi ke nomor pemilik akun yang telah dikonfirmasi**. Petugas wajib memastikan identitas penerima dan keterkaitan nomor dengan akun target sebelum membuat/menyerahkan link. Nilai nomor pada profil saja bukan bukti identitas; bila penerima tidak dapat dikonfirmasi, link tidak diserahkan. Tidak ada integrasi atau pengiriman WhatsApp otomatis.
+- Owner pertama dibuat melalui **seeder khusus setup**, menggunakan nama, username, telepon, dan password dari environment tanpa kredensial bawaan dalam kode. Seeder memvalidasi input, menetapkan role owner di server, dan menyimpan hash Argon2id. Kredensial tidak boleh dicetak atau dicatat dalam log.
+- Seeder hanya membuat owner ketika belum ada owner. Eksekusi ulang mempertahankan akun yang sudah ada; benturan username tidak mengubah role/password akun lain. Pemeriksaan dan pembuatan harus diserialisasi agar seed bersamaan tidak membuat beberapa owner awal. Alur ini memerlukan akses runtime, tanpa endpoint HTTP, dan tidak menjadi mekanisme reset owner. Lihat UC-23 dan AC-31 pada dokumen keamanan.
+
+Keputusan ini masih berupa rancangan; implementasi dan efektivitas kontrol belum diverifikasi. Parameter biaya Argon2id serta detail teknis yang belum diputuskan tetap mengikuti [gap spesifikasi keamanan](../security/README.md#gap-spesifikasi-dan-tindak-lanjut).
+
 ## Wilayah layanan dan alamat pengiriman
 
 Patokan asal pengiriman adalah [MBK Markas Besar Komok](https://maps.app.goo.gl/4gwdwY9q5KhaTZvo7), pada koordinat `-5.376525, 105.288189`. Cakupan awal ditetapkan berdasarkan pilihan desa/kelurahan berikut, bukan radius atau perhitungan jarak otomatis.
@@ -67,8 +78,21 @@ Saat checkout, server memvalidasi ulang alamat profil, menyusun wilayah dari daf
 
 Pengaturan akun bersama berada di `/akun/*`, dengan alamat pembeli di `/akun/alamat`. Pengaturan warung tetap di `/owner/pengaturan`. Pembagian tampilan juga ditegakkan di server: hanya pembeli yang mengelola alamat pengiriman, dan hanya owner yang mengubah pengaturan warung.
 
+## Arah antarmuka
+
+- Pembeli menggunakan top navbar; staf dan owner menggunakan sidebar. Prioritas penggunaan dan demo adalah laptop, dengan penyesuaian responsif untuk HP.
+- Latar dominan putih, ruang kosong lapang, dan aksen merah. Teks serta garis menggunakan warna netral agar tetap terbaca. Detail token warna, ukuran, dan tipografi disusun dan ditinjau sebelum implementasi frontend.
+- Setiap fitur utama memiliki halaman sendiri; katalog dan keranjang terpisah. Pengaturan profil, password, sesi, dan alamat juga berupa halaman terpisah. Pengaturan warung tetap mencakup ongkir dan QRIS di `/owner/pengaturan` sesuai ruang lingkup yang sudah ditetapkan.
+- Login dan registrasi memakai form di tengah halaman putih. Konten form rata kiri, dengan lebar yang dibatasi untuk keterbacaan.
+- Frontend mengikuti skill `frontend-design` dan memakai Tailwind CSS. Alurnya: susun token visual dan wireframe, tinjau terhadap brief Warung Komok, implementasikan, lalu evaluasi tampilan. Fokus keyboard, pesan validasi yang jelas, kontras, serta penghormatan terhadap preferensi pengurangan gerak menjadi bagian pemeriksaan UI.
+- Navigasi mengikuti hak akses server; kesamaan tampilan tidak memperluas kewenangan role. Status visual memakai teks/ikon selain warna.
+
 ## Riwayat keputusan
 
 | Tanggal | Keputusan | Alasan | Dampak |
 | --- | --- | --- | --- |
 | 14 Nov 2026 | Gunakan Argon2 dengan varian Argon2id untuk hash password pada registrasi, perubahan, reset, dan setup; driver Laravel `argon2id` | Perubahan algoritma sesuai arahan pengguna | architecture.md, erd.md, serta persyaratan, use case, dan verifikasi di docs/security/. Parameter biaya masih perlu ditetapkan; perubahan ini hanya dokumentasi, belum implementasi atau verifikasi. |
+| 14 Nov 2026 | Password 10–128 karakter; perubahan password sendiri memerlukan password saat ini dan mengakhiri semua sesi | Keputusan pengguna mengenai batas password dan sesi | Arsitektur, ERD, DFD, UC-01/UC-06/UC-08, AC-04/AC-09, SR-03/SR-07/SR-23, dan keterlacakan keamanan. Rancangan, belum implementasi atau verifikasi. |
+| 14 Nov 2026 | Hanya link reset/setup terbaru yang berlaku; penyerahan manual lewat WhatsApp pribadi ke nomor pemilik yang dikonfirmasi | Keputusan pengguna mengenai penerbitan ulang dan kanal penyerahan | Arsitektur, ERD, DFD, UC-08/UC-16/UC-17, AC-11, SR-08, dan pemodelan ancaman. Rincian prosedur pembuktian identitas masih perlu dirinci sebelum penggunaan operasional. |
+| 14 Nov 2026 | Owner pertama dibuat melalui seeder khusus setup; kredensial dari environment, tanpa password bawaan, dan eksekusi ulang mempertahankan owner yang sudah ada | Pilihan pengguna untuk memakai seeder; kontrol setup diturunkan dari pembatasan akses runtime dan rahasia pada desain | Arsitektur, DFD E5/P5, ERD, UC-23, AC-31, SR-27, RISK-31, TH-31, AS-22, dan matriks keterlacakan. Rancangan, belum implementasi atau verifikasi. |
+| 14 Nov 2026 | Top navbar pembeli, sidebar staf/owner, prioritas laptop, tampilan putih lapang dengan aksen merah, form login di tengah, serta halaman fitur terpisah mengikuti skill frontend-design dan Tailwind CSS | Preferensi dan pilihan layout pengguna | Acuan antarmuka pada README desain; pembagian hak akses dan proses bisnis tetap mengikuti arsitektur serta dokumen keamanan. |

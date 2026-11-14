@@ -1,18 +1,18 @@
 # Keamanan Warung Komok
 
-Folder ini memuat artefak tahap **Requirements dan Design** SDL berdasarkan desain 12 November 2026, dengan pembaruan algoritma hash password pada 14 November 2026. Isinya adalah baseline persyaratan dan threat modeling, **bukan laporan audit implementasi atau bukti aplikasi aman**. Seluruh kontrol berstatus direncanakan/belum diverifikasi; skenario uji belum dijalankan dan risiko residual masih perkiraan.
+Folder ini memuat artefak tahap **Requirements dan Design** SDL berdasarkan desain 12 November 2026, dengan pembaruan keputusan autentikasi, pemulihan, dan seed owner pada 14 November 2026. Isinya adalah baseline persyaratan dan threat modeling, **bukan laporan audit implementasi atau bukti aplikasi aman**. Seluruh kontrol berstatus direncanakan/belum diverifikasi; skenario uji belum dijalankan dan risiko residual masih perkiraan.
 
 ## Isi dan sumber
 
 | Berkas | Isi | Tahap SDL |
 | --- | --- | --- |
-| [use-cases.md](use-cases.md) | 22 use case sah, aktor, alur dan hasil. | Requirements |
-| [security-requirements.md](security-requirements.md) | 26 persyaratan terukur dan pemetaan kelompok KM. | Requirements |
-| [abuse-cases.md](abuse-cases.md) | 30 skenario penyalahgunaan yang terhubung use case, kriteria verifikasi dan tiga diagram hubungan. | Requirements |
-| [risk-matrix.md](risk-matrix.md) | 30 risiko, skala 3×3, alasan penilaian, residual dan penanganan. | Requirements |
+| [use-cases.md](use-cases.md) | 23 use case sah, aktor, alur dan hasil. | Requirements |
+| [security-requirements.md](security-requirements.md) | 27 persyaratan terukur dan pemetaan kelompok KM. | Requirements |
+| [abuse-cases.md](abuse-cases.md) | 31 skenario penyalahgunaan yang terhubung use case, kriteria verifikasi dan tiga diagram hubungan. | Requirements |
+| [risk-matrix.md](risk-matrix.md) | 31 risiko, skala 3×3, alasan penilaian, residual dan penanganan. | Requirements |
 | [bug-bar.md](bug-bar.md) | Severity dan aturan kelulusan demo/rilis. | Requirements |
-| [stride.md](stride.md) | 30 ancaman, peninjauan elemen/aliran DFD dan kedua boundary. | Design |
-| [attack-surface.md](attack-surface.md) | 21 permukaan HTTP/internal, aset, akses dan kontrol. | Design |
+| [stride.md](stride.md) | 31 ancaman, peninjauan elemen/aliran DFD dan kedua boundary. | Design |
+| [attack-surface.md](attack-surface.md) | 22 permukaan HTTP/internal, aset, akses dan kontrol. | Design |
 
 Sumber sistem: [ruang lingkup dan keputusan](../design/README.md), [arsitektur dan kontrol](../design/architecture.md), [ERD/skema](../design/erd.md), serta [DFD/trust boundary](../design/dfd.md). Use case diturunkan dari sumber tersebut karena belum ada katalog use case formal terpisah. Format bebas dan kedalaman rinci proporsional mengikuti keputusan pengguna; tidak ada jumlah minimum dari dosen yang diasumsikan.
 
@@ -22,14 +22,14 @@ Rujukan metode: [Microsoft STRIDE](https://learn.microsoft.com/en-us/azure/secur
 
 | Awalan | Arti dan lokasi definisi |
 | --- | --- |
-| UC | Tujuan/alur sah pada use-cases.md. UC-22 adalah operasi scheduler pendukung, bukan role baru. |
+| UC | Tujuan/alur sah pada use-cases.md. UC-22 adalah operasi scheduler; UC-23 adalah seed owner awal melalui operator runtime. Keduanya tidak menambah role aplikasi. |
 | AC | Skenario penyalahgunaan pada abuse-cases.md; setiap AC menyebut UC sasaran dan menjelaskan hubungan. |
 | SR | Persyaratan keamanan terukur pada security-requirements.md; label KM-02 sampai KM-09 dari arsitektur tetap dipertahankan melalui pemetaan. |
 | RISK | Penilaian skenario pada risk-matrix.md. |
 | TH | Ancaman STRIDE pada stride.md. |
 | AS | Titik masuk/keluar dan antarmuka internal pada attack-surface.md. |
 
-E1–E4, P1–P8, D1–D6, TB1–TB2 mempertahankan ID dari DFD. RISK dan TH bernomor sama dengan AC untuk kemudahan pencarian; UC/SR/AS mengikuti maknanya sendiri dan tidak diasumsikan berpasangan satu-ke-satu. Jangan mengubah ID hanya karena urutan tampilan berubah.
+E1–E5, P1–P8, D1–D6, TB1–TB2 mempertahankan ID dari DFD; E5 ditambahkan untuk operator setup dengan akses runtime, bukan role aplikasi. RISK dan TH bernomor sama dengan AC untuk kemudahan pencarian; UC/SR/AS mengikuti maknanya sendiri dan tidak diasumsikan berpasangan satu-ke-satu. Jangan mengubah ID hanya karena urutan tampilan berubah.
 
 Baca hubungan **UC → AC → SR → RISK**, kemudian lihat TH, AS, dan kriteria verifikasinya. Satu UC dapat memiliki banyak AC; satu AC dapat mencakup beberapa UC. Semua SR dan AS terhubung ke skenario. Label “Verifikasi AC-xx” mengacu pada baris hasil yang diharapkan di blok AC tersebut, bukan test otomatis yang sudah ada.
 
@@ -44,12 +44,12 @@ Satu baris mewakili satu abuse case; daftar UC pada baris itu adalah tujuan sah 
 | [UC-01](use-cases.md#uc-01) | [AC-01](abuse-cases.md#ac-01) | [SR-01](security-requirements.md#sr-01), [SR-04](security-requirements.md#sr-04), [SR-05](security-requirements.md#sr-05) | [RISK-01](risk-matrix.md#risk-01) | [TH-01](stride.md#th-01) | [AS-02](attack-surface.md#as-02) | [Verifikasi AC-01](abuse-cases.md#ac-01) |
 | [UC-01](use-cases.md#uc-01) | [AC-02](abuse-cases.md#ac-02) | [SR-02](security-requirements.md#sr-02), [SR-25](security-requirements.md#sr-25) | [RISK-02](risk-matrix.md#risk-02) | [TH-02](stride.md#th-02) | [AS-01](attack-surface.md#as-01), [AS-02](attack-surface.md#as-02) | [Verifikasi AC-02](abuse-cases.md#ac-02) |
 | [UC-02](use-cases.md#uc-02) | [AC-03](abuse-cases.md#ac-03) | [SR-02](security-requirements.md#sr-02), [SR-18](security-requirements.md#sr-18), [SR-19](security-requirements.md#sr-19) | [RISK-03](risk-matrix.md#risk-03) | [TH-03](stride.md#th-03) | [AS-01](attack-surface.md#as-01), [AS-03](attack-surface.md#as-03) | [Verifikasi AC-03](abuse-cases.md#ac-03) |
-| [UC-02](use-cases.md#uc-02), [UC-03](use-cases.md#uc-03), [UC-07](use-cases.md#uc-07) | [AC-04](abuse-cases.md#ac-04) | [SR-03](security-requirements.md#sr-03), [SR-23](security-requirements.md#sr-23) | [RISK-04](risk-matrix.md#risk-04) | [TH-04](stride.md#th-04) | [AS-03](attack-surface.md#as-03), [AS-06](attack-surface.md#as-06) | [Verifikasi AC-04](abuse-cases.md#ac-04) |
+| [UC-02](use-cases.md#uc-02), [UC-03](use-cases.md#uc-03), [UC-06](use-cases.md#uc-06), [UC-07](use-cases.md#uc-07) | [AC-04](abuse-cases.md#ac-04) | [SR-03](security-requirements.md#sr-03), [SR-23](security-requirements.md#sr-23) | [RISK-04](risk-matrix.md#risk-04) | [TH-04](stride.md#th-04) | [AS-03](attack-surface.md#as-03), [AS-05](attack-surface.md#as-05), [AS-06](attack-surface.md#as-06) | [Verifikasi AC-04](abuse-cases.md#ac-04) |
 | [UC-04](use-cases.md#uc-04), [UC-05](use-cases.md#uc-05), [UC-06](use-cases.md#uc-06) | [AC-05](abuse-cases.md#ac-05) | [SR-04](security-requirements.md#sr-04), [SR-05](security-requirements.md#sr-05), [SR-06](security-requirements.md#sr-06), [SR-07](security-requirements.md#sr-07) | [RISK-05](risk-matrix.md#risk-05) | [TH-05](stride.md#th-05) | [AS-05](attack-surface.md#as-05) | [Verifikasi AC-05](abuse-cases.md#ac-05) |
 | [UC-04](use-cases.md#uc-04), [UC-05](use-cases.md#uc-05), [UC-09](use-cases.md#uc-09), [UC-12](use-cases.md#uc-12), [UC-18](use-cases.md#uc-18), [UC-20](use-cases.md#uc-20) | [AC-06](abuse-cases.md#ac-06) | [SR-06](security-requirements.md#sr-06), [SR-10](security-requirements.md#sr-10), [SR-18](security-requirements.md#sr-18) | [RISK-06](risk-matrix.md#risk-06) | [TH-06](stride.md#th-06) | [AS-05](attack-surface.md#as-05), [AS-07](attack-surface.md#as-07), [AS-10](attack-surface.md#as-10), [AS-15](attack-surface.md#as-15), [AS-16](attack-surface.md#as-16) | [Verifikasi AC-06](abuse-cases.md#ac-06) |
 | [UC-03](use-cases.md#uc-03), [UC-04](use-cases.md#uc-04), [UC-06](use-cases.md#uc-06), [UC-10](use-cases.md#uc-10), [UC-21](use-cases.md#uc-21) | [AC-07](abuse-cases.md#ac-07) | [SR-09](security-requirements.md#sr-09), [SR-04](security-requirements.md#sr-04), [SR-05](security-requirements.md#sr-05) | [RISK-07](risk-matrix.md#risk-07) | [TH-07](stride.md#th-07) | [AS-03](attack-surface.md#as-03), [AS-05](attack-surface.md#as-05), [AS-08](attack-surface.md#as-08), [AS-17](attack-surface.md#as-17) | [Verifikasi AC-07](abuse-cases.md#ac-07) |
 | [UC-05](use-cases.md#uc-05), [UC-11](use-cases.md#uc-11) | [AC-08](abuse-cases.md#ac-08) | [SR-05](security-requirements.md#sr-05), [SR-06](security-requirements.md#sr-06), [SR-14](security-requirements.md#sr-14) | [RISK-08](risk-matrix.md#risk-08) | [TH-08](stride.md#th-08) | [AS-05](attack-surface.md#as-05), [AS-09](attack-surface.md#as-09) | [Verifikasi AC-08](abuse-cases.md#ac-08) |
-| [UC-06](use-cases.md#uc-06), [UC-08](use-cases.md#uc-08) | [AC-09](abuse-cases.md#ac-09) | [SR-07](security-requirements.md#sr-07), [SR-18](security-requirements.md#sr-18) | [RISK-09](risk-matrix.md#risk-09) | [TH-09](stride.md#th-09) | [AS-04](attack-surface.md#as-04), [AS-05](attack-surface.md#as-05), [AS-18](attack-surface.md#as-18) | [Verifikasi AC-09](abuse-cases.md#ac-09) |
+| [UC-01](use-cases.md#uc-01), [UC-06](use-cases.md#uc-06), [UC-08](use-cases.md#uc-08) | [AC-09](abuse-cases.md#ac-09) | [SR-07](security-requirements.md#sr-07), [SR-18](security-requirements.md#sr-18) | [RISK-09](risk-matrix.md#risk-09) | [TH-09](stride.md#th-09) | [AS-02](attack-surface.md#as-02), [AS-04](attack-surface.md#as-04), [AS-05](attack-surface.md#as-05), [AS-18](attack-surface.md#as-18) | [Verifikasi AC-09](abuse-cases.md#ac-09) |
 | [UC-07](use-cases.md#uc-07) | [AC-10](abuse-cases.md#ac-10) | [SR-05](security-requirements.md#sr-05), [SR-09](security-requirements.md#sr-09), [SR-18](security-requirements.md#sr-18), [SR-23](security-requirements.md#sr-23) | [RISK-10](risk-matrix.md#risk-10) | [TH-10](stride.md#th-10) | [AS-06](attack-surface.md#as-06) | [Verifikasi AC-10](abuse-cases.md#ac-10) |
 | [UC-08](use-cases.md#uc-08), [UC-16](use-cases.md#uc-16), [UC-17](use-cases.md#uc-17) | [AC-11](abuse-cases.md#ac-11) | [SR-02](security-requirements.md#sr-02), [SR-08](security-requirements.md#sr-08), [SR-18](security-requirements.md#sr-18), [SR-19](security-requirements.md#sr-19), [SR-24](security-requirements.md#sr-24), [SR-25](security-requirements.md#sr-25) | [RISK-11](risk-matrix.md#risk-11) | [TH-11](stride.md#th-11) | [AS-04](attack-surface.md#as-04), [AS-13](attack-surface.md#as-13), [AS-14](attack-surface.md#as-14) | [Verifikasi AC-11](abuse-cases.md#ac-11) |
 | [UC-09](use-cases.md#uc-09) | [AC-12](abuse-cases.md#ac-12) | [SR-10](security-requirements.md#sr-10), [SR-11](security-requirements.md#sr-11), [SR-19](security-requirements.md#sr-19), [SR-22](security-requirements.md#sr-22) | [RISK-12](risk-matrix.md#risk-12) | [TH-12](stride.md#th-12) | [AS-01](attack-surface.md#as-01), [AS-07](attack-surface.md#as-07), [AS-18](attack-surface.md#as-18) | [Verifikasi AC-12](abuse-cases.md#ac-12) |
@@ -71,6 +71,7 @@ Satu baris mewakili satu abuse case; daftar UC pada baris itu adalah tujuan sah 
 | [UC-11](use-cases.md#uc-11), [UC-21](use-cases.md#uc-21) | [AC-28](abuse-cases.md#ac-28) | [SR-04](security-requirements.md#sr-04), [SR-09](security-requirements.md#sr-09), [SR-12](security-requirements.md#sr-12), [SR-14](security-requirements.md#sr-14), [SR-17](security-requirements.md#sr-17), [SR-18](security-requirements.md#sr-18), [SR-24](security-requirements.md#sr-24) | [RISK-28](risk-matrix.md#risk-28) | [TH-28](stride.md#th-28) | [AS-09](attack-surface.md#as-09), [AS-17](attack-surface.md#as-17), [AS-19](attack-surface.md#as-19) | [Verifikasi AC-28](abuse-cases.md#ac-28) |
 | [UC-22](use-cases.md#uc-22) | [AC-29](abuse-cases.md#ac-29) | [SR-15](security-requirements.md#sr-15), [SR-16](security-requirements.md#sr-16), [SR-18](security-requirements.md#sr-18), [SR-19](security-requirements.md#sr-19), [SR-21](security-requirements.md#sr-21), [SR-24](security-requirements.md#sr-24) | [RISK-29](risk-matrix.md#risk-29) | [TH-29](stride.md#th-29) | [AS-18](attack-surface.md#as-18), [AS-20](attack-surface.md#as-20), [AS-21](attack-surface.md#as-21) | [Verifikasi AC-29](abuse-cases.md#ac-29) |
 | [UC-02](use-cases.md#uc-02), [UC-11](use-cases.md#uc-11), [UC-21](use-cases.md#uc-21) | [AC-30](abuse-cases.md#ac-30) | [SR-19](security-requirements.md#sr-19), [SR-20](security-requirements.md#sr-20), [SR-11](security-requirements.md#sr-11), [SR-18](security-requirements.md#sr-18) | [RISK-30](risk-matrix.md#risk-30) | [TH-30](stride.md#th-30) | [AS-01](attack-surface.md#as-01), [AS-18](attack-surface.md#as-18), [AS-19](attack-surface.md#as-19), [AS-21](attack-surface.md#as-21) | [Verifikasi AC-30](abuse-cases.md#ac-30) |
+| [UC-23](use-cases.md#uc-23) | [AC-31](abuse-cases.md#ac-31) | [SR-27](security-requirements.md#sr-27), [SR-07](security-requirements.md#sr-07), [SR-11](security-requirements.md#sr-11), [SR-18](security-requirements.md#sr-18), [SR-19](security-requirements.md#sr-19) | [RISK-31](risk-matrix.md#risk-31) | [TH-31](stride.md#th-31) | [AS-21](attack-surface.md#as-21), [AS-22](attack-surface.md#as-22) | [Verifikasi AC-31](abuse-cases.md#ac-31) |
 
 ## Pemeriksaan balik cakupan use case
 
@@ -78,12 +79,12 @@ Tabel ini memudahkan pembuktian arahan dosen: setiap tujuan sah mempunyai skenar
 
 | Use case | Abuse case yang mengancam |
 | --- | --- |
-| [UC-01](use-cases.md#uc-01) | [AC-01](abuse-cases.md#ac-01), [AC-02](abuse-cases.md#ac-02) |
+| [UC-01](use-cases.md#uc-01) | [AC-01](abuse-cases.md#ac-01), [AC-02](abuse-cases.md#ac-02), [AC-09](abuse-cases.md#ac-09) |
 | [UC-02](use-cases.md#uc-02) | [AC-03](abuse-cases.md#ac-03), [AC-04](abuse-cases.md#ac-04), [AC-30](abuse-cases.md#ac-30) |
 | [UC-03](use-cases.md#uc-03) | [AC-04](abuse-cases.md#ac-04), [AC-07](abuse-cases.md#ac-07) |
 | [UC-04](use-cases.md#uc-04) | [AC-05](abuse-cases.md#ac-05), [AC-06](abuse-cases.md#ac-06), [AC-07](abuse-cases.md#ac-07) |
 | [UC-05](use-cases.md#uc-05) | [AC-05](abuse-cases.md#ac-05), [AC-06](abuse-cases.md#ac-06), [AC-08](abuse-cases.md#ac-08) |
-| [UC-06](use-cases.md#uc-06) | [AC-05](abuse-cases.md#ac-05), [AC-07](abuse-cases.md#ac-07), [AC-09](abuse-cases.md#ac-09) |
+| [UC-06](use-cases.md#uc-06) | [AC-04](abuse-cases.md#ac-04), [AC-05](abuse-cases.md#ac-05), [AC-07](abuse-cases.md#ac-07), [AC-09](abuse-cases.md#ac-09) |
 | [UC-07](use-cases.md#uc-07) | [AC-04](abuse-cases.md#ac-04), [AC-10](abuse-cases.md#ac-10) |
 | [UC-08](use-cases.md#uc-08) | [AC-09](abuse-cases.md#ac-09), [AC-11](abuse-cases.md#ac-11) |
 | [UC-09](use-cases.md#uc-09) | [AC-06](abuse-cases.md#ac-06), [AC-12](abuse-cases.md#ac-12) |
@@ -100,10 +101,14 @@ Tabel ini memudahkan pembuktian arahan dosen: setiap tujuan sah mempunyai skenar
 | [UC-20](use-cases.md#uc-20) | [AC-06](abuse-cases.md#ac-06), [AC-27](abuse-cases.md#ac-27) |
 | [UC-21](use-cases.md#uc-21) | [AC-07](abuse-cases.md#ac-07), [AC-18](abuse-cases.md#ac-18), [AC-28](abuse-cases.md#ac-28), [AC-30](abuse-cases.md#ac-30) |
 | [UC-22](use-cases.md#uc-22) | [AC-16](abuse-cases.md#ac-16), [AC-20](abuse-cases.md#ac-20), [AC-22](abuse-cases.md#ac-22), [AC-29](abuse-cases.md#ac-29) |
+| [UC-23](use-cases.md#uc-23) | [AC-31](abuse-cases.md#ac-31) |
 
 ## Asumsi, keputusan, dan batas yang dipertahankan
 
 - Tiga role mengikuti desain: pembeli, staf, owner. Owner tidak otomatis mendapat hak staf; pengelolaan sesi semua role hanya terhadap dirinya. Administrator proyek/runtime bukan role aplikasi tambahan.
+- Password 10–128 karakter dengan hash Argon2id; perubahan sendiri memerlukan password saat ini dan mengakhiri semua sesi termasuk sesi perangkat saat ini. Kebijakan ini berbeda dari UC-07 yang mempertahankan sesi saat ini saat mencabut sesi lain.
+- Hanya link reset/setup terbaru akun target yang berlaku. Penyerahan manual melalui WhatsApp pribadi dilakukan setelah identitas dan nomor pemilik dikonfirmasi; rincian prosedur pembuktian identitas masih terbuka. Tidak ada API/pengiriman WhatsApp otomatis.
+- Owner awal dibuat melalui seeder dengan kredensial environment tanpa nilai bawaan. Seed ulang tidak mengubah akun yang ada; seed bukan reset owner. E5 memerlukan akses runtime internal, tanpa endpoint HTTP atau trust boundary baru. Audit `owner.seeded` memakai aktor sistem dan tidak membuktikan identitas operator host.
 - Wilayah layanan tetap Way Huwi (Jati Agung/Lampung Selatan), Perumnas Way Kandis, Pematang Wangi, dan Way Kandis (ketiganya Tanjung Senang/Bandar Lampung), Lampung, Indonesia. Bukan seluruh kecamatan Tanjung Senang. Server menyusun wilayah dari pilihan sah.
 - Alamat lengkap wajib dan patokan opsional masing-masing maksimal 255 karakter; validasi administratif tidak membuktikan lokasi fisik teks alamat. Tidak ada API peta/geolokasi.
 - Ongkir tetap dan QRIS disalin saat checkout; verifikasi pembayaran manual oleh staf. Gambar yang valid secara format tidak membuktikan pembayaran; tidak ada integrasi bank/gateway yang ditambahkan.
@@ -120,8 +125,9 @@ Gap berikut ditemukan dari baseline desain. Catatan ini tidak mengizinkan implem
 | --- | --- | --- |
 | Limiter dan sumber IP | Login 5/menit per username dan IP; limiter juga untuk registrasi, reset, upload bukti dan checkout. | Kunci gabungan vs bucket username/IP terpisah, normalisasi username, interval reset limiter, nilai tiap aksi selain login, serta daftar proxy tepercaya. Uji spoofing IP dan batas setelah konfigurasi disepakati. |
 | Upload | JPEG/PNG, file 2 MB, body Nginx 3 MB, pemeriksaan isi, batas dimensi, re-encode GD. | Nilai dimensi/total piksel, rincian satuan ukuran dan batas tepat, serta penanganan resource decode. Jangan mengklaim batas dimensi sudah terbukti. |
-| Password | Aturan 10 karakter dari baseline desain; hash Argon2 dengan varian Argon2id (`HASH_DRIVER=argon2id`) sesuai keputusan 14 November 2026; password/hash tidak masuk tampilan atau log. | Tetapkan parameter biaya `memory`, `time`, dan `threads` berdasarkan pengukuran pada lingkungan target, serta verifikasi dukungan Argon2id pada runtime PHP. Tegaskan minimum vs panjang tepat, batas panjang/byte, konfirmasi password lama saat perubahan biasa, serta sesi/token lain setelah password berubah. Penolakan di bawah 10 sesuai kedua interpretasi; nilai lain belum disimpulkan. |
-| Reset/setup | Acak panjang, hash, 1 jam, sekali pakai, ditampilkan sekali, blocked tidak boleh reset. | Besar entropi, kebijakan token lama ketika link baru diterbitkan, kanal penyerahan manual dan pembuktian penerima; redaksi URL token pada access log dan kebocoran melalui metadata browser perlu ditinjau. Tidak ada alur reset owner yang dirancang. |
+| Password | Minimum 10, maksimum 128 karakter; hash Argon2id (`HASH_DRIVER=argon2id`); perubahan sendiri memerlukan password saat ini dan mengakhiri semua sesi termasuk sesi saat ini. Password/hash tidak masuk tampilan atau log. | Tetapkan biaya `memory`, `time`, dan `threads` berdasarkan pengukuran pada lingkungan target dan verifikasi dukungan runtime. Rincian penghitungan karakter/byte serta kebijakan token lain setelah perubahan password biasa masih perlu ditetapkan. Batas panjang, password saat ini, dan pengakhiran semua sesi sudah diputuskan pada 14 November 2026; efektivitasnya belum diverifikasi. |
+| Reset/setup | Acak panjang, hash, 1 jam, sekali pakai, ditampilkan sekali, blocked tidak boleh reset; link baru membatalkan token lama akun target secara atomik. Penyerahan manual lewat WhatsApp pribadi ke nomor pemilik yang dikonfirmasi. | Tetapkan entropi dan prosedur pembuktian identitas/keterkaitan nomor, termasuk penanganan nomor berubah/tidak dapat dikonfirmasi; nomor profil saja bukan bukti. Redaksi URL token pada access log dan kebocoran metadata browser masih perlu ditinjau. Kanal dan penerbitan ulang sudah diputuskan; tidak ada alur reset owner yang dirancang. |
+| Seed owner awal | Seeder khusus setup, kredensial environment tanpa nilai bawaan, validasi/hash, role server, hanya saat owner belum ada, seed ulang tidak menimpa akun, serialisasi serta akun/audit atomik. | Siapkan konfigurasi setup privat dan buktikan validasi, idempotensi, penanganan benturan username, concurrency, rollback audit, serta ketiadaan keluaran rahasia sesuai UC-23/AC-31/SR-27. Mekanisme sudah ditetapkan; implementasi dan verifikasi belum dilakukan. Tidak memperluas desain menjadi reset owner atau kontrol terhadap admin host/DB. |
 | Status dan tenggat pembayaran | Tujuh status, bayar 1 jam, update bersyarat, selesai final. | Lengkapi tabel transisi termasuk unggah ulang bukti, penilaian tepat pada tenggat dan prioritas upload/scheduler; tetapkan hasil konflik tanpa membuka status final. |
 | Verifikasi pembayaran manual | Staf memutuskan, upload tidak otomatis dibayar. | Prosedur pencocokan transaksi, bukti yang digunakan staf dan perlakuan gambar palsu/berulang. RISK-19 residual tinggi belum diterima secara operasional. |
 | Audit dan alasan blokir | Enum aksi, metadata whitelist, snapshot, hanya owner baca; arsitektur menyebut teks alasan blokir. | Daftar final aksi/metadata tiap operasi; skema penyimpanan alasan blokir teks belum ada pada ERD (`lock_reason` hanya reset/blocked). Aturan retensi audit/bukti bayar belum ditentukan; tidak membuat penghapusan otomatis baru. |

@@ -128,7 +128,7 @@ erDiagram
 | id | BIGINT UNSIGNED | PK, auto increment | |
 | full_name | VARCHAR(100) | NOT NULL | |
 | username | VARCHAR(30) | NOT NULL, UNIQUE | Collation case-insensitive (misalnya `utf8mb4_unicode_ci`) supaya unik tanpa peka huruf besar-kecil. Format dibatasi di validasi. |
-| password | VARCHAR(255) | NOT NULL | Hash Argon2id (`Hash::make` dengan driver `argon2id`), tidak pernah plaintext |
+| password | VARCHAR(255) | NOT NULL | Hash Argon2id (`Hash::make` dengan driver `argon2id`), tidak pernah plaintext; password masukan 10–128 karakter pada registrasi/perubahan/reset/setup/seed owner |
 | role | VARCHAR(10) | NOT NULL, CHECK IN ('pembeli','staf','owner') | Tidak masuk `$fillable`, registrasi menetapkan `pembeli` di server |
 | address | VARCHAR(255) | NULL di database; wajib pada form alamat pembeli | Satu teks bebas untuk jalan, gang, nomor rumah, RT/RW, dusun atau perumahan; setelah trim tidak kosong, maksimal 255 karakter |
 | delivery_landmark | VARCHAR(255) | NULL | Patokan opsional terpisah dari alamat lengkap, maksimal 255 karakter; teks kosong disimpan sebagai NULL |
@@ -142,11 +142,17 @@ erDiagram
 
 Alamat pengiriman hanya digunakan pembeli. Kolom `address`, `delivery_landmark`, `village`, `district`, `regency`, dan `province` boleh NULL di skema karena satu tabel juga menampung staf dan owner; staf/owner tidak mengisi alamat pengiriman. Form alamat pembeli mewajibkan alamat lengkap dan desa/kelurahan yang valid, lalu server menyimpan seluruh wilayah turunannya bersama. Checkout menolak profil yang alamatnya belum lengkap atau wilayahnya tidak termasuk daftar layanan. Pemetaan mengikuti [tabel wilayah layanan](README.md#wilayah-layanan-dan-alamat-pengiriman); nilai wilayah administratif kiriman browser tidak dipakai sebagai sumber kebenaran.
 
+Perubahan password melalui pengaturan akun memerlukan password saat ini dan mengakhiri seluruh sesi milik akun, termasuk sesi saat ini. Batas 10–128 karakter adalah batas input password, terpisah dari kapasitas kolom hash 255 karakter. Input tidak dipotong agar sesuai batas. Kebijakan token yang masih tersisa setelah perubahan password biasa masih mengikuti gap spesifikasi keamanan.
+
+Owner pertama dibuat melalui seeder khusus setup dengan `full_name`, `username`, `phone`, dan password dari environment; `role` ditetapkan menjadi `owner` oleh server dan akun awal aktif. Tidak ada kredensial bawaan dalam kode. Jika owner sudah ada, seeder tidak mengubahnya. Jika username berbenturan dengan akun lain, operasi ditolak tanpa promosi role atau penimpaan password. Pemeriksaan dan pembuatan diserialisasi; pembuatan beserta audit `owner.seeded` memakai satu transaksi. Tidak menambahkan tabel atau kolom khusus owner.
+
 ### sessions
 
 Tabel driver sesi database Laravel, dengan foreign key sesuai desain ini. `user_id` dipakai untuk mencari dan menghapus sesi per pengguna. Halaman Sesi aktif memakai handle turunan (HMAC dari ID sesi memakai kunci aplikasi), tidak pernah ID mentah. Pencarian target selalu dibatasi ke `user_id` pengguna yang login; handle bukan pengganti pemeriksaan kepemilikan.
 
 Hanya sesi dengan `last_activity` dalam masa `SESSION_LIFETIME=120` menit yang ditampilkan. Baris kedaluwarsa yang belum dibersihkan bukan sesi aktif. Tampilkan IP, ringkasan user agent, aktivitas terakhir, dan penanda sesi saat ini. Pengguna dapat mengakhiri satu sesi lain atau semua sesi lain setelah konfirmasi password saat ini; sesi saat ini memakai logout biasa. Catat `session.revoked` atau `session.others_revoked` dengan target akun, tanpa ID sesi, handle, cookie, atau payload dalam audit. Aksi berlaku untuk semua role terhadap sesi miliknya sendiri.
+
+Perubahan password melalui pengaturan mengakhiri semua sesi akun, termasuk sesi perangkat yang melakukan perubahan. Ini berbeda dari aksi "akhiri semua sesi lain" pada halaman sesi. Request lama yang masih berjalan tidak boleh memulihkan akses setelah salah satu pembatalan tersebut; mekanisme implementasinya harus dibuktikan lewat uji concurrency.
 
 | Kolom | Tipe | Constraint |
 | --- | --- | --- |
@@ -167,6 +173,8 @@ Hanya sesi dengan `last_activity` dalam masa `SESSION_LIFETIME=120` menit yang d
 | expires_at | DATETIME | NOT NULL | Waktu dibuat ditambah 1 jam |
 | used_at | DATETIME | NULL | |
 | created_by | BIGINT UNSIGNED | NULL, FK users.id ON DELETE SET NULL | Staf atau owner yang membuat link |
+
+Hanya token reset/setup terbaru yang belum dipakai untuk akun target yang sama dapat berlaku. Penerbitan token baru dan pembatalan token lama dilakukan dalam satu transaksi yang diserialisasi per akun; token lama yang belum dipakai dapat dihapus sebagai mekanisme pembatalan tanpa menambah kolom. Konsumsi harus memeriksa token terbaru, expiry, status penggunaan, dan status akun secara konsisten dengan penerbitan ulang. Tidak membatalkan token target lain hanya karena staf pembuatnya dihapus. Link asli ditampilkan sekali dan diserahkan manual lewat WhatsApp pribadi ke nomor pemilik yang telah dikonfirmasi, tanpa menyimpan link/password dalam audit.
 
 ### products
 
@@ -238,8 +246,8 @@ Tabel hanya tambah melalui aplikasi, tanpa rute atau method edit/hapus audit. Ha
 | Kolom | Tipe | Constraint | Keterangan |
 | --- | --- | --- | --- |
 | id | BIGINT UNSIGNED | PK, auto increment | |
-| actor_id | BIGINT UNSIGNED | NULL, FK users.id ON DELETE SET NULL | Kosong untuk aksi sistem (`order.expired`) |
-| actor_username | VARCHAR(30) | NOT NULL | Salinan, `sistem` untuk aksi otomatis |
+| actor_id | BIGINT UNSIGNED | NULL, FK users.id ON DELETE SET NULL | Kosong untuk aksi sistem (`order.expired`, `owner.seeded`) |
+| actor_username | VARCHAR(30) | NOT NULL | Salinan, `sistem` untuk aksi otomatis atau seeder |
 | actor_role | VARCHAR(10) | NOT NULL | Salinan |
 | action | VARCHAR(50) | NOT NULL | String, nilainya dari enum `AuditAction` di kode |
 | target_type | VARCHAR(50) | NULL | |
@@ -248,6 +256,8 @@ Tabel hanya tambah melalui aplikasi, tanpa rute atau method edit/hapus audit. Ha
 | metadata | JSON | NULL | Hanya field terpilih (status asal dan tujuan, alasan), tidak pernah seluruh request |
 | ip_address | VARCHAR(45) | NULL | |
 | created_at | DATETIME | NOT NULL, indeks | |
+
+Seed owner mencatat `owner.seeded`: aktor `sistem` (`actor_id` NULL, `actor_role` `sistem`), target akun owner, `ip_address` NULL karena bukan HTTP, dan tanpa metadata kredensial. Eksekusi ulang yang tidak membuat owner tidak menulis peristiwa pembuatan baru. Identitas operator runtime tidak diautentikasi sebagai role aplikasi; audit ini tidak membuktikan siapa pemegang akses host yang menjalankan seeder.
 
 ### store_settings
 

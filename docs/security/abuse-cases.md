@@ -65,16 +65,16 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 
 | Bagian | Skenario |
 | --- | --- |
-| Use case sasaran | [UC-02](use-cases.md#uc-02), [UC-03](use-cases.md#uc-03), [UC-07](use-cases.md#uc-07). |
-| Hubungan ke use case | Mengancam UC-02: identitas saat masuk; UC-03: pengakhiran akses; UC-07: kerahasiaan dan pencabutan sesi sendiri. |
+| Use case sasaran | [UC-02](use-cases.md#uc-02), [UC-03](use-cases.md#uc-03), [UC-06](use-cases.md#uc-06), [UC-07](use-cases.md#uc-07). |
+| Hubungan ke use case | Mengancam UC-02: identitas saat masuk; UC-03: pengakhiran akses; UC-06: pengakhiran semua sesi setelah perubahan password; UC-07: kerahasiaan dan pencabutan sesi sendiri. |
 | Pelaku | Pemegang cookie sesi lama atau penyerang yang menyiapkan sesi pra-login. |
-| Tujuan penyalahgunaan | Tetap mengakses akun setelah login ulang, logout, atau kedaluwarsa. |
+| Tujuan penyalahgunaan | Tetap mengakses akun setelah login ulang, logout, perubahan password, atau kedaluwarsa. |
 | Prasyarat | Pelaku memiliki pengenal sesi uji sebelum login atau cookie sesi miliknya yang sudah diakhiri. |
-| Langkah serangan | 1. Catat sesi pra-login. 2. Lakukan login/logout atau majukan waktu uji melewati 120 menit. 3. Kirim cookie lama ke rute pribadi. |
+| Langkah serangan | 1. Catat sesi pra-login dan beberapa sesi terautentikasi. 2. Lakukan login/logout, ganti password, atau majukan waktu uji melewati 120 menit. 3. Kirim cookie lama ke rute pribadi, termasuk sesi perangkat yang mengganti password. 4. Tahan request lama, ganti password, lalu selesaikan request lama dan uji cookie itu kembali. |
 | Dampak | Pemalsuan identitas dan pembacaan data pribadi melalui sesi yang seharusnya tidak berlaku. |
 | Mitigasi rancangan | [SR-03](security-requirements.md#sr-03) — Siklus hidup/cookie sesi; [SR-23](security-requirements.md#sr-23) — Sesi sendiri dan pencabutan efektif. |
-| DFD, risiko, STRIDE, permukaan | E2–E4, P1, D1, TB1/TB2; [RISK-04](risk-matrix.md#risk-04), [TH-04](stride.md#th-04); [AS-03](attack-surface.md#as-03), [AS-06](attack-surface.md#as-06). |
-| Verifikasi AC-04 — belum dijalankan | ID login harus berubah; cookie lama setelah logout/timeout tidak mengautentikasi; daftar sesi tidak menampilkan sesi kedaluwarsa walau barisnya belum dibersihkan. |
+| DFD, risiko, STRIDE, permukaan | E2–E4, P1, D1, TB1/TB2; [RISK-04](risk-matrix.md#risk-04), [TH-04](stride.md#th-04); [AS-03](attack-surface.md#as-03), [AS-05](attack-surface.md#as-05), [AS-06](attack-surface.md#as-06). |
+| Verifikasi AC-04 — belum dijalankan | ID login harus berubah; cookie lama setelah logout/timeout/perubahan password tidak mengautentikasi. Uji ketiga role dengan beberapa perangkat; setelah perubahan password seluruh sesi termasuk perangkat saat ini ditolak dan pengguna login kembali. Request lama tidak memulihkan sesi. Daftar sesi tidak menampilkan sesi kedaluwarsa walau barisnya belum dibersihkan. |
 
 <a id="ac-05"></a>
 
@@ -150,16 +150,16 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 
 | Bagian | Skenario |
 | --- | --- |
-| Use case sasaran | [UC-06](use-cases.md#uc-06), [UC-08](use-cases.md#uc-08). |
-| Hubungan ke use case | Mengancam UC-06: keamanan perubahan password; UC-08: keabsahan reset/setup. |
+| Use case sasaran | [UC-01](use-cases.md#uc-01), [UC-06](use-cases.md#uc-06), [UC-08](use-cases.md#uc-08). |
+| Hubungan ke use case | Mengancam UC-01: keamanan password saat registrasi; UC-06: keabsahan dan keamanan perubahan password; UC-08: keabsahan reset/setup. |
 | Pelaku | Pengguna berbahaya atau pihak yang memperoleh respons/log. |
-| Tujuan penyalahgunaan | Memasang password di bawah aturan atau membaca password/hash yang bocor. |
-| Prasyarat | Rute ubah/reset/setup password dapat dipanggil dengan input uji. |
-| Langkah serangan | 1. Kirim password di bawah 10 karakter. 2. Periksa apakah password disimpan langsung. 3. Tinjau respons dan log untuk password atau hash. |
+| Tujuan penyalahgunaan | Memasang password di luar batas, mengganti password hanya bermodal sesi, atau membaca password/hash yang bocor. |
+| Prasyarat | Rute registrasi/ubah/reset/setup password dapat dipanggil dengan input uji; ada sesi akun untuk uji perubahan biasa. |
+| Langkah serangan | 1. Kirim password 9/10/128/129 karakter. 2. Pada perubahan sendiri, hilangkan atau salahkan password saat ini. 3. Periksa apakah password disimpan langsung atau dipotong. 4. Tinjau respons dan log untuk password atau hash. |
 | Dampak | Password mudah ditebak atau kredensial tersingkap untuk pengambilalihan akun. |
 | Mitigasi rancangan | [SR-07](security-requirements.md#sr-07) — Validasi dan hash password; [SR-18](security-requirements.md#sr-18) — Audit atomik dan minimisasi data. |
-| DFD, risiko, STRIDE, permukaan | P1/P5, D1/D4, TB1/TB2; [RISK-09](risk-matrix.md#risk-09), [TH-09](stride.md#th-09); [AS-04](attack-surface.md#as-04), [AS-05](attack-surface.md#as-05), [AS-18](attack-surface.md#as-18). |
-| Verifikasi AC-09 — belum dijalankan | Validasi konsisten pada semua alur; `password_get_info` pada hash password tersimpan menunjukkan `algoName` = `argon2id`, dan `Hash::check` menerima password uji benar serta menolak yang salah. Keluaran/log tidak mengandung password/hash. Parameter biaya Argon2id, kebijakan konfirmasi password lama, dan sesi setelah perubahan tetap ditandai belum diputuskan. |
+| DFD, risiko, STRIDE, permukaan | P1/P5, D1/D4, TB1/TB2; [RISK-09](risk-matrix.md#risk-09), [TH-09](stride.md#th-09); [AS-02](attack-surface.md#as-02), [AS-04](attack-surface.md#as-04), [AS-05](attack-surface.md#as-05), [AS-18](attack-surface.md#as-18). |
+| Verifikasi AC-09 — belum dijalankan | Panjang 9 dan 129 ditolak, 10 dan 128 memenuhi aturan panjang bila input lain valid; tidak ada pemotongan. Password saat ini salah/tidak ada menolak perubahan tanpa mengubah hash/sesi. `password_get_info` pada hash menunjukkan `algoName` = `argon2id`, dan `Hash::check` menerima password uji benar serta menolak yang salah. Keluaran/log tidak mengandung password/hash. Parameter biaya Argon2id dan rincian batas byte tetap terbuka; pembatalan seluruh sesi setelah perubahan diuji lewat AC-04. |
 
 <a id="ac-10"></a>
 
@@ -186,14 +186,14 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | --- | --- |
 | Use case sasaran | [UC-08](use-cases.md#uc-08), [UC-16](use-cases.md#uc-16), [UC-17](use-cases.md#uc-17). |
 | Hubungan ke use case | Mengancam UC-08: keabsahan reset/setup; UC-16: batas administrasi pembeli; UC-17: batas administrasi dan riwayat staf. |
-| Pelaku | Pemegang link bocor, pembeli diblokir, atau administrator melampaui target. |
+| Pelaku | Pemegang link bocor/lama, pembeli diblokir, pihak yang menyamar sebagai penerima WhatsApp, atau administrator melampaui target. |
 | Tujuan penyalahgunaan | Mengganti password tanpa hak atau membuka blokir melalui reset. |
 | Prasyarat | Ada token reset/setup uji; sebagian token sudah dipakai/kedaluwarsa atau targetnya diblokir. |
-| Langkah serangan | 1. Minta/tangkap link dan coba membaca ulang dari halaman/log. 2. Pakai dua kali atau secara bersamaan. 3. Coba setelah 1 jam atau setelah target diblokir. 4. Hapus staf pembuat token dan uji token target lain. |
+| Langkah serangan | 1. Minta/tangkap link dan coba membaca ulang dari halaman/log. 2. Pakai dua kali atau secara bersamaan. 3. Terbitkan link B, lalu coba link A yang lama; lombakan penerbitan ulang dengan konsumsi token. 4. Coba setelah 1 jam atau setelah target diblokir. 5. Mengaku sebagai pemilik dan meminta penyerahan lewat WhatsApp ke nomor yang tidak dapat dikonfirmasi. 6. Hapus staf pembuat token dan uji token target lain. |
 | Dampak | Pengambilalihan akun dan pelangkahan kebijakan blokir. |
 | Mitigasi rancangan | [SR-02](security-requirements.md#sr-02) — Autentikasi, limiter login dan sumber IP; [SR-08](security-requirements.md#sr-08) — Siklus hidup token reset/setup; [SR-18](security-requirements.md#sr-18) — Audit atomik dan minimisasi data; [SR-19](security-requirements.md#sr-19) — Konfigurasi/platform aman; [SR-24](security-requirements.md#sr-24) — Penghapusan permanen dengan riwayat utuh; [SR-25](security-requirements.md#sr-25) — Limiter operasi sensitif. |
 | DFD, risiko, STRIDE, permukaan | E1/E3/E4, P1/P5, D1/D4, TB1/TB2; [RISK-11](risk-matrix.md#risk-11), [TH-11](stride.md#th-11); [AS-04](attack-surface.md#as-04), [AS-13](attack-surface.md#as-13), [AS-14](attack-surface.md#as-14). |
-| Verifikasi AC-11 — belum dijalankan | Token disimpan hash dan hanya ditampilkan sekali; konsumsi bersamaan paling banyak sekali berhasil; token expired/used/blocked ditolak. Hapus pembuat tidak membatalkan token milik target lain di luar aturan desain. Catat gap kanal penyerahan dan penerbitan ulang. |
+| Verifikasi AC-11 — belum dijalankan | Token disimpan hash dan hanya ditampilkan sekali; konsumsi bersamaan paling banyak sekali berhasil; token expired/used/blocked/digantikan ditolak. Sesudah link B terbit, A tidak berlaku; penerbitan dan pembatalan atomik, termasuk saat gagal commit dan bersamaan konsumsi. Link diserahkan manual lewat WhatsApp pribadi hanya setelah identitas dan nomor pemilik dikonfirmasi; penerima yang tidak dapat dikonfirmasi ditolak. Hapus pembuat tidak membatalkan token target lain di luar aturan desain. Kanal dan kebijakan penerbitan ulang sudah ditetapkan; rincian bukti identitas dan perlindungan URL masih mengikuti gap spesifikasi. |
 
 <a id="ac-12"></a>
 
@@ -518,6 +518,23 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | DFD, risiko, STRIDE, permukaan | P1–P8, D1–D6, TB1/TB2; [RISK-30](risk-matrix.md#risk-30), [TH-30](stride.md#th-30); [AS-01](attack-surface.md#as-01), [AS-18](attack-surface.md#as-18), [AS-19](attack-surface.md#as-19), [AS-21](attack-surface.md#as-21). |
 | Verifikasi AC-30 — belum dijalankan | Konfigurasi demo/rilis memakai HTTPS/debug mati; rahasia tidak terdistribusi/tercatat; penyimpanan hanya melalui jalur internal. composer audit memiliki bukti dan temuan berlaku dinilai bug bar. Jangan mengklaim konfigurasi lokal saat ini sudah memenuhi rancangan. |
 
+<a id="ac-31"></a>
+
+## AC-31 — Menyalahgunakan seed owner atau kredensial setup
+
+| Bagian | Skenario |
+| --- | --- |
+| Use case sasaran | [UC-23](use-cases.md#uc-23). |
+| Hubungan ke use case | Mengancam UC-23: kewenangan inisialisasi owner, kerahasiaan kredensial awal, dan pemeliharaan akun saat seed dijalankan ulang. |
+| Pelaku | Pengunjung pencari endpoint setup, pemegang konfigurasi bocor, atau operator runtime yang menyalahgunakan seeder. |
+| Tujuan penyalahgunaan | Membuat owner tanpa hak, memakai kredensial bawaan/bocor, mereset owner melalui seed ulang, atau mempromosikan akun lain lewat benturan username. |
+| Prasyarat | Seeder owner tersedia pada runtime; environment dan database uji dapat divariasikan oleh penguji yang berwenang. |
+| Langkah serangan | 1. Coba memicu seed melalui HTTP dengan semua role. 2. Jalankan seed dengan environment kosong, password 9/129 karakter, atau username akun pembeli/staf yang sudah ada. 3. Seed ulang dengan kredensial berbeda ketika owner sudah ada. 4. Jalankan dua seed bersamaan. 5. Periksa kode, stdout/stderr, log dan audit untuk kredensial; simulasikan kegagalan audit. |
+| Dampak | Eskalasi menjadi owner, pengambilalihan akun, perubahan QRIS/administrasi staf, atau kebocoran kredensial awal. |
+| Mitigasi rancangan | [SR-27](security-requirements.md#sr-27) — Seeder internal, validasi, inisialisasi satu kali dan audit atomik; [SR-07](security-requirements.md#sr-07) — Batas password dan Argon2id; [SR-11](security-requirements.md#sr-11) — Query terparameter; [SR-18](security-requirements.md#sr-18) — Audit tanpa rahasia; [SR-19](security-requirements.md#sr-19) — Pembatasan runtime dan rahasia environment. |
+| DFD, risiko, STRIDE, permukaan | E5, P5, D1/D4, TB2; jalur runtime di dalam TB1; [RISK-31](risk-matrix.md#risk-31), [TH-31](stride.md#th-31); [AS-21](attack-surface.md#as-21), [AS-22](attack-surface.md#as-22). |
+| Verifikasi AC-31 — belum dijalankan | Tidak ada endpoint HTTP seed. Environment tidak lengkap/input tidak valid tidak membuat akun parsial; password 10/128 memenuhi aturan panjang bila input lain valid dan tersimpan sebagai Argon2id. Seed ulang mempertahankan owner; benturan username tidak mengubah role/password akun lain. Seed bersamaan paling banyak membuat satu owner awal. Akun dan `owner.seeded` atomik; tidak ada rahasia pada keluaran/log/kode. Audit sistem tidak membuktikan identitas orang pemegang akses runtime dan tidak melindungi dari perubahan DB langsung. |
+
 ## Diagram hubungan use case–abuse case
 
 Diagram berikut adalah peta hubungan, bukan diagram UML formal. Panah **mengancam** menunjuk use case yang tujuan sahnya disalahgunakan. Panah **memitigasi** menunjuk abuse case yang ditangani persyaratan. Diagram menampilkan contoh utama per kelompok agar terbaca; daftar lengkap hubungan adalah matriks di README.
@@ -530,10 +547,12 @@ flowchart LR
     A3["AC-03: tebakan kredensial"] -->|mengancam| U2["UC-02: login"]
     A10["AC-10: sesi asing atau hidup kembali"] -->|mengancam| U7["UC-07: kelola sesi sendiri"]
     A11["AC-11: penyalahgunaan token"] -->|mengancam| U8["UC-08: reset atau setup"]
+    A31["AC-31: penyalahgunaan seed owner"] -->|mengancam| U23["UC-23: seed owner pertama"]
     S1["SR-01: role dari server"] -->|memitigasi| A1
     S2["SR-02: kontrol login"] -->|memitigasi| A3
     S23["SR-23: pencabutan sesi efektif"] -->|memitigasi| A10
     S8["SR-08: token sekali pakai"] -->|memitigasi| A11
+    S27["SR-27: seeder internal tanpa penimpaan"] -->|memitigasi| A31
 ```
 
 ### Pembelian dan pembayaran
