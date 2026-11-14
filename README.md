@@ -45,3 +45,14 @@ Untuk menghentikan web:
 ```bash
 docker compose --env-file .env.development down
 ```
+
+## Owner awal
+
+Salin `.env.owner.example` menjadi `.env.owner`, lalu isi `OWNER_FULL_NAME`, `OWNER_USERNAME`, `OWNER_PHONE`, dan `OWNER_PASSWORD`. Password 10–128 karakter. File privat ini diabaikan Git.
+
+```bash
+docker compose --env-file .env.development up -d app
+docker compose --env-file .env.development exec app php artisan db:seed --no-interaction
+```
+
+Seed ulang mempertahankan owner dan pengaturan yang sudah ada.

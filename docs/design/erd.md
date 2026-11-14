@@ -22,7 +22,7 @@ erDiagram
         VARCHAR(100) full_name
         VARCHAR(30) username UK
         VARCHAR(255) password "hash Argon2id"
-        VARCHAR(10) role "pembeli, staf, owner"
+        ENUM role "pembeli, staf, owner"
         VARCHAR(255) address "nullable untuk staf dan owner"
         VARCHAR(255) delivery_landmark "nullable, patokan"
         VARCHAR(100) village "nullable untuk staf dan owner"
@@ -31,7 +31,7 @@ erDiagram
         VARCHAR(100) province "nullable, Lampung"
         VARCHAR(20) phone
         DATETIME locked_at "nullable"
-        VARCHAR(10) lock_reason "nullable: reset atau blocked"
+        ENUM lock_reason "nullable: reset atau blocked"
     }
     sessions {
         VARCHAR(255) id PK
@@ -129,7 +129,7 @@ erDiagram
 | full_name | VARCHAR(100) | NOT NULL | |
 | username | VARCHAR(30) | NOT NULL, UNIQUE | Collation case-insensitive (misalnya `utf8mb4_unicode_ci`) supaya unik tanpa peka huruf besar-kecil. Format dibatasi di validasi. |
 | password | VARCHAR(255) | NOT NULL | Hash Argon2id (`Hash::make` dengan driver `argon2id`), tidak pernah plaintext; password masukan 10–128 karakter pada registrasi/perubahan/reset/setup/seed owner |
-| role | VARCHAR(10) | NOT NULL, CHECK IN ('pembeli','staf','owner') | Tidak masuk `$fillable`, registrasi menetapkan `pembeli` di server |
+| role | ENUM('pembeli','staf','owner') | NOT NULL, DEFAULT 'pembeli' | Tidak masuk `$fillable`, registrasi menetapkan `pembeli` di server |
 | address | VARCHAR(255) | NULL di database; wajib pada form alamat pembeli | Satu teks bebas untuk jalan, gang, nomor rumah, RT/RW, dusun atau perumahan; setelah trim tidak kosong, maksimal 255 karakter |
 | delivery_landmark | VARCHAR(255) | NULL | Patokan opsional terpisah dari alamat lengkap, maksimal 255 karakter; teks kosong disimpan sebagai NULL |
 | village | VARCHAR(100) | NULL di database; wajib pada form alamat pembeli | Nama kanonis dari empat desa/kelurahan layanan di konfigurasi aplikasi |
@@ -138,13 +138,13 @@ erDiagram
 | province | VARCHAR(100) | NULL di database; diisi server untuk alamat pembeli | Selalu `Lampung` bila alamat tersimpan |
 | phone | VARCHAR(20) | NOT NULL | Angka dengan plus opsional di awal, tidak harus unik |
 | locked_at | DATETIME | NULL | Terisi berarti akun nonaktif |
-| lock_reason | VARCHAR(10) | NULL, CHECK IN ('reset','blocked') | `reset` untuk reset atau setup akun, `blocked` untuk blokir |
+| lock_reason | ENUM('reset','blocked') | NULL | `reset` untuk reset atau setup akun, `blocked` untuk blokir |
 
 Alamat pengiriman hanya digunakan pembeli. Kolom `address`, `delivery_landmark`, `village`, `district`, `regency`, dan `province` boleh NULL di skema karena satu tabel juga menampung staf dan owner; staf/owner tidak mengisi alamat pengiriman. Form alamat pembeli mewajibkan alamat lengkap dan desa/kelurahan yang valid, lalu server menyimpan seluruh wilayah turunannya bersama. Checkout menolak profil yang alamatnya belum lengkap atau wilayahnya tidak termasuk daftar layanan. Pemetaan mengikuti [tabel wilayah layanan](README.md#wilayah-layanan-dan-alamat-pengiriman); nilai wilayah administratif kiriman browser tidak dipakai sebagai sumber kebenaran.
 
 Perubahan password melalui pengaturan akun memerlukan password saat ini dan mengakhiri seluruh sesi milik akun, termasuk sesi saat ini. Batas 10–128 karakter adalah batas input password, terpisah dari kapasitas kolom hash 255 karakter. Input tidak dipotong agar sesuai batas. Kebijakan token yang masih tersisa setelah perubahan password biasa masih mengikuti gap spesifikasi keamanan.
 
-Owner pertama dibuat melalui seeder khusus setup dengan `full_name`, `username`, `phone`, dan password dari environment; `role` ditetapkan menjadi `owner` oleh server dan akun awal aktif. Tidak ada kredensial bawaan dalam kode. Jika owner sudah ada, seeder tidak mengubahnya. Jika username berbenturan dengan akun lain, operasi ditolak tanpa promosi role atau penimpaan password. Pemeriksaan dan pembuatan diserialisasi; pembuatan beserta audit `owner.seeded` memakai satu transaksi. Tidak menambahkan tabel atau kolom khusus owner.
+Owner pertama dibuat melalui seeder khusus setup dengan `full_name`, `username`, `phone`, dan password dari environment; `role` ditetapkan menjadi `owner` oleh server dan akun awal aktif. Tidak ada kredensial bawaan dalam kode. Jika owner sudah ada, seeder tidak mengubahnya. Jika username berbenturan dengan akun lain, operasi ditolak tanpa promosi role atau penimpaan password. Pemeriksaan dan pembuatan diserialisasi dengan mengunci baris `store_settings.id=1`; pembuatan beserta audit `owner.seeded` memakai satu transaksi. Baris pengaturan tidak diubah oleh seed owner. Tidak menambahkan tabel atau kolom khusus owner.
 
 ### sessions
 

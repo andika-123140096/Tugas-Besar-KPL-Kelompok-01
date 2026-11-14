@@ -1,6 +1,6 @@
 # Attack surface Warung Komok
 
-Tahap SDL: Design. Inventaris berdasarkan [arsitektur](../design/architecture.md) dan [DFD](../design/dfd.md), bukan hasil pemindaian route atau port implementasi. `*` menunjukkan kelompok rute terencana, bukan wildcard otorisasi. Hanya metode/path yang sudah dinyatakan desain ditulis spesifik; rincian route lain mengikuti implementasi yang nanti ditinjau. **Seluruh kontrol belum diverifikasi.**
+Tahap SDL: Design. Inventaris berdasarkan [arsitektur](../design/architecture.md) dan [DFD](../design/dfd.md), bukan hasil pemindaian route atau port implementasi. `*` menunjukkan kelompok rute terencana, bukan wildcard otorisasi. Hanya metode/path yang sudah dinyatakan desain ditulis spesifik; rincian route lain mengikuti implementasi yang nanti ditinjau. **Tabel ini adalah inventaris rancangan, bukan laporan verifikasi.**
 
 ## Titik masuk dan keluar
 
@@ -29,7 +29,7 @@ Antarmuka HTTP publik berarti dapat dijangkau melalui Internet, tetapi sebagian 
 | <a id="as-19"></a>AS-19 | Service file ↔ volume privat → route penyajian | Internal; bytes file, path acak/referensi; sebagian keluar melalui route sesuai konteks. | P2/P4/P6/P8, D5; foto publik, bukti/QRIS privat. | TB2; keluar ke browser melintasi TB1. |
 | <a id="as-20"></a>AS-20 | Scheduler `schedule:work` dan supervisord | Internal; waktu, status/query sasaran, sinyal lifecycle proses; tanpa route HTTP. | P7, D1/D2/D3/D4; expiry, stock dan data sementara. | TB2; runtime di container app. |
 | <a id="as-21"></a>AS-21 | Konfigurasi, build/dependensi dan runtime container | Internal; environment/rahasia, paket PHP, artefak deploy dan konfigurasi Nginx/app/MySQL. | Komponen pendukung P1–P8; seluruh aset. | Memengaruhi TB1/TB2; bukan fitur pengguna. |
-| <a id="as-22"></a>AS-22 | Seeder khusus setup owner pertama | Internal; operator E5 dengan akses runtime, identitas/password dari environment, hasil tanpa kredensial. Tidak ada endpoint HTTP seed atau reset owner. | P5, D1/D4; akun owner, hash password dan audit `owner.seeded`. | Jalur runtime di dalam TB1, lalu TB2 untuk penyimpanan. |
+| <a id="as-22"></a>AS-22 | Seeder khusus setup owner pertama | Internal; operator E5 dengan akses runtime, identitas/password dari environment, hasil tanpa kredensial. Tidak ada endpoint HTTP seed atau reset owner. | P5, D1/D4/D6; akun owner, hash password, lock baris pengaturan, dan audit `owner.seeded`. | Jalur runtime di dalam TB1, lalu TB2 untuk penyimpanan. |
 
 ## Ancaman dan pengendalian per permukaan
 

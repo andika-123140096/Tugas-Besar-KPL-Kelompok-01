@@ -16,6 +16,9 @@ services:
       context: .
       dockerfile: docker/php/Dockerfile
     working_dir: /var/www/html
+    env_file:
+      - path: .env.owner
+        required: false
     volumes:
       - ./warung-komok:/var/www/html
       - ./.env.development:/var/www/.env.development:ro

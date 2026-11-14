@@ -1,6 +1,6 @@
 # Keamanan Warung Komok
 
-Folder ini memuat artefak tahap **Requirements dan Design** SDL berdasarkan desain 12 November 2026, dengan pembaruan keputusan autentikasi, pemulihan, dan seed owner pada 14 November 2026. Isinya adalah baseline persyaratan dan threat modeling, **bukan laporan audit implementasi atau bukti aplikasi aman**. Seluruh kontrol berstatus direncanakan/belum diverifikasi; skenario uji belum dijalankan dan risiko residual masih perkiraan.
+Folder ini memuat artefak tahap **Requirements dan Design** SDL berdasarkan desain 12 November 2026, dengan pembaruan keputusan autentikasi, pemulihan, dan seed owner pada 14 November 2026. Isinya adalah baseline persyaratan dan threat modeling, **bukan laporan audit implementasi atau bukti aplikasi aman**. Kriteria verifikasi menyatakan hasil yang harus dibuktikan; risiko residual masih berupa estimasi.
 
 ## Isi dan sumber
 
@@ -37,7 +37,7 @@ Status dipisahkan: persyaratan/kontrol **direncanakan → diimplementasikan → 
 
 ## Matriks keterlacakan
 
-Satu baris mewakili satu abuse case; daftar UC pada baris itu adalah tujuan sah yang terancam. Penjelasan hubungan ada di masing-masing AC. Kolom verifikasi menautkan skenario beserta hasil yang diharapkan, seluruhnya **belum dijalankan**.
+Satu baris mewakili satu abuse case; daftar UC pada baris itu adalah tujuan sah yang terancam. Penjelasan hubungan ada di masing-masing AC. Kolom verifikasi menautkan skenario beserta hasil yang diharapkan, bukan laporan pengujian.
 
 | UC | AC | SR | Risiko | STRIDE | Attack surface | Skenario verifikasi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -119,7 +119,7 @@ Tabel ini memudahkan pembuktian arahan dosen: setiap tujuan sah mempunyai skenar
 
 ## Gap spesifikasi dan tindak lanjut
 
-Gap berikut ditemukan dari baseline desain. Catatan ini tidak mengizinkan implementer memilih angka/kebijakan sendiri. Detail perlu diputuskan pada tahap desain terkait, lalu diperbarui pada riwayat keputusan, SR, dan skenario uji sebelum verifikasi penerimaan final. Pekerjaan dokumentasi tidak menerapkan perubahan fitur tersebut.
+Gap berikut ditemukan dari baseline desain. Catatan ini tidak mengizinkan implementer memilih angka/kebijakan sendiri. Detail perlu diputuskan pada tahap desain terkait, lalu sinkronkan spesifikasi, SR, dan skenario uji sebelum verifikasi penerimaan final. Pekerjaan dokumentasi tidak menerapkan perubahan fitur tersebut.
 
 | Area | Yang sudah ditetapkan | Detail yang belum ditetapkan / tindak lanjut |
 | --- | --- | --- |
@@ -127,7 +127,7 @@ Gap berikut ditemukan dari baseline desain. Catatan ini tidak mengizinkan implem
 | Upload | JPEG/PNG, file 2 MB, body Nginx 3 MB, pemeriksaan isi, batas dimensi, re-encode GD. | Nilai dimensi/total piksel, rincian satuan ukuran dan batas tepat, serta penanganan resource decode. Jangan mengklaim batas dimensi sudah terbukti. |
 | Password | Minimum 10, maksimum 128 karakter; hash Argon2id (`HASH_DRIVER=argon2id`); perubahan sendiri memerlukan password saat ini dan mengakhiri semua sesi termasuk sesi saat ini. Password/hash tidak masuk tampilan atau log. | Tetapkan biaya `memory`, `time`, dan `threads` berdasarkan pengukuran pada lingkungan target dan verifikasi dukungan runtime. Rincian penghitungan karakter/byte serta kebijakan token lain setelah perubahan password biasa masih perlu ditetapkan. Batas panjang, password saat ini, dan pengakhiran semua sesi sudah diputuskan pada 14 November 2026; efektivitasnya belum diverifikasi. |
 | Reset/setup | Acak panjang, hash, 1 jam, sekali pakai, ditampilkan sekali, blocked tidak boleh reset; link baru membatalkan token lama akun target secara atomik. Penyerahan manual lewat WhatsApp pribadi ke nomor pemilik yang dikonfirmasi. | Tetapkan entropi dan prosedur pembuktian identitas/keterkaitan nomor, termasuk penanganan nomor berubah/tidak dapat dikonfirmasi; nomor profil saja bukan bukti. Redaksi URL token pada access log dan kebocoran metadata browser masih perlu ditinjau. Kanal dan penerbitan ulang sudah diputuskan; tidak ada alur reset owner yang dirancang. |
-| Seed owner awal | Seeder khusus setup, kredensial environment tanpa nilai bawaan, validasi/hash, role server, hanya saat owner belum ada, seed ulang tidak menimpa akun, serialisasi serta akun/audit atomik. | Siapkan konfigurasi setup privat dan buktikan validasi, idempotensi, penanganan benturan username, concurrency, rollback audit, serta ketiadaan keluaran rahasia sesuai UC-23/AC-31/SR-27. Mekanisme sudah ditetapkan; implementasi dan verifikasi belum dilakukan. Tidak memperluas desain menjadi reset owner atau kontrol terhadap admin host/DB. |
+| Seed owner awal | Seeder khusus setup, kredensial environment tanpa nilai bawaan, validasi/hash, role server, hanya saat owner belum ada, seed ulang tidak menimpa akun, serialisasi serta akun/audit atomik. | Siapkan konfigurasi setup privat dan buktikan validasi, idempotensi, penanganan benturan username, concurrency, rollback audit, serta ketiadaan keluaran rahasia sesuai UC-23/AC-31/SR-27. Mekanisme sudah ditetapkan; gunakan UC-23/AC-31/SR-27 sebagai acuan konfigurasi dan pengujian. Tidak memperluas desain menjadi reset owner atau kontrol terhadap admin host/DB. |
 | Status dan tenggat pembayaran | Tujuh status, bayar 1 jam, update bersyarat, selesai final. | Lengkapi tabel transisi termasuk unggah ulang bukti, penilaian tepat pada tenggat dan prioritas upload/scheduler; tetapkan hasil konflik tanpa membuka status final. |
 | Verifikasi pembayaran manual | Staf memutuskan, upload tidak otomatis dibayar. | Prosedur pencocokan transaksi, bukti yang digunakan staf dan perlakuan gambar palsu/berulang. RISK-19 residual tinggi belum diterima secara operasional. |
 | Audit dan alasan blokir | Enum aksi, metadata whitelist, snapshot, hanya owner baca; arsitektur menyebut teks alasan blokir. | Daftar final aksi/metadata tiap operasi; skema penyimpanan alasan blokir teks belum ada pada ERD (`lock_reason` hanya reset/blocked). Aturan retensi audit/bukti bayar belum ditentukan; tidak membuat penghapusan otomatis baru. |
@@ -137,6 +137,6 @@ Gap berikut ditemukan dari baseline desain. Catatan ini tidak mengizinkan implem
 
 ## Pemeliharaan dan bukti
 
-Ketika keputusan baru mengubah fitur, perbarui dokumen desain dan riwayatnya terlebih dahulu/bersama perubahan, kemudian UC, AC, SR, risiko, STRIDE dan attack surface terkait. Bukti tahap verifikasi nantinya ditempatkan di `docs/evidence/` sesuai arsitektur, dengan revisi dan lingkungan jelas. Semua nama penanggung jawab/penerima risiko serta tanggal target pada temuan harus diisi saat benar-benar ditugaskan, bukan dikarang di baseline ini.
+Ketika keputusan baru mengubah fitur, perbarui langsung dokumen desain, UC, AC, SR, risiko, STRIDE dan attack surface terkait. Bukti tahap verifikasi nantinya ditempatkan di `docs/evidence/` sesuai arsitektur, dengan revisi dan lingkungan jelas. Semua nama penanggung jawab/penerima risiko serta tanggal target pada temuan harus diisi saat benar-benar ditugaskan, bukan dikarang di baseline ini.
 
 Pemeriksaan dokumentasi meliputi kelengkapan UC/AC/SR/AS, pasangan risiko/ancaman, kecocokan referensi dua arah, ID unik, tautan relatif/anchor, sintaks diagram Mermaid, skor matriks, serta konsistensi role dan alur desain. Pemeriksaan dokumen tidak menggantikan pengujian aplikasi.

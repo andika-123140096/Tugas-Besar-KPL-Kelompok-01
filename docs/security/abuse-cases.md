@@ -1,6 +1,6 @@
 # Abuse case Warung Komok
 
-Tahap SDL: Requirements. Sumber fitur: [use case](use-cases.md), yang diturunkan dari [desain](../design/README.md). Setiap skenario berikut menggambarkan **kemungkinan penyalahgunaan**, bukan kerentanan yang sudah ditemukan. Seluruh skenario verifikasi berstatus **belum dijalankan**. Kegagalan proses dicantumkan bila memperbesar peluang penyalahgunaan, bukan dianggap pelaku tersendiri.
+Tahap SDL: Requirements. Sumber fitur: [use case](use-cases.md), yang diturunkan dari [desain](../design/README.md). Setiap skenario berikut menggambarkan **kemungkinan penyalahgunaan**, bukan kerentanan yang sudah ditemukan. Baris verifikasi menyatakan skenario dan hasil yang diharapkan, bukan laporan pengujian. Kegagalan proses dicantumkan bila memperbesar peluang penyalahgunaan, bukan dianggap pelaku tersendiri.
 
 ## Cara membaca
 
@@ -532,8 +532,8 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | Langkah serangan | 1. Coba memicu seed melalui HTTP dengan semua role. 2. Jalankan seed dengan environment kosong, password 9/129 karakter, atau username akun pembeli/staf yang sudah ada. 3. Seed ulang dengan kredensial berbeda ketika owner sudah ada. 4. Jalankan dua seed bersamaan. 5. Periksa kode, stdout/stderr, log dan audit untuk kredensial; simulasikan kegagalan audit. |
 | Dampak | Eskalasi menjadi owner, pengambilalihan akun, perubahan QRIS/administrasi staf, atau kebocoran kredensial awal. |
 | Mitigasi rancangan | [SR-27](security-requirements.md#sr-27) — Seeder internal, validasi, inisialisasi satu kali dan audit atomik; [SR-07](security-requirements.md#sr-07) — Batas password dan Argon2id; [SR-11](security-requirements.md#sr-11) — Query terparameter; [SR-18](security-requirements.md#sr-18) — Audit tanpa rahasia; [SR-19](security-requirements.md#sr-19) — Pembatasan runtime dan rahasia environment. |
-| DFD, risiko, STRIDE, permukaan | E5, P5, D1/D4, TB2; jalur runtime di dalam TB1; [RISK-31](risk-matrix.md#risk-31), [TH-31](stride.md#th-31); [AS-21](attack-surface.md#as-21), [AS-22](attack-surface.md#as-22). |
-| Verifikasi AC-31 — belum dijalankan | Tidak ada endpoint HTTP seed. Environment tidak lengkap/input tidak valid tidak membuat akun parsial; password 10/128 memenuhi aturan panjang bila input lain valid dan tersimpan sebagai Argon2id. Seed ulang mempertahankan owner; benturan username tidak mengubah role/password akun lain. Seed bersamaan paling banyak membuat satu owner awal. Akun dan `owner.seeded` atomik; tidak ada rahasia pada keluaran/log/kode. Audit sistem tidak membuktikan identitas orang pemegang akses runtime dan tidak melindungi dari perubahan DB langsung. |
+| DFD, risiko, STRIDE, permukaan | E5, P5, D1/D4/D6, TB2; jalur runtime di dalam TB1; [RISK-31](risk-matrix.md#risk-31), [TH-31](stride.md#th-31); [AS-21](attack-surface.md#as-21), [AS-22](attack-surface.md#as-22). |
+| Verifikasi AC-31 | Tidak ada endpoint HTTP seed. Environment tidak lengkap/input tidak valid tidak membuat akun parsial; password 10/128 memenuhi aturan panjang bila input lain valid dan tersimpan sebagai Argon2id. Seed ulang mempertahankan owner; benturan username tidak mengubah role/password akun lain. Seed bersamaan paling banyak membuat satu owner awal. Akun dan `owner.seeded` atomik; tidak ada rahasia pada keluaran/log/kode. Audit sistem tidak membuktikan identitas orang pemegang akses runtime dan tidak melindungi dari perubahan DB langsung. |
 
 ## Diagram hubungan use case–abuse case
 

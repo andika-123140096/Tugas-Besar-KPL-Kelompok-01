@@ -302,7 +302,7 @@ Pada setiap alur, kegagalan autentikasi, otorisasi, atau validasi menghentikan o
 | --- | --- |
 | Aktor dan tujuan | Operator setup dengan akses runtime membuat owner pertama; bukan role aplikasi tambahan. |
 | Prasyarat/pemicu | Menjalankan seeder khusus setup pada container app; nama, username, telepon, dan password disediakan melalui environment. |
-| Alur normal | 1. Validasi kelengkapan identitas sesuai ERD dan password 10–128 karakter. 2. Serialisasi pemeriksaan bahwa owner belum ada serta keunikan username tanpa peka huruf besar-kecil. 3. Tetapkan role owner dan akun aktif di server; simpan hash Argon2id. 4. Tulis akun dan audit `owner.seeded` dengan aktor sistem dalam satu transaksi. 5. Tampilkan hasil tanpa kredensial. |
+| Alur normal | 1. Validasi kelengkapan identitas sesuai ERD dan password 10–128 karakter. 2. Kunci baris `store_settings.id=1` dalam transaksi untuk menyerialisasi pemeriksaan bahwa owner belum ada serta keunikan username tanpa peka huruf besar-kecil. 3. Tetapkan role owner dan akun aktif di server; simpan hash Argon2id. 4. Tulis akun dan audit `owner.seeded` dengan aktor sistem dalam satu transaksi. 5. Tampilkan hasil tanpa kredensial. |
 | Alternatif | Owner sudah ada: pertahankan akun tanpa mengubah password/role. Environment tidak lengkap, password tidak valid, atau username dipakai akun lain: tolak tanpa promosi role/perubahan sebagian. Seed bersamaan tidak boleh membuat owner awal ganda. Gagal audit membatalkan pembuatan. |
 | Hasil | Owner awal dapat login melalui UC-02. Tidak ada kredensial bawaan, endpoint HTTP seed, atau perluasan menjadi reset owner. Audit sistem tidak mengidentifikasi orang pemegang akses runtime. |
-| DFD dan abuse case | E5, P5, D1/D4, TB2; jalur internal di dalam TB1; AC-31. |
+| DFD dan abuse case | E5, P5, D1/D4/D6, TB2; jalur internal di dalam TB1; AC-31. |
