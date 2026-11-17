@@ -52,12 +52,12 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | Hubungan ke use case | Mengancam UC-02: identitas saat masuk. |
 | Pelaku | Pengunjung atau pemegang daftar kredensial bocor. |
 | Tujuan penyalahgunaan | Mengambil alih akun dengan tebakan berulang dan menghindari limiter/audit. |
-| Prasyarat | Login dapat diakses publik melalui Nginx. |
-| Langkah serangan | 1. Ulangi kredensial salah pada akun target. 2. Ubah header forwarded IP dan variasi username. 3. Bandingkan respons akun salah/terkunci untuk mencari identitas sah. |
+| Prasyarat | Login staging melalui Cloudflare dan Nginx; origin HTTP dibatasi peer/domain/header rahasia. |
+| Langkah serangan | 1. Ulangi kredensial salah pada akun target. 2. Ubah header forwarded IP dan variasi username; coba origin langsung dengan `CF-Connecting-IP`/protokol palsu atau header origin salah. 3. Bandingkan respons akun salah/terkunci untuk mencari identitas sah. |
 | Dampak | Pengambilalihan akun dan jejak sumber keliru; layanan login dapat terganggu. |
 | Mitigasi rancangan | [SR-02](security-requirements.md#sr-02) — Autentikasi, limiter login dan sumber IP; [SR-18](security-requirements.md#sr-18) — Audit atomik dan minimisasi data; [SR-19](security-requirements.md#sr-19) — Konfigurasi/platform aman. |
-| DFD, risiko, STRIDE, permukaan | E1–E4, P1, D1/D4, TB1; [RISK-03](risk-matrix.md#risk-03), [TH-03](stride.md#th-03); [AS-01](attack-surface.md#as-01), [AS-03](attack-surface.md#as-03). |
-| Verifikasi AC-03 — belum dijalankan | Uji lima percobaan per pasangan username + IP; percobaan keenam ditolak 429 dan dicatat. Variasi huruf besar-kecil, spasi tepi, atau alias collation akun yang sama tidak melewati batas; username/IP berbeda serta lewat 60 detik diuji terpisah. Pesan gagal seragam; header forwarding palsu tidak mengubah IP audit dari koneksi Nginx. |
+| DFD, risiko, STRIDE, permukaan | E1–E4, P1, D1/D4, TB1/TB3; [RISK-03](risk-matrix.md#risk-03), [TH-03](stride.md#th-03); [AS-01](attack-surface.md#as-01), [AS-03](attack-surface.md#as-03). |
+| Verifikasi AC-03 — belum dijalankan | Uji lima percobaan per pasangan username + IP; percobaan keenam ditolak 429 dan dicatat. Variasi huruf besar-kecil, spasi tepi, atau alias collation akun yang sama tidak melewati batas; username/IP berbeda serta lewat 60 detik diuji terpisah. Pesan gagal seragam; header forwarding palsu tidak mengubah IP audit. Uji origin langsung dari peer asing ditolak walau header terlihat benar; peer Cloudflare sah dengan header origin hilang/salah ditolak; IP dari jalur sah dipertahankan pada limiter dan audit. |
 
 <a id="ac-04"></a>
 
@@ -509,14 +509,14 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | --- | --- |
 | Use case sasaran | [UC-02](use-cases.md#uc-02), [UC-11](use-cases.md#uc-11), [UC-21](use-cases.md#uc-21). |
 | Hubungan ke use case | Mengancam UC-02: identitas saat masuk; UC-11: integritas pembuatan pesanan/stok; UC-21: integritas pengaturan pembayaran. |
-| Pelaku | Pengunjung atau pihak yang mendapat artefak konfigurasi. |
+| Pelaku | Pengunjung, pihak yang mendapat artefak konfigurasi, atau pihak yang menguasai jalur HTTP edge–origin. |
 | Tujuan penyalahgunaan | Mengambil rahasia, mengakses penyimpanan langsung, atau mengeksploitasi komponen platform. |
 | Prasyarat | Aplikasi berjalan pada Docker Compose dengan Nginx, app, MySQL, volume, dan dependensi PHP. |
-| Langkah serangan | 1. Periksa respons galat, jalur konfigurasi, dan artefak yang dibagikan menggunakan nilai uji. 2. Tinjau keterjangkauan MySQL/volume dari luar boundary. 3. Tinjau hasil audit dependensi pada revisi yang dinilai. |
+| Langkah serangan | 1. Periksa respons galat, jalur konfigurasi, dan artefak yang dibagikan menggunakan nilai uji. 2. Tinjau keterjangkauan MySQL/volume dari luar boundary. 3. Tinjau hasil audit dependensi pada revisi yang dinilai. 4. Coba jalur staging dari branch lain, host SSH dengan key berbeda, image yang tidak sesuai digest, atau kredensial deploy yang bocor; kendali Docker berarti kendali host. 5. Coba bypass WAF melalui IP origin, hostname lain, atau header origin palsu; tinjau paparan password/cookie/token pada HTTP edge–origin. |
 | Dampak | Kebocoran rahasia, akses seluruh data, eksekusi kode, atau layanan berhenti. |
 | Mitigasi rancangan | [SR-19](security-requirements.md#sr-19) — Konfigurasi/platform aman; [SR-20](security-requirements.md#sr-20) — Audit dependensi; [SR-11](security-requirements.md#sr-11) — Query terparameter; [SR-18](security-requirements.md#sr-18) — Audit atomik dan minimisasi data. |
-| DFD, risiko, STRIDE, permukaan | P1–P8, D1–D6, TB1/TB2; [RISK-30](risk-matrix.md#risk-30), [TH-30](stride.md#th-30); [AS-01](attack-surface.md#as-01), [AS-18](attack-surface.md#as-18), [AS-19](attack-surface.md#as-19), [AS-21](attack-surface.md#as-21). |
-| Verifikasi AC-30 — belum dijalankan | Konfigurasi demo/rilis memakai HTTPS/debug mati; rahasia tidak terdistribusi/tercatat; penyimpanan hanya melalui jalur internal. composer audit memiliki bukti dan temuan berlaku dinilai bug bar. Jangan mengklaim konfigurasi lokal saat ini sudah memenuhi rancangan. |
+| DFD, risiko, STRIDE, permukaan | E6, P1–P8, D1–D6, TB1/TB2/TB3; [RISK-30](risk-matrix.md#risk-30), [TH-30](stride.md#th-30); [AS-01](attack-surface.md#as-01), [AS-18](attack-surface.md#as-18), [AS-19](attack-surface.md#as-19), [AS-21](attack-surface.md#as-21). |
+| Verifikasi AC-30 — belum dijalankan | Konfigurasi staging memakai HTTPS browser–Cloudflare dan HTTP origin/debug mati; rahasia tidak terdistribusi/tercatat; penyimpanan hanya melalui jalur internal. Periksa penolakan branch selain `main`, kegagalan SSH saat host key berbeda, digest image yang dipakai, image tanpa environment/upload, serta penghapusan token registry sementara. composer audit memiliki bukti dan temuan berlaku dinilai bug bar. Uji peer/host/header origin salah, pemulihan IP/protokol serta bypass cache data pribadi. Periksa log Cloudflare untuk URL reset/payload sensitif. HTTP edge–origin tetap risiko yang belum ditutup; pengujian lokal tidak membuktikan WAF/konfigurasi VPS memenuhi rancangan. |
 
 <a id="ac-31"></a>
 

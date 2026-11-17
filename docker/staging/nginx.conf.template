@@ -1,0 +1,98 @@
+include /etc/nginx/cloudflare.conf;
+map_hash_bucket_size 128;
+
+log_format recovery_private '$remote_addr [$time_local] $request_method $status $body_bytes_sent $request_time';
+
+map $http_x_origin_verify $origin_verified {
+    default 0;
+    "${CLOUDFLARE_ORIGIN_TOKEN}" 1;
+}
+
+map "$cloudflare_peer:$http_x_forwarded_proto" $cloudflare_https {
+    default "";
+    "1:https" on;
+}
+
+map $cloudflare_https $public_scheme {
+    default $scheme;
+    on https;
+}
+
+map $cloudflare_https $public_port {
+    default $server_port;
+    on 443;
+}
+
+server {
+    listen 80 default_server;
+    server_name _;
+    access_log /var/log/nginx/access.log recovery_private;
+    error_log /dev/null;
+    return 444;
+}
+
+server {
+    listen 80;
+    server_name ${STAGING_DOMAIN};
+    root /var/www/html/public;
+    index index.php;
+    charset utf-8;
+    client_max_body_size 3m;
+    access_log /var/log/nginx/access.log recovery_private;
+    error_page 413 = @upload_too_large;
+
+    if ($cloudflare_peer = 0) {
+        return 403;
+    }
+
+    if ($origin_verified = 0) {
+        return 403;
+    }
+
+    if ($cloudflare_https = "") {
+        return 308 https://${STAGING_DOMAIN}$request_uri;
+    }
+
+    location @upload_too_large {
+        default_type text/plain;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Cache-Control no-store always;
+        return 413 "Permintaan terlalu besar. Unggahan gambar maksimal 2 MiB; kurangi ukuran file lalu coba lagi.\n";
+    }
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location = /index.php {
+        include /etc/nginx/staging-fastcgi.conf;
+    }
+
+    location ^~ /reset/ {
+        include /etc/nginx/staging-fastcgi.conf;
+        error_log /dev/null;
+    }
+
+    location ~ \.php$ {
+        return 404;
+    }
+
+    location ~ /\.(?!well-known).* {
+        deny all;
+    }
+}
+
+server {
+    listen 127.0.0.1:8080;
+    server_name localhost;
+    root /var/www/html/public;
+    access_log off;
+
+    location = /up {
+        include /etc/nginx/staging-fastcgi.conf;
+    }
+
+    location / {
+        return 404;
+    }
+}

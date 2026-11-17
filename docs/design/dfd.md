@@ -6,8 +6,11 @@ Tahap SDL: Design (Minggu 2). DFD dipakai sebagai dasar threat modeling STRIDE (
 
 | ID | Batas | Alasan |
 | --- | --- | --- |
-| TB1 | Internet / browser dan server aplikasi (Nginx dan app) | Semua input dari browser tidak dipercaya, termasuk form, parameter, header, cookie, dan file upload |
-| TB2 | Proses aplikasi dan penyimpanan (MySQL, volume file privat) | Aplikasi satu-satunya yang boleh menyentuh data. Query terparameter dan file hanya lewat service upload |
+| TB1 | Internet / browser dan server aplikasi (Nginx dan app) | Semua input dari browser tidak dipercaya, termasuk form, parameter, header, cookie, dan file upload. Jalur deployment SSH terpisah dari HTTP dan hanya untuk operator runtime; image GHCR memerlukan autentikasi serta digest rilis. |
+| TB2 | Proses aplikasi dan penyimpanan (MySQL, volume file privat) | Jalur bisnis hanya melalui aplikasi: query terparameter dan file melalui service upload. Backup operasional memakai akses runtime terprivilegi di server, disimpan privat dan tidak dilayani HTTP. |
+| TB3 | Cloudflare WAF/TLS dan Nginx origin staging | HTTPS berhenti di Cloudflare; koneksi ke port 80 origin berupa HTTP. Nginx memeriksa sumber IP Cloudflare, domain dan header rahasia sebelum menerima metadata pengunjung. Password, cookie dan token tetap dapat terpapar pada pihak yang menguasai jalur edge–origin. |
+
+Pada staging, semua aliran HTTP browser melewati Cloudflare WAF/TLS: HTTPS di sisi browser dan HTTP ke origin melalui TB3. DFD level 1 merinci aliran bisnis logis; konektor browser pada level itu juga melewati jalur ini. WAF tidak menggantikan autentikasi/otorisasi aplikasi atau mengenkripsi koneksi edge–origin.
 
 ## DFD level 0 (konteks)
 
@@ -17,6 +20,8 @@ flowchart LR
     PB["Pembeli"]
     ST["Staf"]
     OW["Owner"]
+
+    CF["E6 Cloudflare WAF/TLS"]
 
     subgraph TB1["TB1: server aplikasi"]
         OP["E5 Operator setup<br/>akses runtime internal"]
@@ -28,15 +33,16 @@ flowchart LR
         end
     end
 
-    V -- "registrasi, kredensial, lihat produk" --> P0
-    PB -- "kredensial, profil, desa/kelurahan,<br/>alamat lengkap/patokan, sesi sendiri, keranjang,<br/>checkout, bukti bayar" --> P0
-    ST -- "profil/keamanan sendiri, kelola produk, proses pesanan,<br/>sesi sendiri, reset dan blokir pembeli" --> P0
-    OW -- "profil/keamanan sendiri, kelola staf, sesi sendiri,<br/>pengaturan ongkir/QRIS, lihat statistik dan audit log" --> P0
+    V -- "registrasi, kredensial, lihat produk" --> CF
+    PB -- "kredensial, profil, desa/kelurahan,<br/>alamat lengkap/patokan, sesi sendiri, keranjang,<br/>checkout, bukti bayar" --> CF
+    ST -- "profil/keamanan sendiri, kelola produk, proses pesanan,<br/>sesi sendiri, reset dan blokir pembeli" --> CF
+    OW -- "profil/keamanan sendiri, kelola staf, sesi sendiri,<br/>pengaturan ongkir/QRIS, lihat statistik dan audit log" --> CF
 
-    P0 -- "halaman publik, status, formulir reset" --> V
-    P0 -- "halaman, status pesanan, QRIS, sesi sendiri" --> PB
-    P0 -- "daftar, detail pesanan, link reset, sesi sendiri" --> ST
-    P0 -- "chart sederhana, audit log,<br/>pengaturan, link setup, sesi sendiri" --> OW
+    CF -- "halaman publik, status, formulir reset" --> V
+    CF -- "halaman, status pesanan, QRIS, sesi sendiri" --> PB
+    CF -- "daftar, detail pesanan, link reset, sesi sendiri" --> ST
+    CF -- "chart sederhana, audit log,<br/>pengaturan, link setup, sesi sendiri" --> OW
+    CF <-->|"HTTP origin: request/respons,<br/>TB3, metadata dan header rahasia"| P0
     OP -- "jalankan seed owner,<br/>kredensial environment" --> P0
     P0 -- "hasil setup tanpa kredensial" --> OP
 
@@ -150,7 +156,8 @@ flowchart LR
 | E2 | Pembeli | Tidak | Hanya data dan sesi miliknya |
 | E3 | Staf | Sebagian | Akun pembeli, pesanan, produk, serta sesi sendiri |
 | E4 | Owner | Sebagian | Akun staf, chart sederhana, audit log, pengaturan warung, serta sesi sendiri |
-| E5 | Operator setup | Akses runtime terprivilegi | Menjalankan seeder owner awal di dalam boundary server; bukan role aplikasi atau pengguna endpoint HTTP |
+| E5 | Operator setup | Akses runtime terprivilegi | Menjalankan seeder owner awal di dalam boundary server; bukan role aplikasi atau pengguna endpoint HTTP. Pada staging, akses operasional melalui user host `deploy` dan workflow `main` yang dipercaya; grup Docker memberikan hak setara root. |
+| E6 | Cloudflare WAF/TLS | Metadata dipercaya terbatas pada peer/domain/header origin yang diverifikasi | Mengakhiri HTTPS browser, menerapkan WAF, dan meneruskan request/respons ke origin HTTP staging; bukan role aplikasi. Memiliki akses ke isi HTTP. |
 
 ### Proses
 
@@ -180,7 +187,7 @@ flowchart LR
 
 | Aliran | Melintasi | Pengendalian |
 | --- | --- | --- |
-| Semua request dari browser ke P1 sampai P6 serta P8 | TB1 | HTTPS, rate limit, validasi server; CSRF untuk perubahan data; autentikasi dan otorisasi sesuai rute, dengan pengecualian rute publik |
+| Semua request dari browser ke P1 sampai P6 serta P8 | TB1 dan TB3 pada staging | HTTPS publik Cloudflare, HTTP origin dengan verifikasi peer/header; rate limit, validasi server; CSRF untuk perubahan data; autentikasi dan otorisasi sesuai rute, dengan pengecualian rute publik |
 | Upload gambar ke P4, P6, dan P8 | TB1 lalu TB2 | JPEG atau PNG, 2 MB, tipe dari isi file, batas dimensi, re-encode GD, nama acak, penyimpanan di luar folder publik |
 | Link reset atau setup ke staf atau owner | TB1 | Token acak panjang disimpan sebagai hash, berlaku 1 jam, sekali pakai, ditampilkan sekali; hanya link terbaru akun target yang berlaku. Petugas menyerahkan manual lewat WhatsApp pribadi ke nomor pemilik yang telah dikonfirmasi |
 | E5 → P5 → D1/D4: seed owner awal | Jalur runtime di dalam TB1, lalu TB2 saat penyimpanan | Kredensial environment, validasi 10–128 karakter dan Argon2id, role server, inisialisasi hanya jika owner belum ada, transaksi/audit, tanpa keluaran rahasia. Akses runtime tidak diberikan kepada role aplikasi |

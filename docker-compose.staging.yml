@@ -1,0 +1,89 @@
+name: warung-komok-staging
+
+x-app: &app
+  image: ${STAGING_APP_IMAGE:?Set STAGING_APP_IMAGE to the app image digest}
+  working_dir: /var/www/html
+  environment:
+    APP_NAME: ${APP_NAME:-Warung Komok}
+    APP_ENV: staging
+    APP_KEY: ${APP_KEY:?Set APP_KEY}
+    APP_DEBUG: "false"
+    APP_URL: https://${STAGING_DOMAIN:?Set STAGING_DOMAIN}
+    LOG_CHANNEL: stderr
+    LOG_LEVEL: warning
+    HASH_DRIVER: argon2id
+    DB_CONNECTION: mysql
+    DB_HOST: database
+    DB_PORT: "3306"
+    DB_DATABASE: ${DB_DATABASE:-warung_komok}
+    DB_USERNAME: ${DB_USERNAME:-warung_komok}
+    DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    SESSION_DRIVER: database
+    SESSION_LIFETIME: "120"
+    SESSION_SECURE_COOKIE: "true"
+    SESSION_HTTP_ONLY: "true"
+    SESSION_SAME_SITE: lax
+    CACHE_STORE: database
+    QUEUE_CONNECTION: sync
+    MAIL_MAILER: log
+  volumes:
+    - app_storage:/var/www/html/storage
+
+services:
+  proxy:
+    image: ${STAGING_PROXY_IMAGE:?Set STAGING_PROXY_IMAGE to the proxy image digest}
+    restart: unless-stopped
+    environment:
+      STAGING_DOMAIN: ${STAGING_DOMAIN:?Set STAGING_DOMAIN}
+      CLOUDFLARE_ORIGIN_TOKEN: ${CLOUDFLARE_ORIGIN_TOKEN:?Set a random 64-character hexadecimal origin token}
+      NGINX_ENVSUBST_FILTER: ^(STAGING_DOMAIN|CLOUDFLARE_ORIGIN_TOKEN)$
+    ports:
+      - "80:80"
+    depends_on:
+      app:
+        condition: service_healthy
+
+  app:
+    <<: *app
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    depends_on:
+      database:
+        condition: service_healthy
+
+  seed:
+    <<: *app
+    profiles: [setup]
+    env_file:
+      - /srv/warung-komok/.env.owner
+    command: [php, artisan, db:seed, --force, --no-interaction]
+
+  database:
+    image: mysql:8.4
+    restart: unless-stopped
+    command:
+      - --innodb-buffer-pool-size=128M
+      - --max-connections=20
+      - --mysqlx=OFF
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-warung_komok}
+      MYSQL_USER: ${DB_USERNAME:-warung_komok}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -u\"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+volumes:
+  mysql_data:
+  app_storage:

@@ -6,12 +6,16 @@ Tahap SDL: Design (Minggu 2). Dokumen ini menunjukkan komponen, konektor, dan po
 
 Aplikasi berjalan dalam 3 container: Nginx, app (PHP-FPM dan scheduler), dan MySQL.
 
+Staging diperbarui dari branch `main` melalui GitHub Actions. Runner membangun dan menguji image, menerbitkannya ke GHCR, lalu mengirim konfigurasi rilis melalui SSH sebagai user host `deploy`. Server menarik image berdasarkan digest, mencadangkan database dan file privat, menjalankan migrasi, serta memeriksa kesehatan aplikasi melalui HTTP internal sebelum menandai rilis aktif. Verifikasi domain publik melalui Cloudflare dilakukan terpisah. User ini terprivilegi melalui grup Docker dan bukan role aplikasi. Token registry sementara dihapus setelah deployment; rahasia aplikasi tetap di server. Konfigurasi staging menyediakan jalur ini, sedangkan keberhasilan pada VPS dan kapasitas RAM tetap memerlukan verifikasi target.
+
+Staging memakai HTTPS browser → Cloudflare WAF/TLS dan HTTP Cloudflare → Nginx (mode Flexible), tanpa sertifikat origin. Nginx menerima domain staging hanya dari rentang IP Cloudflare yang terdaftar dengan header rahasia `X-Origin-Verify`; IP pengunjung dipulihkan dari `CF-Connecting-IP`, sedangkan protokol dari `X-Forwarded-Proto` hanya dipercaya pada jalur tersebut. Cookie tetap Secure. Koneksi edge–origin tidak terenkripsi; WAF dan header rahasia tidak menggantikan kerahasiaan transport.
+
 ```mermaid
 flowchart LR
     B["Browser<br/>Pengunjung, Pembeli, Staf, Owner"]
 
     subgraph HOST["Docker Compose: 3 container"]
-        N["Container 1: Nginx<br/>HTTPS, rate limit, batas body 3 MB,<br/>nosniff untuk file"]
+        N["Container 1: Nginx<br/>HTTP origin, batas body 3 MB,<br/>nosniff untuk file"]
 
         subgraph APP["Container 2: App (PHP-FPM + scheduler lewat supervisord)"]
             M1["Middleware 1<br/>TrustProxies, throttle,<br/>session, CSRF"]
@@ -31,7 +35,9 @@ flowchart LR
         FS[("Volume Docker<br/>storage/app/private<br/>bukti bayar, foto produk, QRIS")]
     end
 
-    B -- "HTTPS" --> N
+    CF["Cloudflare<br/>WAF, TLS publik"]
+    B -- "HTTPS" --> CF
+    CF -- "HTTP, IP/protokol tepercaya,<br/>header origin rahasia" --> N
     N -- "FastCGI" --> M1
     O -- "SQL terparameter" --> DB
     S -- "file hasil re-encode GD" --> FS
@@ -47,7 +53,7 @@ Seeder owner adalah jalur inisialisasi internal melalui akses runtime, bukan req
 | Kontrol | Lokasi | SR / KM terkait | Catatan |
 | --- | --- | --- | --- |
 | Rate limit login, registrasi, upload bukti, link reset, checkout | Middleware 1 (`throttle:nama`, limiter didefinisikan di satu tempat) dan Nginx | KM-02 | Login 5 percobaan per 60 detik per pasangan username + IP; registrasi 5 permintaan per 60 detik per IP, termasuk input tidak valid. Jendela dimulai pada percobaan pertama; login berhasil tidak mengosongkan hitungan. Penerbitan reset/setup 5 per 60 detik per petugas, POST password melalui link 5 per 60 detik per IP. Kelebihan menghasilkan 429; login yang ditolak tercatat |
-| Sumber IP melalui Nginx | FastCGI `REMOTE_ADDR`, tanpa proxy HTTP tepercaya | KM-02, KM-08 | Nginx meneruskan alamat koneksi; header Forwarded/X-Forwarded-* dari client tidak dipercaya untuk limiter atau audit. Penambahan proxy HTTP membutuhkan konfigurasi tepercaya yang eksplisit |
+| Sumber IP melalui Nginx | Real IP Cloudflare pada staging; FastCGI `REMOTE_ADDR` | KM-02, KM-08 | Nginx hanya mempercayai `CF-Connecting-IP` dari rentang IP Cloudflare resmi; domain dan header origin rahasia wajib cocok. Header forwarding client lain dibuang; Laravel tidak mempercayai proxy HTTP tambahan. |
 | Sesi: regenerasi saat login, invalidasi saat logout, cookie HttpOnly, Secure, SameSite=Lax, `SESSION_LIFETIME=120` | Middleware 1, driver sesi database | KM-03 | Sesi disimpan di tabel `sessions` |
 | Pengelolaan sesi sendiri | `/akun/sesi`, autentikasi dan Policy kepemilikan sesi | KM-03, KM-04 | Daftar sesi yang belum kedaluwarsa, akhiri satu sesi lain atau semua sesi lain; ID sesi mentah tidak dikirim ke browser |
 | CSRF | Middleware 1 | KM-06 | Semua POST, PUT, PATCH, DELETE memerlukan token yang cocok, termasuk request same-origin; hasil 419 bila token tidak valid |
@@ -66,7 +72,7 @@ Seeder owner adalah jalur inisialisasi internal melalui akses runtime, bukan req
 | Transisi status dan stok | Service dengan update bersyarat dalam transaksi | KM-04 | Mencegah dua proses mengubah pesanan yang sama |
 | Audit log | Service, ditulis dalam transaksi yang sama dengan perubahan | KM-08 | Tanpa password, token, atau link reset; hanya owner membaca daftar/detail. Daftar 20 peristiwa per halaman, filter aksi, username salinan pelaku, dan tanggal WIB |
 | Pengaturan warung | `/owner/pengaturan`, middleware owner dan otorisasi aksi | KM-04, KM-05, KM-08 | Hanya ongkir tetap dan gambar QRIS; perubahan dicatat sebagai `settings.updated`, nilai lama pesanan tetap |
-| Konfigurasi dan rahasia | `.env` di luar repositori, `.env.example` tanpa nilai | KM-07 | Mode debug mati saat demo dan rilis, galat generik untuk pengguna |
+| Konfigurasi dan rahasia | Environment privat di luar repositori; image tanpa file environment atau upload | KM-07 | Debug mati saat demo/rilis. Staging menyuntikkan environment lewat Compose, memakai HTTPS publik Cloudflare dan HTTP pada origin staging, dan membatasi akses deploy dengan key SSH serta pemeriksaan host key. Kredensial seed hanya masuk proses setup. |
 | Dependensi | `composer audit` | KM-09 | Hasil disimpan di `docs/evidence/` |
 
 ## Design requirements

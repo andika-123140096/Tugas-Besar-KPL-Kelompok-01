@@ -1,0 +1,56 @@
+FROM php:8.4-fpm-bookworm AS runtime
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git unzip supervisor libicu-dev libonig-dev libzip-dev libsqlite3-dev libjpeg62-turbo-dev libpng-dev \
+    && docker-php-ext-configure gd --with-jpeg \
+    && docker-php-ext-install -j$(nproc) bcmath gd intl mbstring pdo_mysql pdo_sqlite zip opcache \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+COPY docker/php/entrypoint.sh /usr/local/bin/app-entrypoint
+COPY docker/staging/php.ini /usr/local/etc/php/conf.d/staging.ini
+COPY docker/staging/fpm.conf /usr/local/etc/php-fpm.d/zz-staging.conf
+COPY docker/staging/supervisord.conf /etc/supervisor/conf.d/staging.conf
+RUN chmod +x /usr/local/bin/app-entrypoint
+
+WORKDIR /var/www/html
+ENTRYPOINT ["app-entrypoint"]
+CMD ["/usr/bin/supervisord", "-n", "-c", "/etc/supervisor/supervisord.conf"]
+
+FROM node:22-bookworm-slim AS frontend
+WORKDIR /app
+COPY warung-komok/package.json warung-komok/package-lock.json ./
+RUN npm ci
+COPY warung-komok/ ./
+RUN npm run build
+
+FROM runtime AS dependencies
+ENV COMPOSER_ALLOW_SUPERUSER=1
+COPY warung-komok/composer.json warung-komok/composer.lock ./
+RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-autoloader
+COPY warung-komok/ ./
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && composer dump-autoload --no-dev --optimize --no-interaction
+
+FROM runtime AS test
+ENV COMPOSER_ALLOW_SUPERUSER=1
+COPY warung-komok/composer.json warung-komok/composer.lock ./
+RUN composer install --no-interaction --prefer-dist --no-scripts --no-autoloader
+COPY warung-komok/ ./
+COPY --from=frontend /app/public/build ./public/build
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && composer dump-autoload --optimize --no-interaction \
+    && composer audit --no-dev --locked \
+    && APP_ENV=testing APP_KEY="$(php -r 'echo "base64:".base64_encode(random_bytes(32));')" vendor/bin/phpunit --colors=never
+
+FROM dependencies AS app
+COPY --from=frontend /app/public/build ./public/build
+RUN mkdir -p storage/app/private storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache
+
+FROM nginx:1.28-alpine AS proxy
+COPY --from=app /var/www/html/public /var/www/html/public
+RUN rm /etc/nginx/conf.d/default.conf
+COPY docker/staging/nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY docker/staging/cloudflare.conf /etc/nginx/cloudflare.conf
+COPY docker/staging/fastcgi.conf /etc/nginx/staging-fastcgi.conf
