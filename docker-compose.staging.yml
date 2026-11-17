@@ -63,7 +63,7 @@ services:
       - /srv/warung-komok/.env.owner
     command: [php, artisan, db:seed, --force, --no-interaction]
 
-    database:
+  database:
     image: mysql:8.4
     restart: unless-stopped
     mem_limit: 450m
