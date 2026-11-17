@@ -63,11 +63,14 @@ services:
       - /srv/warung-komok/.env.owner
     command: [php, artisan, db:seed, --force, --no-interaction]
 
-  database:
+    database:
     image: mysql:8.4
     restart: unless-stopped
+    mem_limit: 450m
     command:
+      - --performance-schema=OFF
       - --innodb-buffer-pool-size=128M
+      - --innodb-log-buffer-size=8M
       - --max-connections=20
       - --mysqlx=OFF
     environment:
