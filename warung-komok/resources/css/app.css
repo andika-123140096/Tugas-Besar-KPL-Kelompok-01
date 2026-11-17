@@ -3,28 +3,62 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+@font-face {
+    font-family: Geist;
+    src: url('../fonts/Geist-Variable.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
-    --color-paper: #ffffff;
-    --color-surface: #f7f8fa;
-    --color-brand: #b91c1c;
-    --color-brand-soft: #fef2f2;
-    --color-ink: #000000;
-    --color-muted: #626262;
-    --color-line: #e5e5e5;
+    --font-sans: Geist, ui-sans-serif, system-ui, sans-serif;
+    --color-paper: #f6f4f4;
+    --color-surface: #f6f4f4;
+    --color-brand: #b4162b;
+    --color-brand-dark: #901123;
+    --color-brand-soft: #fbe8e9;
+    --color-ink: #242023;
+    --color-muted: #625a5d;
+    --color-line: #e6dfe0;
+    --color-control: #91868b;
+    --animate-navigation-in: komok-navigation-in 230ms ease-out both;
+
+    @keyframes komok-navigation-in {
+        from { transform: translateX(100%); }
+        to { transform: translateX(0); }
+    }
 }
 
 @layer base {
     html { color-scheme: light; }
-    body { @apply bg-paper font-sans text-ink antialiased wrap-anywhere; }
+    body { @apply bg-white font-sans text-ink antialiased wrap-anywhere; }
     button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
     button:not(:disabled) { cursor: pointer; }
     input, select, textarea { min-width: 0; }
-    input:focus, select:focus, textarea:focus { @apply border-neutral-400; }
+    input:focus, select:focus, textarea:focus { @apply border-brand; }
     input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { @apply border-brand; }
     :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 4px; }
     input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 2px; }
     :target { scroll-margin-top: 6rem; }
     [hidden] { display: none !important; }
     summary { cursor: pointer; }
+}
+
+@layer components {
+    .drawer-link {
+        @apply grid min-h-11 w-full shrink-0 grid-cols-[1.25rem_minmax(0,1fr)] items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-semibold text-muted hover:bg-surface hover:text-ink focus-visible:-outline-offset-2;
+    }
+
+    .drawer-link[aria-current="page"] {
+        @apply bg-brand-soft text-brand;
+    }
+
+    .delivery-slip::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 -7px;
+        height: 8px;
+        background: radial-gradient(circle at 6px 100%, transparent 5px, white 5.5px) 0 0 / 12px 8px repeat-x;
+    }
 }

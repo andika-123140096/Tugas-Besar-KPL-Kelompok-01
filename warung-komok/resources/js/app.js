@@ -1,75 +1,20 @@
 const desktopViewport = window.matchMedia('(min-width: 1024px)');
-const workspace = document.querySelector('[data-workspace]');
-const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
 const navigationDrawer = document.querySelector('[data-navigation-drawer]');
 let navigationTrigger;
 
 document.querySelectorAll('[data-navigation-open]').forEach((button) => { button.hidden = false; });
 
-if (workspace && sidebarToggle instanceof HTMLButtonElement) {
-    const setCollapsed = (collapsed) => {
-        workspace.dataset.collapsed = String(collapsed);
-        sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
-        sidebarToggle.setAttribute('aria-label', collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar');
-    };
-    try {
-        setCollapsed(localStorage.getItem('komok.sidebar.collapsed') === 'true');
-    } catch {
-        setCollapsed(false);
-    }
-    sidebarToggle.hidden = false;
-    sidebarToggle.addEventListener('click', () => {
-        const collapsed = workspace.dataset.collapsed !== 'true';
-        setCollapsed(collapsed);
-        try {
-            localStorage.setItem('komok.sidebar.collapsed', String(collapsed));
-        } catch {
-            // Navigation remains usable when browser storage is unavailable.
-        }
-    });
-
-    const tooltip = document.createElement('div');
-    tooltip.id = 'navigation-tooltip';
-    tooltip.role = 'tooltip';
-    tooltip.hidden = true;
-    tooltip.className = 'pointer-events-none fixed z-50 max-w-64 rounded-md bg-ink px-3 py-2 text-xs font-medium text-white shadow-lg';
-    document.body.append(tooltip);
-    let tooltipAnchor;
-    const hideTooltip = () => {
-        tooltip.hidden = true;
-        tooltipAnchor?.removeAttribute('aria-describedby');
-        tooltipAnchor = undefined;
-    };
-    document.querySelectorAll('[data-nav-tooltip]').forEach((link) => {
-        const showTooltip = () => {
-            if (!desktopViewport.matches || workspace.dataset.collapsed !== 'true') return;
-            hideTooltip();
-            tooltipAnchor = link;
-            tooltip.textContent = link.dataset.navTooltip;
-            tooltip.hidden = false;
-            const bounds = link.getBoundingClientRect();
-            tooltip.style.left = `${bounds.right + 12}px`;
-            tooltip.style.top = `${Math.min(bounds.top + (bounds.height - tooltip.offsetHeight) / 2, innerHeight - tooltip.offsetHeight - 8)}px`;
-            link.setAttribute('aria-describedby', tooltip.id);
-        };
-        link.addEventListener('mouseenter', showTooltip);
-        link.addEventListener('focus', showTooltip);
-        link.addEventListener('mouseleave', hideTooltip);
-        link.addEventListener('blur', hideTooltip);
-    });
-    sidebarToggle.addEventListener('click', hideTooltip);
-    window.addEventListener('resize', hideTooltip);
-    document.addEventListener('scroll', hideTooltip, true);
-    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') hideTooltip(); });
-}
-
 if (navigationDrawer instanceof HTMLDialogElement) {
     navigationDrawer.addEventListener('close', () => {
         document.documentElement.classList.remove('overflow-hidden');
         navigationTrigger?.setAttribute('aria-expanded', 'false');
-        const focusTarget = desktopViewport.matches
-            ? sidebarToggle ?? document.querySelector('header nav a')
-            : navigationTrigger;
+        if (!desktopViewport.matches) {
+            navigationTrigger?.focus({ preventScroll: true });
+            return;
+        }
+
+        const desktopNav = document.querySelector('#workspace-sidebar nav') ?? document.querySelector('header nav');
+        const focusTarget = desktopNav?.querySelector('[aria-current="page"]') ?? desktopNav?.querySelector('a[href]');
         focusTarget?.focus({ preventScroll: true });
     });
     navigationDrawer.addEventListener('keydown', (event) => {

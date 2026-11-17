@@ -1,4 +1,4 @@
-<x-layouts.workspace title="Buat akun staf" :breadcrumbs="[['label' => 'Staf', 'url' => route('owner.staff.index')], ['label' => 'Buat akun']]">
+<x-layouts.workspace title="Buat akun staf">
     <x-page-header title="Buat akun staf" description="Staf akan menetapkan password sendiri melalui link setup." />
     <form method="POST" action="{{ route('owner.staff.store') }}" class="max-w-lg space-y-6">
         @csrf
@@ -13,6 +13,9 @@
         </x-field>
         <p class="text-sm leading-6 text-muted">Pastikan identitas staf dan kepemilikan nomor sebelum membuat akun. Akun belum aktif sampai staf memakai link setup.</p>
         <x-identity-confirmation />
-        <x-button type="submit">Buat akun dan link setup</x-button>
+        <div class="flex flex-wrap gap-3">
+            <x-button type="submit">Buat akun dan link setup</x-button>
+            <x-button variant="secondary" :href="route('owner.staff.index')">Batal</x-button>
+        </div>
     </form>
 </x-layouts.workspace>

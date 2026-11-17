@@ -1,7 +1,7 @@
 <x-layouts.workspace title="Audit log">
     <x-page-header title="Audit log" description="Telusuri aktivitas akun dan perubahan penting di warung." />
 
-    <form method="GET" action="{{ route('owner.audit.index') }}" class="mb-6 rounded-lg border border-line bg-surface p-4">
+    <form method="GET" action="{{ route('owner.audit.index') }}" class="mb-6 rounded-xl border border-line bg-surface p-4">
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <x-field name="actor" label="Username pelaku">
                 <x-input name="actor" :value="old('actor', $filters['actor'] ?? '')" :invalid="$errors->has('actor')" maxlength="30" autocomplete="off" aria-describedby="actor-error" />
@@ -51,9 +51,9 @@
                 @endforeach
             </x-table>
         </div>
-        <ul class="divide-y divide-line rounded-lg border border-line px-4 xl:hidden" aria-label="Daftar peristiwa audit">
+        <ul class="grid gap-2 xl:hidden" aria-label="Daftar peristiwa audit">
             @foreach($events as $event)
-                <li class="space-y-2 py-4">
+                <li class="space-y-2 rounded-xl border border-line p-4">
                     <div class="flex flex-wrap items-center justify-between gap-x-3 text-xs">
                         <time datetime="{{ $event['time_iso'] }}" class="text-muted">{{ $event['time'] }}</time>
                         <a href="{{ route('owner.audit.show', $event['id']) }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-brand underline-offset-4 hover:underline">Lihat detail<span class="sr-only"> peristiwa {{ $event['id'] }}</span><x-icon name="chevron" class="size-3.5" /></a>

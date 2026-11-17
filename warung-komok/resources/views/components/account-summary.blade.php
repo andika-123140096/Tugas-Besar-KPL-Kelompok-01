@@ -1,7 +1,7 @@
 @props(['target'])
-<dl class="grid grid-cols-1 gap-5 rounded-lg border border-line p-5 text-sm sm:grid-cols-2">
-    <div><dt class="text-muted">Nama lengkap</dt><dd class="mt-2 wrap-anywhere font-medium">{{ $target->full_name }}</dd></div>
-    <div><dt class="text-muted">Username</dt><dd class="mt-2 wrap-anywhere font-medium">{{ $target->username }}</dd></div>
+<dl class="grid grid-cols-1 gap-5 rounded-xl border border-line p-5 text-sm sm:grid-cols-2">
+    <div><dt class="text-muted">Nama lengkap</dt><dd class="mt-2 wrap-anywhere font-semibold">{{ $target->full_name }}</dd></div>
+    <div><dt class="text-muted">Username</dt><dd class="mt-2 wrap-anywhere font-semibold">{{ $target->username }}</dd></div>
     <div><dt class="text-muted">Nomor telepon</dt><dd class="mt-2 font-medium">{{ $target->phone }}</dd></div>
     <div><dt class="text-muted">Status akun</dt><dd class="mt-2"><x-account-status :user="$target" /></dd></div>
     <div><dt class="text-muted">Terdaftar</dt><dd class="mt-2 font-medium">{{ $target->created_at->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y, H:i') }} WIB</dd></div>

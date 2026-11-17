@@ -1,5 +1,5 @@
 <x-layouts.account title="Password" description="Gunakan password yang hanya kamu ketahui.">
-    <p id="password-consequence" class="mb-8 max-w-lg text-sm leading-6 text-muted">Setelah password diganti, semua perangkat akan keluar dari akun ini, termasuk perangkat yang sedang kamu gunakan.</p>
+    <p id="password-consequence" class="mb-6 max-w-lg rounded-xl border-l-4 border-brand bg-brand-soft p-4 text-sm leading-6 text-ink">Setelah password diganti, semua perangkat akan keluar dari akun ini, termasuk perangkat yang sedang kamu gunakan.</p>
     <form method="POST" action="{{ route('account.password.update') }}" class="max-w-lg space-y-6" aria-describedby="password-consequence">
         @csrf @method('PUT')
         <x-field name="current_password" label="Password saat ini">

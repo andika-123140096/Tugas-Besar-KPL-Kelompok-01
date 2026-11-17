@@ -2,7 +2,7 @@
     <form method="POST" action="{{ route('register.store') }}" class="space-y-5">
         @csrf
         <x-field name="full_name" label="Nama lengkap">
-            <x-input name="full_name" :value="old('full_name')" :invalid="$errors->has('full_name')" aria-describedby="full_name-error" autocomplete="name" maxlength="100" required autofocus />
+            <x-input name="full_name" :value="old('full_name')" :invalid="$errors->has('full_name')" aria-describedby="full_name-error" autocomplete="name" maxlength="100" required />
         </x-field>
         <x-field name="username" label="Username" hint="3–30 karakter: huruf Latin, angka, titik, underscore, atau tanda minus.">
             <x-input name="username" :value="old('username')" :invalid="$errors->has('username')" aria-describedby="username-hint username-error" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="30" required />

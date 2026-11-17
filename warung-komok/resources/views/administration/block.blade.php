@@ -1,4 +1,4 @@
-<x-layouts.workspace title="Blokir pelanggan" :breadcrumbs="[['label' => 'Pelanggan', 'url' => route('staff.customers.index')], ['label' => $target->username, 'url' => route('staff.customers.show', $target)], ['label' => 'Blokir akun']]">
+<x-layouts.workspace title="Blokir pelanggan">
     <x-page-header title="Blokir akun pelanggan" description="Akun yang diblokir tidak dapat masuk atau memakai link reset lama." />
     <div class="max-w-2xl">
         <x-account-summary :target="$target" />
@@ -12,7 +12,7 @@
                     <x-textarea name="reason" :invalid="$errors->has('reason')" aria-describedby="reason-hint reason-error" maxlength="255" required>{{ is_string(old('reason')) ? old('reason') : '' }}</x-textarea>
                 </x-field>
                 <p class="text-sm leading-6 text-muted">Semua perangkat akun ini akan keluar dan link reset yang belum dipakai dibatalkan. Pesanan pelanggan tetap diproses seperti biasa.</p>
-                <div class="flex flex-wrap gap-3"><x-button type="submit">Blokir akun</x-button><x-button variant="secondary" :href="route('staff.customers.show', $target)">Batal</x-button></div>
+                <div class="flex flex-wrap gap-3"><x-button type="submit" variant="danger">Blokir akun</x-button><x-button variant="secondary" :href="route('staff.customers.show', $target)">Batal</x-button></div>
             </form>
         @endif
     </div>

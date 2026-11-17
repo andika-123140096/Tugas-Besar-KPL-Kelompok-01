@@ -1,20 +1,23 @@
-<x-layouts.customer title="Kebutuhan harian dari warung dekat rumah">
-    <section aria-labelledby="judul-warung" class="grid gap-8 border-b border-line pt-3 pb-9 sm:pt-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-center lg:gap-16 lg:pt-7 lg:pb-12">
-        <div>
-            <h1 id="judul-warung" class="max-w-xl text-[2rem] leading-[1.2] font-semibold tracking-tight sm:text-4xl lg:text-[2.75rem]">Kebutuhan harian,<br>dari warung dekat rumah.</h1>
-            <p class="mt-4 max-w-md text-sm leading-7 text-muted sm:text-base">Belanja di Warung Komok, lalu kami antar ke alamatmu di wilayah layanan.</p>
-            <a href="#wilayah-pengantaran" class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-medium text-brand underline-offset-4 hover:underline"><x-icon name="pin" class="size-4" />Lihat wilayah pengantaran</a>
+<x-layouts.customer title="Katalog" :full-bleed="true">
+    <section aria-labelledby="judul-warung" class="bg-brand text-white">
+        <div class="mx-auto grid max-w-7xl items-center gap-6 px-4 py-8 sm:px-8 md:grid-cols-[minmax(0,1.35fr)_minmax(15rem,1fr)] md:gap-10 md:py-12 lg:py-16">
+            <div>
+                <h1 id="judul-warung" class="text-[clamp(2.7rem,7vw,5rem)] leading-[.98] font-extrabold tracking-[-.055em]">Belanja dekat.<br>Diantar ke rumah.</h1>
+                <p class="mt-5 max-w-[42ch] text-sm leading-6 text-brand-soft sm:text-base">Kebutuhan harian, dari Warung Komok untuk rumahmu. Kami antar ke wilayah pengantaran di bawah ini.</p>
+            </div>
+            <section aria-labelledby="wilayah-heading" class="delivery-slip relative mb-2 w-full max-w-md rounded-t-xl bg-white p-4 text-ink sm:p-5 md:max-w-[25rem] md:justify-self-end">
+                <h2 id="wilayah-heading" class="flex items-center gap-2 font-bold tracking-tight text-brand"><x-icon name="pin" />Wilayah pengantaran</h2>
+                <ul class="my-3 grid grid-cols-2 gap-x-3 gap-y-2 border-y border-dashed border-line py-3 text-xs leading-5 font-semibold md:grid-cols-1 md:text-sm">
+                    @foreach(config('service_areas.villages') as $village => $area)
+                        <li>{{ $village }}</li>
+                    @endforeach
+                </ul>
+                <p class="text-sm text-muted">Lampung, Indonesia</p>
+            </section>
         </div>
-        <section id="wilayah-pengantaran" aria-labelledby="wilayah-heading" class="rounded-lg bg-surface p-5 sm:p-6">
-            <h2 id="wilayah-heading" class="text-sm font-semibold">Wilayah pengantaran</h2>
-            <ul class="mt-3 grid grid-cols-2 gap-x-5 gap-y-2 text-sm leading-6 text-muted lg:grid-cols-1">
-                @foreach(config('service_areas.villages') as $village => $area)<li>{{ $village }}</li>@endforeach
-            </ul>
-            <p class="mt-4 border-t border-line pt-3 text-xs leading-5 text-muted">Lampung, Indonesia.</p>
-        </section>
     </section>
-    <section aria-labelledby="produk-heading" class="py-8 lg:py-10">
-        <h2 id="produk-heading" class="mb-5 text-xl font-semibold tracking-tight">Pilihan dari warung</h2>
-        <x-empty-state title="Produk belum tersedia" description="Daftar produk Warung Komok akan tampil di sini saat tersedia." />
+    <section aria-labelledby="produk-heading" class="mx-auto grid w-full max-w-7xl gap-4 px-4 pt-8 pb-10 sm:px-8 sm:pt-10">
+        <h2 id="produk-heading" class="text-[clamp(1.5rem,3vw,2rem)] leading-tight font-bold tracking-[-.045em]">Produk warung</h2>
+        <x-empty-state title="Produk belum tersedia" description="Cek lagi nanti untuk melihat produk yang tersedia." icon="bag" />
     </section>
 </x-layouts.customer>

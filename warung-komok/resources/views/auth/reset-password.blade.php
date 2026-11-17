@@ -2,7 +2,7 @@
     <form method="POST" action="{{ route('password.update', ['token' => $token], false) }}" class="space-y-6">
         @csrf
         <x-field name="password" :error="$errors->first('password')" label="Password baru" hint="Gunakan 10–128 karakter.">
-            <x-input name="password" type="password" :invalid="$errors->has('password')" aria-describedby="password-hint password-error" autocomplete="new-password" minlength="10" maxlength="128" required autofocus />
+            <x-input name="password" type="password" :invalid="$errors->has('password')" aria-describedby="password-hint password-error" autocomplete="new-password" minlength="10" maxlength="128" required />
         </x-field>
         <x-field name="password_confirmation" :error="$errors->first('password_confirmation')" label="Konfirmasi password baru">
             <x-input name="password_confirmation" type="password" :invalid="$errors->has('password_confirmation')" aria-describedby="password_confirmation-error" autocomplete="new-password" minlength="10" maxlength="128" required />

@@ -37,29 +37,14 @@ class LayoutTest extends TestCase
         $this->get('/staf/pembeli')->assertRedirect(route('login'));
     }
 
-    public function test_breadcrumbs_escape_labels_link_parents_and_keep_the_current_page_as_text(): void
-    {
-        $items = [
-            ['label' => 'Staf', 'url' => route('owner.staff.index')],
-            ['label' => '<script>name</script>', 'url' => '/unused-current-page'],
-        ];
-
-        $this->blade('<x-breadcrumbs :items="$items" />', compact('items'))
-            ->assertSee('aria-label="Breadcrumb"', false)
-            ->assertSee('href="'.route('owner.staff.index').'"', false)
-            ->assertSee('aria-current="page"', false)
-            ->assertSee('&lt;script&gt;name&lt;/script&gt;', false)
-            ->assertDontSee('<script>name</script>', false)
-            ->assertDontSee('/unused-current-page');
-    }
-
-    public function test_account_layout_uses_the_page_title_and_explicit_breadcrumbs_without_the_request_url(): void
+    public function test_account_layout_uses_the_page_title_and_tabs_without_the_request_url(): void
     {
         $this->actingAs(User::factory()->make());
         $this->app['request']->server->set('REQUEST_URI', '/reset/private-test-token?token=private-test-token');
 
         $this->blade('<x-layouts.account title="Profil" description="Informasi akun">Isi profil</x-layouts.account>')
-            ->assertSee('<title>Profil', false)->assertSee('aria-label="Breadcrumb"', false)
+            ->assertSee('<title>Profil', false)->assertSee('aria-label="Pengaturan akun"', false)
+            ->assertDontSee('aria-label="Breadcrumb"', false)
             ->assertSee('Pengaturan akun')->assertSee('Profil')->assertSee('Isi profil')
             ->assertDontSee('private-test-token');
     }
@@ -88,8 +73,8 @@ class LayoutTest extends TestCase
             ->assertSee($allowed)->assertDontSee($excluded)->assertSee('Profil')
             ->assertSee('&lt;script&gt;name&lt;/script&gt;', false)->assertDontSee('<script>name</script>', false)
             ->assertDontSee('Segera tersedia')->assertDontSee('Statistik')
-            ->assertSee('data-sidebar-toggle', false)->assertSee('aria-controls="workspace-sidebar"', false)
-            ->assertSee('data-navigation-drawer', false)->assertSee('aria-label="Breadcrumb"', false);
+            ->assertSee('id="workspace-sidebar"', false)->assertDontSee('data-sidebar-toggle', false)
+            ->assertSee('data-navigation-drawer', false)->assertDontSee('aria-label="Breadcrumb"', false);
     }
 
     public static function deniedWorkspaceUsers(): array

@@ -3,7 +3,7 @@
     <form method="POST" action="{{ route('login.store') }}" class="space-y-6">
         @csrf
         <x-field name="username" label="Username">
-            <x-input name="username" :value="old('username')" :invalid="$errors->has('username')" aria-describedby="username-error" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required autofocus />
+            <x-input name="username" :value="old('username')" :invalid="$errors->has('username')" aria-describedby="username-error" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required />
         </x-field>
         <x-field name="password" label="Password">
             <x-input name="password" type="password" :invalid="$errors->has('password')" aria-describedby="password-error" autocomplete="current-password" maxlength="128" required />
