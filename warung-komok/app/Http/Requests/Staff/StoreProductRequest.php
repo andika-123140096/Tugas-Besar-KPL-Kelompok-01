@@ -42,7 +42,7 @@ class StoreProductRequest extends FormRequest
 
             'stock' => ['bail', 'required', 'integer', 'min:0', 'max:2147483647'],
 
-            'photo' => ['bail', 'nullable', 'file', 'max:2048'],
+            'photo' => ['bail', 'nullable', 'file', 'mimetypes:image/jpeg,image/png', 'max:2048'],
 
             'remove_photo' => ['sometimes', 'boolean'],
 
@@ -83,6 +83,8 @@ class StoreProductRequest extends FormRequest
             'stock.max' => 'Jumlah stok terlalu besar.',
 
             'photo.file' => 'Pilih foto produk berupa JPEG atau PNG.',
+
+            'photo.mimetypes' => 'Foto produk harus berupa gambar JPEG atau PNG.',
 
             'photo.uploaded' => 'Foto gagal diunggah. Pilih JPEG/PNG maksimal 2 MiB.',
 
