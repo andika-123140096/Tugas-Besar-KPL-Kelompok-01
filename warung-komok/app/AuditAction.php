@@ -1,37 +1,86 @@
 <?php
 
+
+
 namespace App;
 
+
+
 enum AuditAction: string
+
 {
+
     case OwnerSeeded = 'owner.seeded';
+
     case PasswordChanged = 'password.changed';
+
     case SessionRevoked = 'session.revoked';
+
     case SessionOthersRevoked = 'session.others_revoked';
+
     case PasswordLinkIssued = 'password.link_issued';
+
     case PasswordReset = 'password.reset';
+
     case StaffCreated = 'staff.created';
+
     case CustomerBlocked = 'customer.blocked';
+
     case CustomerUnblocked = 'customer.unblocked';
+
     case StaffDeleted = 'staff.deleted';
+
     case LoginFailed = 'login.failed';
+
     case SettingsUpdated = 'settings.updated';
 
+    case ProductCreated = 'product.created';
+
+    case ProductUpdated = 'product.updated';
+
+    case ProductDeleted = 'product.deleted';
+
+
+
     public function label(): string
+
     {
+
         return match ($this) {
+
             self::OwnerSeeded => 'Owner awal disiapkan',
+
             self::PasswordChanged => 'Password diubah',
+
             self::SessionRevoked => 'Satu sesi diakhiri',
+
             self::SessionOthersRevoked => 'Sesi lain diakhiri',
+
             self::PasswordLinkIssued => 'Link password dibuat',
+
             self::PasswordReset => 'Password ditetapkan melalui link',
+
             self::StaffCreated => 'Akun staf dibuat',
+
             self::CustomerBlocked => 'Akun pelanggan diblokir',
+
             self::CustomerUnblocked => 'Blokir pelanggan dibuka',
+
             self::StaffDeleted => 'Akun staf dihapus',
+
             self::LoginFailed => 'Login gagal',
+
             self::SettingsUpdated => 'Pengaturan warung diubah',
+
+            self::ProductCreated => 'Produk ditambahkan',
+
+            self::ProductUpdated => 'Produk diperbarui',
+
+            self::ProductDeleted => 'Produk dihapus',
+
         };
+
     }
+
 }
+
