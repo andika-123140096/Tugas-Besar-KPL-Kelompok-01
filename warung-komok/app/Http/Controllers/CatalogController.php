@@ -10,6 +10,10 @@ use App\Models\Product;
 
 use Illuminate\Contracts\View\View;
 
+use Illuminate\Pagination\LengthAwarePaginator;
+
+use Illuminate\Support\Facades\Schema;
+
 
 
 class CatalogController extends Controller
@@ -20,11 +24,11 @@ class CatalogController extends Controller
 
     {
 
-        $products = Product::query()
+        $products = Schema::hasTable('products')
 
-            ->orderByDesc('created_at')
+            ? Product::query()->orderByDesc('created_at')->paginate(12)
 
-            ->paginate(12);
+            : new LengthAwarePaginator([], 0, 12);
 
 
 
