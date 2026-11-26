@@ -56,4 +56,16 @@ class User extends Authenticatable
     {
         return $this->hasMany(AuditLog::class, 'actor_id');
     }
+
+    /** @return HasMany<CartItem, $this> */
+    public function cartItems(): HasMany
+    {
+        return $this->hasMany(CartItem::class);
+    }
+
+    /** @return HasMany<Order, $this> */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
 }

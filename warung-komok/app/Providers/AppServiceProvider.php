@@ -10,6 +10,10 @@ use App\AuthRateLimits;
 
 use App\Models\AuditLog;
 
+use App\Models\CartItem;
+
+use App\Models\Order;
+
 use App\Models\Product;
 
 use App\Models\StoreSetting;
@@ -19,6 +23,10 @@ use App\Models\User;
 use App\Models\UserSession;
 
 use App\Policies\AuditLogPolicy;
+
+use App\Policies\CartItemPolicy;
+
+use App\Policies\OrderPolicy;
 
 use App\Policies\ProductPolicy;
 
@@ -83,6 +91,10 @@ class AppServiceProvider extends ServiceProvider
     {
 
         Gate::policy(AuditLog::class, AuditLogPolicy::class);
+
+        Gate::policy(CartItem::class, CartItemPolicy::class);
+
+        Gate::policy(Order::class, OrderPolicy::class);
 
         Gate::policy(Product::class, ProductPolicy::class);
 

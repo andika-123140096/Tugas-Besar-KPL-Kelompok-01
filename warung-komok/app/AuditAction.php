@@ -40,6 +40,8 @@ enum AuditAction: string
 
     case ProductDeleted = 'product.deleted';
 
+    case OrderCreated = 'order.created';
+
 
 
     public function label(): string
@@ -77,6 +79,8 @@ enum AuditAction: string
             self::ProductUpdated => 'Produk diperbarui',
 
             self::ProductDeleted => 'Produk dihapus',
+
+            self::OrderCreated => 'Pesanan dibuat',
 
         };
 
