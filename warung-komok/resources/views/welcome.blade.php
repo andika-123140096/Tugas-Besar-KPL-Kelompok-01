@@ -48,7 +48,23 @@
 
         </div>
 
+        @if($errors->any())
 
+            <x-alert :error="true" title="Keranjang belum dapat diperbarui">
+
+                <ul class="list-disc pl-5">
+
+                    @foreach($errors->all() as $error)
+
+                        <li>{{ $error }}</li>
+
+                    @endforeach
+
+                </ul>
+
+            </x-alert>
+
+        @endif
 
         @if($products->isEmpty())
 
@@ -100,11 +116,57 @@
 
                             </div>
 
-                            <p class="text-lg font-extrabold tracking-tight text-ink tabular-nums">
+                            <div class="space-y-3">
 
-                                Rp{{ number_format($product->price, 0, ',', '.') }}
+                                <p class="text-lg font-extrabold tracking-tight text-ink tabular-nums">
 
-                            </p>
+                                    Rp{{ number_format($product->price, 0, ',', '.') }}
+
+                                </p>
+
+                                @if(auth()->user()?->role === \App\UserRole::Pembeli && ! auth()->user()->isLocked())
+
+                                    @if($product->stock > 0)
+
+                                        <form method="POST" action="{{ route('cart.store') }}" class="flex items-center gap-2">
+
+                                            @csrf
+
+                                            <input type="hidden" name="product_id" value="{{ $product->getKey() }}">
+
+                                            <label for="add-qty-{{ $product->getKey() }}" class="sr-only">Jumlah {{ $product->name }}</label>
+
+                                            <input
+
+                                                id="add-qty-{{ $product->getKey() }}"
+
+                                                name="quantity"
+
+                                                type="number"
+
+                                                min="1"
+
+                                                max="{{ $product->stock }}"
+
+                                                value="1"
+
+                                                class="min-h-11 w-16 rounded-lg border border-control bg-white px-2 py-2 text-center text-sm font-semibold tabular-nums"
+
+                                            >
+
+                                            <x-button type="submit" variant="primary" class="flex-1">Tambah</x-button>
+
+                                        </form>
+
+                                    @else
+
+                                        <x-button type="button" variant="secondary" class="w-full" disabled>Stok habis</x-button>
+
+                                    @endif
+
+                                @endif
+
+                            </div>
 
                         </div>
 

@@ -20,7 +20,11 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 
 use App\Http\Controllers\Auth\ResetPasswordController;
 
+use App\Http\Controllers\CartController;
+
 use App\Http\Controllers\CatalogController;
+
+use App\Http\Controllers\CheckoutController;
 
 use App\Http\Controllers\Owner\AuditLogController;
 
@@ -75,6 +79,30 @@ Route::middleware('auth')->group(function (): void {
     Route::delete('/akun/sesi/{handle}', [SessionController::class, 'destroy'])->where('handle', '[a-f0-9]{64}')->name('account.sessions.destroy');
 
     Route::get('/akun/profil', [ProfileController::class, 'show'])->name('account.profile.edit');
+
+});
+
+
+
+Route::middleware(['auth', 'role:pembeli'])->group(function (): void {
+
+    Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
+
+    Route::post('/keranjang', [CartController::class, 'store'])->name('cart.store');
+
+    Route::patch('/keranjang/{cartItem}', [CartController::class, 'update'])->whereNumber('cartItem')->name('cart.update');
+
+    Route::delete('/keranjang/{cartItem}', [CartController::class, 'destroy'])->whereNumber('cartItem')->name('cart.destroy');
+
+
+
+    Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
+
+    Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:checkout')->name('checkout.store');
+
+    Route::get('/checkout/{order}', [CheckoutController::class, 'summary'])->where('order', '[0-9A-Za-z]{26}')->name('checkout.summary');
+
+    Route::get('/checkout/{order}/qris', [CheckoutController::class, 'qris'])->where('order', '[0-9A-Za-z]{26}')->name('checkout.qris');
 
 });
 

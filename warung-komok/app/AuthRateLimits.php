@@ -50,4 +50,20 @@ class AuthRateLimits
             ? response()->json(['message' => $message], 429, $headers)
             : response()->view('recovery.throttled', ['message' => $message], 429, $headers);
     }
+
+    /** @param array<string, string> $headers */
+    public static function checkoutResponse(Request $request, array $headers): Response
+    {
+        $seconds = max(1, (int) ($headers['Retry-After'] ?? 60));
+        $message = 'Terlalu banyak percobaan checkout. Coba lagi dalam '.$seconds.' detik.';
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message], 429, $headers);
+        }
+
+        return response()->view('errors.429', [
+            'message' => $message,
+            'returnRoute' => 'checkout.show',
+        ], 429, $headers)->header('Cache-Control', 'no-store, private');
+    }
 }

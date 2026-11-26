@@ -1,5 +1,11 @@
 @props(['title' => 'Warung Komok', 'fullBleed' => false])
-@php($items = config('navigation.customer'))
+@php
+    $isCustomer = auth()->user()?->role === \App\UserRole::Pembeli && ! auth()->user()->isLocked();
+    $items = collect(config('navigation.customer'))
+        ->filter(fn (array $item): bool => $item['route'] === 'home' || $isCustomer)
+        ->values()
+        ->all();
+@endphp
 <x-layouts.document :title="$title">
     <div class="flex min-h-dvh flex-col">
         <header class="sticky top-0 z-20 border-b border-line bg-white">

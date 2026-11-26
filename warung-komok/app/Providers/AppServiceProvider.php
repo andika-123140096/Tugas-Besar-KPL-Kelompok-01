@@ -80,6 +80,10 @@ class AppServiceProvider extends ServiceProvider
 
                 ->response(fn (Request $request, array $headers): Response => AuthRateLimits::recoveryResponse($request, $headers)));
 
+            $limiter->for('checkout', fn (Request $request): Limit => Limit::perMinute(5)->by((string) $request->user()?->id)
+
+                ->response(fn (Request $request, array $headers): Response => AuthRateLimits::checkoutResponse($request, $headers)));
+
         });
 
     }
