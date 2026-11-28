@@ -66,4 +66,20 @@ class AuthRateLimits
             'returnRoute' => 'checkout.show',
         ], 429, $headers)->header('Cache-Control', 'no-store, private');
     }
+
+    /** @param array<string, string> $headers */
+    public static function paymentProofResponse(Request $request, array $headers): Response
+    {
+        $seconds = max(1, (int) ($headers['Retry-After'] ?? 60));
+        $message = 'Terlalu banyak percobaan unggah bukti pembayaran. Coba lagi dalam '.$seconds.' detik.';
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message], 429, $headers);
+        }
+
+        return response()->view('errors.429', [
+            'message' => $message,
+            'returnRoute' => 'orders.index',
+        ], 429, $headers)->header('Cache-Control', 'no-store, private');
+    }
 }

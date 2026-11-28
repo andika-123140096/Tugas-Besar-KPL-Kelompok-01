@@ -84,6 +84,10 @@ class AppServiceProvider extends ServiceProvider
 
                 ->response(fn (Request $request, array $headers): Response => AuthRateLimits::checkoutResponse($request, $headers)));
 
+            $limiter->for('payment-proof', fn (Request $request): Limit => Limit::perMinute(5)->by((string) $request->user()?->id)
+
+                ->response(fn (Request $request, array $headers): Response => AuthRateLimits::paymentProofResponse($request, $headers)));
+
         });
 
     }
