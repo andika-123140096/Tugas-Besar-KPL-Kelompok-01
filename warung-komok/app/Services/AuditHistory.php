@@ -90,7 +90,8 @@ class AuditHistory
             AuditAction::OrderVerified,
             AuditAction::OrderRejected,
             AuditAction::OrderShipped,
-            AuditAction::OrderCompleted => $this->orderTransitionMetadata($metadata),
+            AuditAction::OrderCompleted,
+            AuditAction::OrderExpired => $this->orderTransitionMetadata($metadata),
             default => [],
         };
     }

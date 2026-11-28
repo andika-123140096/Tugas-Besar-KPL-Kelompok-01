@@ -26,7 +26,9 @@
 
     @else
 
-        <x-table caption="Daftar produk warung">
+        <div class="hidden xl:block">
+
+            <x-table caption="Daftar produk warung">
 
             <x-slot:head>
 
@@ -102,9 +104,36 @@
 
             @endforeach
 
-        </x-table>
+            </x-table>
+        </div>
 
-
+        <ul class="grid gap-3 md:grid-cols-2 xl:hidden" aria-label="Daftar produk warung">
+            @foreach($products as $product)
+                <li class="rounded-xl border border-line bg-white p-4">
+                    <div class="flex items-start gap-3">
+                        <div class="size-14 shrink-0 overflow-hidden rounded-lg border border-line bg-paper">
+                            @if($product->photo_path)
+                                <img src="{{ route('products.photo', $product) }}" alt="" class="h-full w-full object-cover">
+                            @else
+                                <div class="grid h-full w-full place-items-center text-muted"><x-icon name="bag" /></div>
+                            @endif
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-semibold text-ink wrap-anywhere">{{ $product->name }}</p>
+                            <p class="mt-1 line-clamp-2 text-xs leading-5 text-muted">{{ $product->description }}</p>
+                        </div>
+                    </div>
+                    <dl class="mt-4 grid grid-cols-2 gap-3 border-y border-line py-3 text-sm">
+                        <div><dt class="text-xs text-muted">Harga</dt><dd class="mt-1 font-bold tabular-nums">Rp{{ number_format($product->price, 0, ',', '.') }}</dd></div>
+                        <div><dt class="text-xs text-muted">Stok</dt><dd class="mt-1 font-semibold tabular-nums {{ $product->stock > 0 ? 'text-ink' : 'text-brand' }}">{{ $product->stock > 0 ? $product->stock.' unit' : 'Stok habis' }}</dd></div>
+                    </dl>
+                    <div class="mt-3 grid grid-cols-2 gap-2">
+                        <x-button variant="secondary" :href="route('staff.products.edit', $product)" class="w-full">Ubah</x-button>
+                        <x-button variant="quiet" :href="route('staff.products.destroy.confirm', $product)" class="w-full">Hapus</x-button>
+                    </div>
+                </li>
+            @endforeach
+        </ul>
 
         @if($products->hasPages())
 

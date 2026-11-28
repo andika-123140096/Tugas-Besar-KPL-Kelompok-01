@@ -52,6 +52,8 @@ enum AuditAction: string
 
     case OrderCompleted = 'order.completed';
 
+    case OrderExpired = 'order.expired';
+
 
 
     public function label(): string
@@ -101,6 +103,8 @@ enum AuditAction: string
             self::OrderShipped => 'Pesanan dikirim',
 
             self::OrderCompleted => 'Pesanan selesai',
+
+            self::OrderExpired => 'Pesanan kedaluwarsa',
 
         };
 

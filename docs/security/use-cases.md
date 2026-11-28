@@ -288,8 +288,8 @@ Pada setiap alur, kegagalan autentikasi, otorisasi, atau validasi menghentikan o
 | Bagian | Spesifikasi |
 | --- | --- |
 | Aktor dan tujuan | Scheduler internal mengakhiri pesanan menunggu pembayaran yang kedaluwarsa dan membersihkan data sementara. |
-| Prasyarat/pemicu | Proses `schedule:work` pada container app berjalan; waktu tugas tercapai. |
-| Alur normal | 1. Pilih pesanan yang memenuhi status dan tenggat. 2. Ubah menjadi `dibatalkan`, kembalikan stok produk yang masih ada, dan tulis `order.expired` secara atomik. 3. Bersihkan token kedaluwarsa dan baris sesi tidak aktif 30 hari sesuai DFD. |
+| Prasyarat/pemicu | Proses `schedule:work` pada container app berjalan; pemeriksaan kedaluwarsa pesanan terjadwal setiap menit. |
+| Alur normal | 1. Periksa pesanan setiap menit dan pilih pesanan yang memenuhi status serta tenggat. 2. Ubah menjadi `dibatalkan`, kembalikan stok produk yang masih ada, dan tulis `order.expired` secara atomik. 3. Bersihkan token kedaluwarsa dan baris sesi tidak aktif 30 hari sesuai DFD. |
 | Alternatif | Aksi status lain sudah menang atau produk terhapus: tidak mengembalikan stok dua kali dan tidak membuat ulang produk. Supervisord memulai ulang proses yang mati; keterlambatan proses perlu ditinjau. |
 | Hasil | Pesanan kedaluwarsa dibatalkan konsisten; pembersihan tidak menghapus sesi aktif atau riwayat bisnis. Masa autentikasi sesi tetap 120 menit, berbeda dari pembersihan baris 30 hari. |
 | DFD dan abuse case | P7, D1, D2, D3, D4, TB2; AC-16, AC-20, AC-22, AC-29. |

@@ -99,7 +99,7 @@
                 </form>
             </div>
 
-            <aside aria-labelledby="ringkasan-checkout-heading" class="rounded-xl border border-line bg-surface p-5 sm:p-6">
+            <aside aria-labelledby="ringkasan-checkout-heading" class="rounded-xl border border-line bg-surface p-5 sm:p-6 lg:sticky lg:top-24 lg:self-start">
                 <h2 id="ringkasan-checkout-heading" class="text-lg font-bold tracking-tight text-ink">Ringkasan pembayaran</h2>
 
                 @if(! $has_qris)

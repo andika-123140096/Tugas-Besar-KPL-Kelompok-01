@@ -89,7 +89,7 @@
                 </ul>
             </section>
 
-            <aside aria-labelledby="ringkasan-keranjang-heading" class="rounded-xl border border-line bg-surface p-5 sm:p-6">
+            <aside aria-labelledby="ringkasan-keranjang-heading" class="rounded-xl border border-line bg-surface p-5 sm:p-6 lg:sticky lg:top-24 lg:self-start">
                 <h2 id="ringkasan-keranjang-heading" class="text-lg font-bold tracking-tight text-ink">Ringkasan sementara</h2>
 
                 <dl class="mt-4 space-y-3 border-y border-dashed border-line py-4 text-sm">
