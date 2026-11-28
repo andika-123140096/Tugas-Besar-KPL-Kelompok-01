@@ -106,25 +106,29 @@ window.addEventListener('pagehide', () => {
     if (status) status.textContent = 'Link sudah ditutup. Buat link baru jika belum disalin.';
 });
 
-const qrisInput = document.querySelector('[data-qris-upload]');
-if (qrisInput instanceof HTMLInputElement) {
-    const preview = document.querySelector('[data-qris-preview]');
-    const empty = document.querySelector('[data-qris-empty]');
-    const status = document.querySelector('[data-qris-status]');
-    const error = document.querySelector('[data-qris-error]');
+function bindImageUploadPreview(prefix, readyMessage) {
+    const input = document.querySelector(`[data-${prefix}-upload]`);
+    if (!(input instanceof HTMLInputElement)) return;
+
+    const preview = document.querySelector(`[data-${prefix}-preview]`);
+    const empty = document.querySelector(`[data-${prefix}-empty]`);
+    const status = document.querySelector(`[data-${prefix}-status]`);
+    const error = document.querySelector(`[data-${prefix}-error]`);
     const savedSource = preview?.getAttribute('src') ?? '';
     const savedStatus = status?.textContent ?? '';
     let objectUrl;
     let attempt = 0;
+
     const releasePreview = () => {
         if (objectUrl) URL.revokeObjectURL(objectUrl);
         objectUrl = undefined;
     };
-    qrisInput.addEventListener('change', () => {
+
+    input.addEventListener('change', () => {
         const currentAttempt = ++attempt;
         releasePreview();
-        qrisInput.setCustomValidity('');
-        qrisInput.removeAttribute('aria-invalid');
+        input.setCustomValidity('');
+        input.removeAttribute('aria-invalid');
         if (error) error.textContent = '';
         if (preview instanceof HTMLImageElement) {
             if (savedSource) preview.src = savedSource;
@@ -133,11 +137,11 @@ if (qrisInput instanceof HTMLInputElement) {
         }
         if (empty instanceof HTMLElement) empty.hidden = !!savedSource;
         if (status) status.textContent = savedStatus;
-        const file = qrisInput.files?.[0];
+        const file = input.files?.[0];
         if (!file) return;
         const reject = (message) => {
-            qrisInput.setCustomValidity(message);
-            qrisInput.setAttribute('aria-invalid', 'true');
+            input.setCustomValidity(message);
+            input.setAttribute('aria-invalid', 'true');
             if (error) error.textContent = message;
             releasePreview();
         };
@@ -159,12 +163,16 @@ if (qrisInput instanceof HTMLInputElement) {
                 preview.hidden = false;
             }
             if (empty instanceof HTMLElement) empty.hidden = true;
-            if (status) status.textContent = 'Gambar baru dipilih. Simpan pengaturan untuk menggunakannya.';
+            if (status) status.textContent = readyMessage;
         };
         image.onerror = () => {
             if (currentAttempt === attempt) reject('Gambar tidak dapat dibaca. Pilih file lain.');
         };
         image.src = candidateUrl;
     });
+
     window.addEventListener('pagehide', releasePreview);
 }
+
+bindImageUploadPreview('qris', 'Gambar baru dipilih. Simpan pengaturan untuk menggunakannya.');
+bindImageUploadPreview('proof', 'Bukti pembayaran siap dikirim.');
