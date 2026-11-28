@@ -47,7 +47,11 @@ class AccountSessionsTest extends TestCase
 
     private function login(User $actor): TestResponse
     {
-        $response = $this->post('/login', ['username' => $actor->username, 'password' => 'factory-test-password'])->assertRedirect(route('account.profile.edit'));
+        $response = $this->post('/login', ['username' => $actor->username, 'password' => 'factory-test-password'])->assertRedirect(route(match ($actor->role) {
+            UserRole::Pembeli => 'home',
+            UserRole::Staf => 'staff.orders.index',
+            UserRole::Owner => 'owner.audit.index',
+        }));
         $this->useCookie($response);
 
         return $response;

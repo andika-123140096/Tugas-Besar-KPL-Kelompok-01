@@ -56,7 +56,7 @@ class AccountAdministrationSecurityTest extends TestCase
         $this->useCookie($login);
         $this->get('/akun/profil')->assertRedirect(route('login'));
         $this->assertGuest();
-        $fresh = $this->post('/login', ['username' => $target->username, 'password' => 'factory-test-password'])->assertRedirect(route('account.profile.edit'));
+        $fresh = $this->post('/login', ['username' => $target->username, 'password' => 'factory-test-password'])->assertRedirect(route('home'));
         $this->useCookie($fresh);
         $this->get('/akun/profil')->assertOk();
     }

@@ -113,8 +113,13 @@ class AuthenticationTest extends TestCase
         $other = User::factory()->create(['full_name' => 'Profil pengguna lain']);
         $this->withSession(['url.intended' => 'https://example.invalid/untrusted']);
         $oldId = session()->getId();
+        $destination = match ($role) {
+            UserRole::Pembeli => 'home',
+            UserRole::Staf => 'staff.orders.index',
+            UserRole::Owner => 'owner.audit.index',
+        };
         $this->post('/login', ['username' => 'AKUN.UJI', 'password' => 'factory-test-password', 'role' => 'owner', 'remember' => true])
-            ->assertRedirect(route('account.profile.edit'))->assertSessionMissing('url.intended');
+            ->assertRedirect(route($destination))->assertSessionMissing('url.intended');
         $this->assertAuthenticatedAs($user);
         $this->assertNotSame($oldId, session()->getId());
         $this->get('/akun/profil?user_id='.$other->id)->assertOk()->assertSee($user->full_name)

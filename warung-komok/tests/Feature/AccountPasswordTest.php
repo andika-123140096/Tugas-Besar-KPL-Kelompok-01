@@ -44,7 +44,12 @@ class AccountPasswordTest extends TestCase
 
     private function login(User $actor): TestResponse
     {
-        $response = $this->post('/login', ['username' => $actor->username, 'password' => 'factory-test-password'])->assertRedirect(route('account.profile.edit'));
+        $destination = match ($actor->role) {
+            UserRole::Pembeli => 'home',
+            UserRole::Staf => 'staff.orders.index',
+            UserRole::Owner => 'owner.audit.index',
+        };
+        $response = $this->post('/login', ['username' => $actor->username, 'password' => 'factory-test-password'])->assertRedirect(route($destination));
         $this->useCookie($response);
 
         return $response;
@@ -93,7 +98,11 @@ class AccountPasswordTest extends TestCase
         }
         $this->useCookie($login);
         $this->get('/akun/profil')->assertRedirect(route('login'));
-        $this->post('/login', ['username' => $actor->username, 'password' => 'new-test-password'])->assertRedirect(route('account.profile.edit'));
+        $this->post('/login', ['username' => $actor->username, 'password' => 'new-test-password'])->assertRedirect(route(match ($role) {
+            UserRole::Pembeli => 'home',
+            UserRole::Staf => 'staff.orders.index',
+            UserRole::Owner => 'owner.audit.index',
+        }));
     }
 
     public static function invalidChanges(): array

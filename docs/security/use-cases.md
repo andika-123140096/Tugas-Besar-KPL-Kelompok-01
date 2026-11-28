@@ -29,7 +29,7 @@ Pada setiap alur, kegagalan autentikasi, otorisasi, atau validasi menghentikan o
 | --- | --- |
 | Aktor dan tujuan | Pembeli, staf, atau owner masuk ke akunnya. |
 | Prasyarat/pemicu | Akun tersedia; mengirim username dan password. |
-| Alur normal | 1. Server menerapkan limiter. 2. Verifikasi kredensial serta status akun. 3. Regenerasi ID sesi dan buat sesi terautentikasi. 4. Berikan akses sesuai role. |
+| Alur normal | 1. Server menerapkan limiter. 2. Verifikasi kredensial serta status akun. 3. Regenerasi ID sesi dan buat sesi terautentikasi. 4. Berikan akses sesuai role dan arahkan pembeli ke katalog, staf ke daftar pesanan, serta owner ke audit log. |
 | Alternatif | Username salah, password salah, atau akun terkunci: pesan gagal seragam. Batas login terlampaui: 429 dan pencatatan sesuai rancangan audit. |
 | Hasil | Sesi baru hanya untuk akun aktif dengan kredensial benar. |
 | DFD dan abuse case | P1, D1, D4, TB1/TB2; AC-03, AC-04, AC-30. |

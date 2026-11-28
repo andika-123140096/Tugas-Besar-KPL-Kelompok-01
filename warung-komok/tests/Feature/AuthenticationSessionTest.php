@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\AccountLockReason;
 use App\Models\User;
+use App\UserRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Session\DatabaseSessionHandler;
 use Illuminate\Support\Facades\DB;
@@ -43,7 +44,11 @@ class AuthenticationSessionTest extends TestCase
     private function login(User $actor): TestResponse
     {
         return $this->post('/login', ['username' => $actor->username, 'password' => 'factory-test-password', 'remember' => true])
-            ->assertRedirect(route('account.profile.edit'));
+            ->assertRedirect(route(match ($actor->role) {
+                UserRole::Pembeli => 'home',
+                UserRole::Staf => 'staff.orders.index',
+                UserRole::Owner => 'owner.audit.index',
+            }));
     }
 
     public function test_login_rotates_database_session_and_old_cookie_cannot_authenticate(): void

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
 use App\Services\LoginAudit;
+use App\UserRole;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -34,7 +35,13 @@ class AuthenticatedSessionController extends Controller
         $request->session()->forget('url.intended');
         $request->session()->put('password_hash_'.Auth::getDefaultDriver(), Auth::guard()->hashPasswordForCookie(Auth::user()->getAuthPassword()));
 
-        return redirect()->route('account.profile.edit');
+        $destination = match (Auth::user()->role) {
+            UserRole::Pembeli => 'home',
+            UserRole::Staf => 'staff.orders.index',
+            UserRole::Owner => 'owner.audit.index',
+        };
+
+        return redirect()->route($destination);
     }
 
     public function destroy(Request $request): RedirectResponse

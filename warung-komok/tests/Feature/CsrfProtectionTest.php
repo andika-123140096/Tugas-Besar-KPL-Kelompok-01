@@ -94,7 +94,7 @@ class CsrfProtectionTest extends TestCase
         $actor = User::factory()->create();
         $this->withSession(['_token' => 'expected-test-token'])->withHeader('X-CSRF-TOKEN', 'expected-test-token')
             ->post('/login', ['username' => $actor->username, 'password' => 'factory-test-password'])
-            ->assertRedirect(route('account.profile.edit'));
+            ->assertRedirect(route('home'));
         $this->assertAuthenticatedAs($actor);
         $this->withHeader('X-CSRF-TOKEN', session()->token())->post('/logout')->assertRedirect(route('home'));
         $this->assertGuest();
