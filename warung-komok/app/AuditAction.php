@@ -42,6 +42,16 @@ enum AuditAction: string
 
     case OrderCreated = 'order.created';
 
+    case OrderProofUploaded = 'order.proof_uploaded';
+
+    case OrderVerified = 'order.verified';
+
+    case OrderRejected = 'order.rejected';
+
+    case OrderShipped = 'order.shipped';
+
+    case OrderCompleted = 'order.completed';
+
 
 
     public function label(): string
@@ -81,6 +91,16 @@ enum AuditAction: string
             self::ProductDeleted => 'Produk dihapus',
 
             self::OrderCreated => 'Pesanan dibuat',
+
+            self::OrderProofUploaded => 'Bukti pembayaran diunggah',
+
+            self::OrderVerified => 'Pembayaran diverifikasi',
+
+            self::OrderRejected => 'Pembayaran ditolak',
+
+            self::OrderShipped => 'Pesanan dikirim',
+
+            self::OrderCompleted => 'Pesanan selesai',
 
         };
 

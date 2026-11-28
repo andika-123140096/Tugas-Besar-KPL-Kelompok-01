@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -77,6 +78,21 @@ class ImageUpload
         abort_unless(is_string($contents), 404);
 
         return $contents;
+    }
+
+    /** Serve a private stored image inline with fixed safe headers. */
+    public function inlineResponse(?string $path, string $baseName, string $cacheControl = 'no-store, private'): Response
+    {
+        abort_unless($this->exists($path), 404);
+        assert($path !== null);
+        $ext = str_ends_with($path, '.png') ? 'png' : 'jpg';
+
+        return response($this->contents($path), 200, [
+            'Content-Type' => $ext === 'png' ? 'image/png' : 'image/jpeg',
+            'Content-Disposition' => 'inline; filename="'.$baseName.'.'.$ext.'"',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => $cacheControl,
+        ]);
     }
 
     public function discard(string $path): void

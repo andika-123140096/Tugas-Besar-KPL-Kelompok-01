@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\AuditAction;
 use App\Models\AuditLog;
+use App\OrderStatus;
 use App\UserRole;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -57,6 +58,8 @@ class AuditHistory
             'target_type' => match ($log->target_type) {
                 'user' => 'Akun',
                 'store_settings' => 'Pengaturan warung',
+                'order' => 'Pesanan',
+                'product' => 'Produk',
                 default => null,
             },
             'ip_address' => $log->ip_address,
@@ -82,8 +85,52 @@ class AuditHistory
                 default => [],
             },
             AuditAction::SettingsUpdated => $this->settingsMetadata($metadata),
+            AuditAction::OrderCreated => $this->orderCreatedMetadata($metadata),
+            AuditAction::OrderProofUploaded,
+            AuditAction::OrderVerified,
+            AuditAction::OrderRejected,
+            AuditAction::OrderShipped,
+            AuditAction::OrderCompleted => $this->orderTransitionMetadata($metadata),
             default => [],
         };
+    }
+
+    /** @param array<string, mixed> $metadata
+     * @return array<string, string>
+     */
+    private function orderCreatedMetadata(array $metadata): array
+    {
+        $details = [];
+        if (isset($metadata['status']) && is_string($metadata['status'])) {
+            $details['Status'] = OrderStatus::tryFrom($metadata['status'])?->label() ?? $metadata['status'];
+        }
+        if (isset($metadata['total']) && is_int($metadata['total']) && $metadata['total'] >= 0) {
+            $details['Total'] = 'Rp'.number_format($metadata['total'], 0, ',', '.');
+        }
+        if (isset($metadata['item_count']) && is_int($metadata['item_count']) && $metadata['item_count'] > 0) {
+            $details['Jumlah item'] = number_format($metadata['item_count'], 0, ',', '.');
+        }
+
+        return $details;
+    }
+
+    /** @param array<string, mixed> $metadata
+     * @return array<string, string>
+     */
+    private function orderTransitionMetadata(array $metadata): array
+    {
+        $details = [];
+        if (isset($metadata['from']) && is_string($metadata['from'])) {
+            $details['Status asal'] = OrderStatus::tryFrom($metadata['from'])?->label() ?? $metadata['from'];
+        }
+        if (isset($metadata['to']) && is_string($metadata['to'])) {
+            $details['Status tujuan'] = OrderStatus::tryFrom($metadata['to'])?->label() ?? $metadata['to'];
+        }
+        if (isset($metadata['reason']) && is_string($metadata['reason']) && $metadata['reason'] !== '') {
+            $details['Alasan penolakan'] = mb_substr($metadata['reason'], 0, 200);
+        }
+
+        return $details;
     }
 
     /** @param array<string, mixed> $metadata

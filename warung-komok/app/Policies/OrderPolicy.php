@@ -24,4 +24,14 @@ class OrderPolicy
             && $actor->role === UserRole::Pembeli
             && $order->user_id === $actor->id;
     }
+
+    public function uploadProof(User $actor, Order $order): bool
+    {
+        return $this->view($actor, $order);
+    }
+
+    public function manageOrders(User $actor): bool
+    {
+        return ! $actor->isLocked() && $actor->role === UserRole::Staf;
+    }
 }
