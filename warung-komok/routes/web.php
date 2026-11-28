@@ -26,11 +26,15 @@ use App\Http\Controllers\CatalogController;
 
 use App\Http\Controllers\CheckoutController;
 
+use App\Http\Controllers\OrderController;
+
 use App\Http\Controllers\Owner\AuditLogController;
 
 use App\Http\Controllers\Owner\StoreSettingController;
 
 use App\Http\Controllers\ProductPhotoController;
+
+use App\Http\Controllers\Staff\OrderController as StaffOrderController;
 
 use App\Http\Controllers\Staff\ProductController;
 
@@ -104,6 +108,18 @@ Route::middleware(['auth', 'role:pembeli'])->group(function (): void {
 
     Route::get('/checkout/{order}/qris', [CheckoutController::class, 'qris'])->where('order', '[0-9A-Za-z]{26}')->name('checkout.qris');
 
+
+
+    Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
+
+    Route::get('/pesanan/{order}', [OrderController::class, 'show'])->where('order', '[0-9A-Za-z]{26}')->name('orders.show');
+
+    Route::get('/pesanan/{order}/qris', [OrderController::class, 'qris'])->where('order', '[0-9A-Za-z]{26}')->name('orders.qris');
+
+    Route::get('/pesanan/{order}/bukti-pembayaran', [OrderController::class, 'paymentProof'])->where('order', '[0-9A-Za-z]{26}')->name('orders.payment-proof');
+
+    Route::post('/pesanan/{order}/bukti-pembayaran', [OrderController::class, 'uploadPaymentProof'])->where('order', '[0-9A-Za-z]{26}')->middleware('throttle:payment-proof')->name('orders.payment-proof.store');
+
 });
 
 
@@ -111,6 +127,28 @@ Route::middleware(['auth', 'role:pembeli'])->group(function (): void {
 Route::get('/reset/{token}', [ResetPasswordController::class, 'edit'])->name('password.reset');
 
 Route::post('/reset/{token}', [ResetPasswordController::class, 'update'])->middleware('throttle:recovery-use')->name('password.update');
+
+
+
+Route::middleware(['auth', 'role:staf'])->prefix('staf/pesanan')->name('staff.orders.')->group(function (): void {
+
+    Route::get('/', [StaffOrderController::class, 'index'])->name('index');
+
+    Route::get('/{order}', [StaffOrderController::class, 'show'])->where('order', '[0-9A-Za-z]{26}')->name('show');
+
+    Route::get('/{order}/qris', [StaffOrderController::class, 'qris'])->where('order', '[0-9A-Za-z]{26}')->name('qris');
+
+    Route::get('/{order}/bukti-pembayaran', [StaffOrderController::class, 'paymentProof'])->where('order', '[0-9A-Za-z]{26}')->name('payment-proof');
+
+    Route::post('/{order}/verifikasi', [StaffOrderController::class, 'verify'])->where('order', '[0-9A-Za-z]{26}')->name('verify');
+
+    Route::post('/{order}/tolak', [StaffOrderController::class, 'reject'])->where('order', '[0-9A-Za-z]{26}')->name('reject');
+
+    Route::post('/{order}/kirim', [StaffOrderController::class, 'ship'])->where('order', '[0-9A-Za-z]{26}')->name('ship');
+
+    Route::post('/{order}/selesai', [StaffOrderController::class, 'complete'])->where('order', '[0-9A-Za-z]{26}')->name('complete');
+
+});
 
 
 

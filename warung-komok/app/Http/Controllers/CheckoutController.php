@@ -41,6 +41,7 @@ class CheckoutController extends Controller
         return response()->view('checkout.summary', [
             'order' => $order,
             'hasQris' => $images->exists($order->qris_image_path),
+            'hasProof' => $images->exists($order->payment_proof_path),
         ])->header('Cache-Control', 'no-store, private');
     }
 
