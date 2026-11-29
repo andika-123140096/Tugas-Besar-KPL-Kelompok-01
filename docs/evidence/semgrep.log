@@ -1,1 +1,93 @@
-[00.06][ERROR]: Cannot create auto config when metrics are off. Please allow metrics or run with a specific config.
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 264 files tracked by git with 1074 Code rules:
+                                                                                                                        
+  Language      Rules   Files          Origin      Rules                                                                
+ ─────────────────────────────        ───────────────────                                                               
+  php              38     186          Community    1074                                                                
+  <multilang>      73     177                                                                                           
+  json              4       5                                                                                           
+  yaml             35       3                                                                                           
+  js              153       2                                                                                           
+  dockerfile        6       2                                                                                           
+  bash              4       2                                                                                           
+  html              1       2                                                                                           
+                                                                                                                        
+                   
+                   
+┌─────────────────┐
+│ 5 Code Findings │
+└─────────────────┘
+                         
+    docker/php/Dockerfile
+   ❯❯❱ dockerfile.security.missing-user-entrypoint.missing-user-entrypoint
+          ❰❰ Blocking ❱❱
+          By not specifying a USER, a program in the container may run as 'root'. This is a security hazard.
+          If an attacker can control a process running as root, they may have control over the container.   
+          Ensure that the last USER in a Dockerfile is a USER other than 'root'.                            
+          Details: https://sg.run/k281                                                                      
+                                                                                                            
+           ▶▶┆ Autofix ▶ USER non-root ENTRYPOINT ["app-entrypoint"]
+           15┆ ENTRYPOINT ["app-entrypoint"]
+   
+   ❯❯❱ dockerfile.security.missing-user.missing-user
+          ❰❰ Blocking ❱❱
+          By not specifying a USER, a program in the container may run as 'root'. This is a security hazard.
+          If an attacker can control a process running as root, they may have control over the container.   
+          Ensure that the last USER in a Dockerfile is a USER other than 'root'.                            
+          Details: https://sg.run/Gbvn                                                                      
+                                                                                                            
+           ▶▶┆ Autofix ▶ USER non-root CMD ["php-fpm"]
+           16┆ CMD ["php-fpm"]
+                             
+    docker/staging/Dockerfile
+   ❯❯❱ dockerfile.security.missing-user-entrypoint.missing-user-entrypoint
+          ❰❰ Blocking ❱❱
+          By not specifying a USER, a program in the container may run as 'root'. This is a security hazard.
+          If an attacker can control a process running as root, they may have control over the container.   
+          Ensure that the last USER in a Dockerfile is a USER other than 'root'.                            
+          Details: https://sg.run/k281                                                                      
+                                                                                                            
+           ▶▶┆ Autofix ▶ USER non-root ENTRYPOINT ["app-entrypoint"]
+           17┆ ENTRYPOINT ["app-entrypoint"]
+   
+   ❯❯❱ dockerfile.security.missing-user.missing-user
+          ❰❰ Blocking ❱❱
+          By not specifying a USER, a program in the container may run as 'root'. This is a security hazard.
+          If an attacker can control a process running as root, they may have control over the container.   
+          Ensure that the last USER in a Dockerfile is a USER other than 'root'.                            
+          Details: https://sg.run/Gbvn                                                                      
+                                                                                                            
+           ▶▶┆ Autofix ▶ USER non-root CMD ["/usr/bin/supervisord", "-n", "-c", "/etc/supervisor/supervisord.conf"]
+           18┆ CMD ["/usr/bin/supervisord", "-n", "-c", "/etc/supervisor/supervisord.conf"]
+                       
+    warung-komok/.npmrc
+    ❯❱ package_managers.npm.npm-missing-minimum-release-age.npm-missing-minimum-release-age
+          ❰❰ Blocking ❱❱
+          This .npmrc does not set a minimum release age or sets it too low. Newly published packages can be
+          malicious or unstable. Add `min-release-age = 7` to wait 7 days before resolving newly published  
+          package versions. Added in: v11.10 Reference: https://github.blog/changelog/2026-02-18-npm-bulk-  
+          trusted-publishing-config-and-script-security-now-generally-available/                            
+          Details: https://sg.run/GRo1z                                                                     
+                                                                                                            
+            1┆ ignore-scripts=true
+            2┆ audit=true
+
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 5 (5 blocking)
+ • Rules run: 309
+ • Targets scanned: 264
+ • Parsed lines: ~100.0%
+ • Scan skipped: 
+   ◦ Files matching .semgrepignore patterns: 33
+ • Scan was limited to files tracked by git
+ • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+Ran 309 rules on 264 files: 5 findings.
