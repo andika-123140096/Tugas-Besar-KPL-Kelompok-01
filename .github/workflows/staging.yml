@@ -37,7 +37,10 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: docs-evidence-semgrep-${{ github.run_id }}-${{ github.run_attempt }}
-          path: docs/evidence/
+          path: |
+            docs/evidence/semgrep.json
+            docs/evidence/semgrep.log
+            docs/evidence/semgrep-metadata.txt
           if-no-files-found: warn
           retention-days: 30
 
@@ -68,7 +71,9 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: docs-evidence-tests-${{ github.run_id }}-${{ github.run_attempt }}
-          path: docs/evidence/
+          path: |
+            docs/evidence/test-case.log
+            docs/evidence/test-metadata.txt
           if-no-files-found: warn
           retention-days: 30
 
@@ -104,7 +109,10 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: docs-evidence-dependency-audit-${{ github.run_id }}-${{ github.run_attempt }}
-          path: docs/evidence/
+          path: |
+            docs/evidence/composer-audit.json
+            docs/evidence/composer-audit.log
+            docs/evidence/dependency-audit-metadata.txt
           if-no-files-found: warn
           retention-days: 30
 
