@@ -4,7 +4,7 @@ Tahap SDL: Design (Minggu 2). Dokumen ini menunjukkan komponen, konektor, dan po
 
 ## Diagram komponen dan konektor
 
-Aplikasi berjalan dalam 3 container: Nginx, app (PHP-FPM dan scheduler), dan MySQL. Scheduler memeriksa pesanan menunggu pembayaran yang melewati tenggat setiap menit; `schedule:work` dijalankan sebagai proses terpisah di container app.
+Aplikasi berjalan dalam 3 container: Nginx, app (PHP-FPM dan scheduler), dan MySQL. Image staging menjalankan PHP-FPM dan Supervisor sebagai `www-data`; direktori storage dan cache diberi kepemilikan saat image dibangun, bukan dengan `chown` rekursif saat startup. Container pengembangan memakai UID/GID host untuk bind mount. Scheduler memeriksa pesanan menunggu pembayaran yang melewati tenggat setiap menit; `schedule:work` dijalankan sebagai proses terpisah di container app.
 
 Satu workflow GitHub Actions menjalankan job terpisah untuk test case, audit dependensi Composer, analisis statis Semgrep, commit evidence, dan deployment. Tiga job pemeriksaan berjalan pada pull request dan push ke `main`; hasil run `main` memperbarui file tetap langsung di `docs/evidence/`, sedangkan hasil pull request hanya diunggah sebagai artifact. Job deployment hanya berjalan pada `main` setelah ketiga pemeriksaan sukses. Runner kemudian membangun image rilis, menerbitkannya ke GHCR, lalu mengirim konfigurasi rilis melalui SSH sebagai user host `deploy`. Server menarik image berdasarkan digest, mencadangkan database dan file privat, menjalankan migrasi, serta memeriksa kesehatan aplikasi melalui HTTP internal sebelum menandai rilis aktif. Verifikasi domain publik melalui Cloudflare dilakukan terpisah. User ini terprivilegi melalui grup Docker dan bukan role aplikasi. Token registry sementara dihapus setelah deployment; rahasia aplikasi tetap di server. Konfigurasi staging menyediakan jalur ini, sedangkan keberhasilan pada VPS dan kapasitas RAM tetap memerlukan verifikasi target.
 
@@ -73,7 +73,7 @@ Seeder owner adalah jalur inisialisasi internal melalui akses runtime, bukan req
 | Audit log | Service, ditulis dalam transaksi yang sama dengan perubahan | KM-08 | Tanpa password, token, atau link reset; hanya owner membaca daftar/detail. Daftar 20 peristiwa per halaman, filter aksi, username salinan pelaku, dan tanggal WIB |
 | Pengaturan warung | `/owner/pengaturan`, middleware owner dan otorisasi aksi | KM-04, KM-05, KM-08 | Hanya ongkir tetap dan gambar QRIS; perubahan dicatat sebagai `settings.updated`, nilai lama pesanan tetap |
 | Konfigurasi dan rahasia | Environment privat di luar repositori; image tanpa file environment atau upload | KM-07 | Debug mati saat demo/rilis. Staging menyuntikkan environment lewat Compose, memakai HTTPS publik Cloudflare dan HTTP pada origin staging, dan membatasi akses deploy dengan key SSH serta pemeriksaan host key. Kredensial seed hanya masuk proses setup. |
-| Dependensi dan analisis statis | Job audit dependensi (`composer audit --locked`) dan Semgrep terpisah dalam workflow GitHub Actions | KM-09 | Hasil audit dependensi disimpan di `docs/evidence/`; temuan Semgrep ditinjau melalui hasil job dan dinilai dengan bug bar |
+| Dependensi dan analisis statis | Job audit dependensi Composer, Semgrep, dan instalasi frontend dengan npm dalam workflow GitHub Actions | KM-09 | npm minimal versi 11.10 memakai `min-release-age=7`; hasil audit Composer disimpan di `docs/evidence/`, temuan Semgrep ditinjau dengan bug bar |
 
 ## Design requirements
 

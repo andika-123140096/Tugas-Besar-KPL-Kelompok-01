@@ -14,12 +14,11 @@ COPY docker/staging/supervisord.conf /etc/supervisor/conf.d/staging.conf
 RUN chmod +x /usr/local/bin/app-entrypoint
 
 WORKDIR /var/www/html
-ENTRYPOINT ["app-entrypoint"]
-CMD ["/usr/bin/supervisord", "-n", "-c", "/etc/supervisor/supervisord.conf"]
 
 FROM node:22-bookworm-slim AS frontend
+RUN npm install --global npm@11.10.0
 WORKDIR /app
-COPY warung-komok/package.json warung-komok/package-lock.json ./
+COPY warung-komok/.npmrc warung-komok/package.json warung-komok/package-lock.json ./
 RUN npm ci
 COPY warung-komok/ ./
 RUN npm run build
@@ -46,6 +45,9 @@ FROM dependencies AS app
 COPY --from=frontend /app/public/build ./public/build
 RUN mkdir -p storage/app/private storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
+USER www-data
+ENTRYPOINT ["app-entrypoint"]
+CMD ["/usr/bin/supervisord", "-n", "-c", "/etc/supervisor/supervisord.conf"]
 
 FROM nginx:1.28-alpine AS proxy
 COPY --from=app /var/www/html/public /var/www/html/public

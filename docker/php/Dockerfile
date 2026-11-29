@@ -12,5 +12,6 @@ COPY docker/php/entrypoint.sh /usr/local/bin/app-entrypoint
 RUN chmod +x /usr/local/bin/app-entrypoint
 
 WORKDIR /var/www/html
+USER www-data
 ENTRYPOINT ["app-entrypoint"]
 CMD ["php-fpm"]

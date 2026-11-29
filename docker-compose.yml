@@ -15,6 +15,7 @@ services:
     build:
       context: .
       dockerfile: docker/php/Dockerfile
+    user: "${UID:-1000}:${GID:-1000}"
     working_dir: /var/www/html
     env_file:
       - path: .env.owner
@@ -33,7 +34,10 @@ services:
         condition: service_healthy
 
   node:
-    image: node:22-bookworm-slim
+    build:
+      context: .
+      dockerfile: docker/node.Dockerfile
+    image: warung-komok-node:dev
     working_dir: /var/www/html
     init: true
     command: sh -c "npm ci && exec npm run dev"
