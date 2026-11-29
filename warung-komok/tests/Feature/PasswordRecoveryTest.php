@@ -83,7 +83,9 @@ class PasswordRecoveryTest extends TestCase
         }
         $this->postJson('/reset/'.$token, $this->passwords())->assertUnprocessable()->assertJsonValidationErrors('link');
         $this->assertDatabaseCount('audit_logs', 1);
-        $this->post('/login', ['username' => $target->username, 'password' => 'new-recovery-password'])->assertRedirect(route('home'));
+        $destination = $role === UserRole::Staf ? 'staff.orders.index' : 'home';
+        $this->post('/login', ['username' => $target->username, 'password' => 'new-recovery-password'])
+            ->assertRedirect(route($destination));
     }
 
     public static function invalidLinks(): array
