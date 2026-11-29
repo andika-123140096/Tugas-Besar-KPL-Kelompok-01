@@ -38,8 +38,7 @@ RUN composer install --no-interaction --prefer-dist --no-scripts --no-autoloader
 COPY warung-komok/ ./
 COPY --from=frontend /app/public/build ./public/build
 RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
-    && composer dump-autoload --optimize --no-interaction \
-    && APP_ENV=testing APP_KEY="$(php -r 'echo "base64:".base64_encode(random_bytes(32));')" vendor/bin/phpunit --colors=never
+    && composer dump-autoload --optimize --no-interaction
 
 FROM dependencies AS app
 COPY --from=frontend /app/public/build ./public/build

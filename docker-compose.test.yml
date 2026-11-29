@@ -1,0 +1,36 @@
+name: warung-komok-test
+
+services:
+  database:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: warung_komok_test
+      MYSQL_USER: warung_test
+      MYSQL_PASSWORD: test-only-password
+      MYSQL_ROOT_PASSWORD: test-only-root-password
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql --protocol=TCP -h 127.0.0.1 -u$$MYSQL_USER $$MYSQL_DATABASE -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  test:
+    build:
+      context: .
+      dockerfile: docker/staging/Dockerfile
+      target: test
+    environment:
+      APP_ENV: testing
+      APP_KEY: "base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+      DB_CONNECTION: mysql
+      DB_HOST: database
+      DB_PORT: 3306
+      DB_DATABASE: warung_komok_test
+      DB_USERNAME: warung_test
+      DB_PASSWORD: test-only-password
+      MYSQL_TEST_DATABASE: warung_komok_test
+    command: ["vendor/bin/phpunit", "--colors=never"]
+    depends_on:
+      database:
+        condition: service_healthy
