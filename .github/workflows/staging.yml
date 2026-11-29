@@ -30,7 +30,7 @@ jobs:
 
       - name: Scan repository
         shell: bash
-        run: semgrep scan --config auto --error --metrics=off --json-output=docs/evidence/semgrep.json 2>&1 | tee docs/evidence/semgrep.log
+        run: semgrep scan --config p/default --error --metrics=off --json-output=docs/evidence/semgrep.json 2>&1 | tee docs/evidence/semgrep.log
 
       - name: Upload Semgrep evidence
         if: always()
