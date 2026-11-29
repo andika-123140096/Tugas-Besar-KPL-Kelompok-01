@@ -69,12 +69,18 @@ class LayoutTest extends TestCase
     {
         $user = User::factory()->make(['role' => $role, 'full_name' => '<script>name</script>']);
         $this->actingAs($user);
-        $this->blade('<x-layouts.workspace title="Pengaturan akun"><x-page-header title="Profil" description="Perbarui nama dan nomor telepon." /></x-layouts.workspace>')
+        $view = $this->blade('<x-layouts.workspace title="Pengaturan akun"><x-page-header title="Profil" description="Perbarui nama dan nomor telepon." /></x-layouts.workspace>')
             ->assertSee($allowed)->assertDontSee($excluded)->assertSee('Profil')
             ->assertSee('&lt;script&gt;name&lt;/script&gt;', false)->assertDontSee('<script>name</script>', false)
-            ->assertDontSee('Segera tersedia')->assertDontSee('Statistik')
+            ->assertDontSee('Segera tersedia')
             ->assertSee('id="workspace-sidebar"', false)->assertDontSee('data-sidebar-toggle', false)
             ->assertSee('data-navigation-drawer', false)->assertDontSee('aria-label="Breadcrumb"', false);
+
+        if ($role === UserRole::Owner) {
+            $view->assertSee('Statistik');
+        } else {
+            $view->assertDontSee('Statistik');
+        }
     }
 
     public static function deniedWorkspaceUsers(): array
