@@ -40,7 +40,6 @@ COPY warung-komok/ ./
 COPY --from=frontend /app/public/build ./public/build
 RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && composer dump-autoload --optimize --no-interaction \
-    && composer audit --no-dev --locked \
     && APP_ENV=testing APP_KEY="$(php -r 'echo "base64:".base64_encode(random_bytes(32));')" vendor/bin/phpunit --colors=never
 
 FROM dependencies AS app

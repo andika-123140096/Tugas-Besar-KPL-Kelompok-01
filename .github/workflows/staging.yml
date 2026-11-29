@@ -1,24 +1,180 @@
-name: Deploy staging
+name: CI and staging deploy
 
 on:
+  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  packages: write
-
-concurrency:
-  group: staging
-  cancel-in-progress: false
 
 jobs:
+  semgrep:
+    name: Semgrep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Prepare evidence directory
+        run: |
+          mkdir -p docs/evidence
+          printf 'commit=%s\nrun_id=%s\nrun_attempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > docs/evidence/semgrep-metadata.txt
+
+      - name: Install Semgrep
+        run: pipx install semgrep
+
+      - name: Scan repository
+        shell: bash
+        run: semgrep scan --config auto --error --metrics=off --json-output=docs/evidence/semgrep.json 2>&1 | tee docs/evidence/semgrep.log
+
+      - name: Upload Semgrep evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: docs-evidence-semgrep-${{ github.run_id }}-${{ github.run_attempt }}
+          path: docs/evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
+  tests:
+    name: Test cases
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Prepare evidence directory
+        run: |
+          mkdir -p docs/evidence
+          printf 'commit=%s\nrun_id=%s\nrun_attempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > docs/evidence/test-metadata.txt
+
+      - name: Create buildx builder
+        run: docker buildx create --name tests-builder --use
+
+      - name: Run test suite
+        shell: bash
+        run: docker buildx build --progress plain --target test --file docker/staging/Dockerfile . 2>&1 | tee docs/evidence/test-case.log
+
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: docs-evidence-tests-${{ github.run_id }}-${{ github.run_attempt }}
+          path: docs/evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
+  dependency_audit:
+    name: Dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Prepare evidence directory
+        run: |
+          mkdir -p docs/evidence
+          printf 'commit=%s\nrun_id=%s\nrun_attempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > docs/evidence/dependency-audit-metadata.txt
+
+      - name: Audit locked dependencies
+        shell: bash
+        run: |
+          set +e
+          docker run --rm --volume "$GITHUB_WORKSPACE/warung-komok:/app" --workdir /app composer:2 audit --locked --format=json \
+            > docs/evidence/composer-audit.json 2> docs/evidence/composer-audit.log
+          audit_status=$?
+          set -e
+          cat docs/evidence/composer-audit.json
+          cat docs/evidence/composer-audit.log >&2
+          exit "$audit_status"
+
+      - name: Upload dependency audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: docs-evidence-dependency-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: docs/evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
+  commit_evidence:
+    name: Commit CI evidence
+    needs: [semgrep, tests, dependency_audit]
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: commit-evidence-main
+      cancel-in-progress: false
+    steps:
+      - name: Check out main branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download evidence from check jobs
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          pattern: docs-evidence-*
+          path: ${{ runner.temp }}/ci-evidence
+          merge-multiple: true
+
+      - name: Commit evidence to docs/evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence_dir="docs/evidence"
+          mkdir -p "$evidence_dir"
+          rm -f \
+            "$evidence_dir/semgrep.json" \
+            "$evidence_dir/semgrep.log" \
+            "$evidence_dir/semgrep-metadata.txt" \
+            "$evidence_dir/test-case.log" \
+            "$evidence_dir/test-metadata.txt" \
+            "$evidence_dir/composer-audit.json" \
+            "$evidence_dir/composer-audit.log" \
+            "$evidence_dir/dependency-audit-metadata.txt" \
+            "$evidence_dir/workflow-run.txt"
+          cp -a "$RUNNER_TEMP/ci-evidence/." "$evidence_dir/"
+          printf 'workflow_run_url=%s\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$evidence_dir/workflow-run.txt"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$evidence_dir"
+          if git diff --cached --quiet; then
+            echo 'No evidence changes to commit.'
+            exit 0
+          fi
+          git commit -m "Update CI evidence"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
+
   deploy:
+    name: Deploy staging
+    needs: [semgrep, tests, dependency_audit]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     environment: staging
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: staging
+      cancel-in-progress: false
     env:
       STAGING_HOST: ${{ secrets.STAGING_HOST }}
       STAGING_PORT: ${{ vars.STAGING_PORT || '22' }}
@@ -30,11 +186,12 @@ jobs:
           [[ "$STAGING_HOST" =~ ^[A-Za-z0-9.-]+$ ]] || { echo 'Set STAGING_HOST in the staging environment secrets.' >&2; exit 1; }
           [[ "$STAGING_PORT" =~ ^[0-9]+$ ]] || exit 1
 
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
 
-      - name: Test and build images on GitHub
+      - name: Build and publish images on GitHub
         shell: bash
         env:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -43,7 +200,6 @@ jobs:
           image_prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
           printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_REPOSITORY_OWNER" --password-stdin
           docker buildx create --name staging-builder --use
-          docker buildx build --progress plain --target test -f docker/staging/Dockerfile .
           for target in app proxy; do
             docker buildx build --progress plain --target "$target" \
               --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
