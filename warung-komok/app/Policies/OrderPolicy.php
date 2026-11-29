@@ -34,4 +34,9 @@ class OrderPolicy
     {
         return ! $actor->isLocked() && $actor->role === UserRole::Staf;
     }
+
+    public function viewStatistics(User $actor): bool
+    {
+        return ! $actor->isLocked() && $actor->role === UserRole::Owner;
+    }
 }

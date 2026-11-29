@@ -30,6 +30,8 @@ use App\Http\Controllers\OrderController;
 
 use App\Http\Controllers\Owner\AuditLogController;
 
+use App\Http\Controllers\Owner\StatisticsController;
+
 use App\Http\Controllers\Owner\StoreSettingController;
 
 use App\Http\Controllers\ProductPhotoController;
@@ -167,6 +169,14 @@ Route::middleware(['auth', 'role:staf'])->prefix('staf/produk')->name('staff.pro
     Route::get('/{product}/hapus', [ProductController::class, 'confirmDelete'])->where('product', '[0-9A-Za-z]{26}')->name('destroy.confirm');
 
     Route::delete('/{product}', [ProductController::class, 'destroy'])->where('product', '[0-9A-Za-z]{26}')->name('destroy');
+
+});
+
+
+
+Route::middleware(['auth', 'role:owner'])->prefix('owner/statistik')->name('owner.statistics.')->group(function (): void {
+
+    Route::get('/', [StatisticsController::class, 'index'])->name('index');
 
 });
 
