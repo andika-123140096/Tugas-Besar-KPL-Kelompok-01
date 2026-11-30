@@ -94,13 +94,13 @@ class ImageUploadTest extends TestCase
         }
     }
 
-    public function test_dimensions_are_checked_before_decoding_and_include_both_sides(): void
+    public function test_dimension_limits_are_checked_when_enabled(): void
     {
         $service = app(ImageUpload::class);
-        $service->store(UploadedFile::fake()->image('boundary.png', 2048, 2048));
+        $service->store(UploadedFile::fake()->image('boundary.png', 2048, 2048), enforceDimensionLimit: true);
         foreach ([[2049, 10], [10, 2049]] as [$width, $height]) {
             try {
-                $service->store(UploadedFile::fake()->image('too-wide.png', $width, $height));
+                $service->store(UploadedFile::fake()->image('too-wide.png', $width, $height), enforceDimensionLimit: true);
                 $this->fail('An oversized dimension was accepted.');
             } catch (ValidationException $exception) {
                 $this->assertStringContainsString('2048', $exception->getMessage());
@@ -109,15 +109,14 @@ class ImageUploadTest extends TestCase
         $this->assertCount(1, Storage::disk('local')->allFiles());
     }
 
-    public function test_dimension_limit_can_be_disabled_without_changing_image_dimensions(): void
+    public function test_uploads_without_a_dimension_limit_preserve_image_dimensions(): void
     {
         $service = app(ImageUpload::class);
 
         foreach ([[2049, 10], [10, 2049]] as [$width, $height]) {
             $path = $service->store(
                 UploadedFile::fake()->image('payment-proof.png', $width, $height),
-                'payment_proof',
-                enforceDimensionLimit: false,
+                'image',
             );
             $size = getimagesizefromstring(Storage::disk('local')->get($path));
 

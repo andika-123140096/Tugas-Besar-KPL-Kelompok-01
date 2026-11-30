@@ -74,7 +74,7 @@
 
 
 
-            <x-field name="photo" label="{{ $hasPhoto ? 'Ganti foto produk (opsional)' : 'Unggah foto produk (opsional)' }}" hint="JPEG atau PNG, maksimal 2 MiB dan 2048 × 2048 piksel.">
+            <x-field name="photo" label="{{ $hasPhoto ? 'Ganti foto produk (opsional)' : 'Unggah foto produk (opsional)' }}" hint="JPEG atau PNG, maksimal 2 MiB.">
 
                 <input id="photo" name="photo" type="file" accept="image/jpeg,image/png" @if($errors->has('photo')) aria-invalid="true" @endif class="block min-h-11 w-full min-w-0 rounded-lg border border-control bg-white p-2 text-sm text-muted file:mr-3 file:rounded-md file:border-0 file:bg-surface file:px-3 file:py-1.5 file:font-semibold file:text-ink">
 

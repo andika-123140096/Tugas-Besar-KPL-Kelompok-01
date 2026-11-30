@@ -22,7 +22,7 @@ class StoreSettings
         if ($shippingFee < 0 || $shippingFee > 4294967295) {
             throw ValidationException::withMessages(['shipping_fee' => 'Ongkir harus berupa rupiah bulat antara Rp0 dan Rp4.294.967.295.']);
         }
-        $newPath = $image ? $this->images->store($image, 'qris_image') : null;
+        $newPath = $image ? $this->images->store($image, 'qris_image', enforceDimensionLimit: true) : null;
         $commitPending = false;
         try {
             DB::transaction(function () use ($actor, $shippingFee, $newPath, $ipAddress, &$commitPending): void {

@@ -188,7 +188,7 @@ flowchart LR
 | Aliran | Melintasi | Pengendalian |
 | --- | --- | --- |
 | Semua request dari browser ke P1 sampai P6 serta P8 | TB1 dan TB3 pada staging | HTTPS publik Cloudflare, HTTP origin dengan verifikasi peer/header; rate limit, validasi server; CSRF untuk perubahan data; autentikasi dan otorisasi sesuai rute, dengan pengecualian rute publik |
-| Upload gambar ke P4, P6, dan P8 | TB1 lalu TB2 | JPEG atau PNG, maksimal 2 MiB, tipe dari isi file, re-encode GD, nama acak, penyimpanan di luar folder publik; bukti pembayaran (P4) tanpa batas dimensi aplikasi, foto produk (P6) dan QRIS (P8) maksimal 2048 × 2048 piksel |
+| Upload gambar ke P4, P6, dan P8 | TB1 lalu TB2 | JPEG atau PNG, maksimal 2 MiB, tipe dari isi file, re-encode GD, nama acak, penyimpanan di luar folder publik; bukti pembayaran (P4) dan foto produk (P6) tanpa batas dimensi aplikasi, QRIS (P8) maksimal 2048 × 2048 piksel |
 | Link reset atau setup ke staf atau owner | TB1 | Token acak panjang disimpan sebagai hash, berlaku 1 jam, sekali pakai, ditampilkan sekali; hanya link terbaru akun target yang berlaku. Petugas menyerahkan manual lewat WhatsApp pribadi ke nomor pemilik yang telah dikonfirmasi |
 | E5 → P5 → D1/D4: seed owner awal | Jalur runtime di dalam TB1, lalu TB2 saat penyimpanan | Kredensial environment, validasi 10–128 karakter dan Argon2id, role server, inisialisasi hanya jika owner belum ada, transaksi/audit, tanpa keluaran rahasia. Akses runtime tidak diberikan kepada role aplikasi |
 | Query dari proses ke D1 sampai D4 dan D6 | TB2 | ORM atau parameter binding, tanpa raw query dari input |

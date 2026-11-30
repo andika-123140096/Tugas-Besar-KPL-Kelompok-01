@@ -19,7 +19,7 @@ class ImageUpload
     public function store(
         UploadedFile $file,
         string $field = 'image',
-        bool $enforceDimensionLimit = true,
+        bool $enforceDimensionLimit = false,
     ): string {
         if (! $file->isValid() || $file->getSize() > self::MAX_BYTES) {
             throw ValidationException::withMessages([$field => 'Pilih JPEG/PNG maksimal 2 MiB (2.097.152 byte).']);
