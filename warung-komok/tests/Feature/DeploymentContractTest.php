@@ -44,7 +44,7 @@ class DeploymentContractTest extends TestCase
         }
         $this->assertStringContainsString('needs: [semgrep, tests, dependency_audit]', $workflow);
         $this->assertStringContainsString('audit --locked --format=json', $workflow);
-        $this->assertStringContainsString('semgrep scan --config p/default --error', $workflow);
+        $this->assertMatchesRegularExpression('/run: semgrep scan --config p\/default .* --error --metrics=off/', $workflow);
         $this->assertStringContainsString('min-release-age=7', $npmConfig);
         $this->assertStringContainsString('npm@11.10.0', $dockerfile);
     }
