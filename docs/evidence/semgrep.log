@@ -3,35 +3,397 @@
 ┌─────────────┐
 │ Scan Status │
 └─────────────┘
-  Scanning 288 files tracked by git with 1074 Code rules:
+  Scanning 297 files tracked by git with 1074 Code rules:
                                                                                                                         
   Language      Rules   Files          Origin      Rules                                                                
  ─────────────────────────────        ───────────────────                                                               
-  <multilang>      73     193          Community    1074                                                                
+  <multilang>      73     199          Community    1074                                                                
   php              38     190                                                                                           
-  json              4       7                                                                                           
-  yaml             35       4                                                                                           
+  json              4       9                                                                                           
+  yaml             35       5                                                                                           
+  html              1       4                                                                                           
   dockerfile        6       3                                                                                           
   js              153       2                                                                                           
   bash              4       2                                                                                           
-  html              1       2                                                                                           
                                                                                                                         
+                     
+                     
+┌───────────────────┐
+│ 174 Code Findings │
+└───────────────────┘
+                                 
+    docs/evidence/zap-active.html
+    ❯❱ html.security.plaintext-http-link.plaintext-http-link
+          ❰❰ Blocking ❱❱
+          This link points to a plaintext HTTP URL. Prefer an encrypted HTTPS URL if possible.
+          Details: https://sg.run/RA5q                                                        
+                                                                                              
+          786┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          926┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          1129┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          1168┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          1207┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          1246┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          1386┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          1422┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          1458┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          1494┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          1530┆ <td width="80%"><a href="http://proxy/sitemap.xml">http://proxy/sitemap.xml</a></td>
+            ⋮┆----------------------------------------
+          1640┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          1741┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          1777┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          1813┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          1849┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          1944┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          1980┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          2016┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          2052┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          2088┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          2180┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          2278┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          2314┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          2350┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          2386┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          2422┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          2514┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          2562┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          2610┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          2711┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          2747┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          2783┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          2819┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          2855┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          2944┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          2980┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          3016┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          3052┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          3147┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          3183┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          3219┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          3255┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          3353┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          3389┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          3425┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          3461┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          3497┆ <td width="80%"><a href="http://proxy/robots.txt">http://proxy/robots.txt</a></td>
+            ⋮┆----------------------------------------
+          3598┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          3634┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          3670┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          3706┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          3742┆ <td width="80%"><a href="http://proxy/sitemap.xml">http://proxy/sitemap.xml</a></td>
+            ⋮┆----------------------------------------
+          3846┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          3882┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          3918┆ <td width="80%"><a href="http://proxy/sitemap.xml">http://proxy/sitemap.xml</a></td>
+            ⋮┆----------------------------------------
+          3954┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          3990┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          4085┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          4121┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          4157┆ <td width="80%"><a href="http://proxy/robots.txt">http://proxy/robots.txt</a></td>
+            ⋮┆----------------------------------------
+          4193┆ <td width="80%"><a href="http://proxy/sitemap.xml">http://proxy/sitemap.xml</a></td>
+            ⋮┆----------------------------------------
+          4229┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          4327┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          4369┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          4411┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          4453┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          4495┆ <td width="80%"><a href="http://proxy/robots.txt">http://proxy/robots.txt</a></td>
+            ⋮┆----------------------------------------
+          4599┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          4702┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          4741┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          4833┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          4882┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          4931┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          4980┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          5081┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          5117┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          5153┆ <td width="80%"><a href="http://proxy/sitemap.xml">http://proxy/sitemap.xml</a></td>
+            ⋮┆----------------------------------------
+          5189┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          5225┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          5356┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          5398┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          5440┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          5482┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          5524┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          5566┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          5663┆ <td width="80%"><a href="http://proxy/robots.txt">http://proxy/robots.txt</a></td>
+            ⋮┆----------------------------------------
+          5776┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          5812┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          5848┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          5884┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          5920┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+                                   
+    docs/evidence/zap-baseline.html
+    ❯❱ html.security.plaintext-http-link.plaintext-http-link
+          ❰❰ Blocking ❱❱
+          This link points to a plaintext HTTP URL. Prefer an encrypted HTTPS URL if possible.
+          Details: https://sg.run/RA5q                                                        
+                                                                                              
+          677┆ <td width="80%"><a href="http://proxy/robots.txt">http://proxy/robots.txt</a></td>
+            ⋮┆----------------------------------------
+          880┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          919┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          958┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          997┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          1137┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          1173┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          1209┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          1245┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          1281┆ <td width="80%"><a href="http://proxy/sitemap.xml">http://proxy/sitemap.xml</a></td>
+            ⋮┆----------------------------------------
+          1391┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          1427┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          1463┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          1499┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          1594┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          1630┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          1666┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          1702┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          1738┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          1830┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          1928┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          1964┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          2000┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          2036┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          2072┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          2164┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          2200┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          2236┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          2272┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          2308┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          2397┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          2433┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          2469┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          2505┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          2600┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          2636┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          2672┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          2708┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          2806┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          2842┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          2878┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          2914┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          2950┆ <td width="80%"><a href="http://proxy/robots.txt">http://proxy/robots.txt</a></td>
+            ⋮┆----------------------------------------
+          3051┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          3087┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          3123┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          3159┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          3195┆ <td width="80%"><a href="http://proxy/sitemap.xml">http://proxy/sitemap.xml</a></td>
+            ⋮┆----------------------------------------
+          3299┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          3335┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          3371┆ <td width="80%"><a href="http://proxy/sitemap.xml">http://proxy/sitemap.xml</a></td>
+            ⋮┆----------------------------------------
+          3407┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          3443┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          3538┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          3574┆ <td width="80%"><a href="http://proxy/robots.txt">http://proxy/robots.txt</a></td>
+            ⋮┆----------------------------------------
+          3610┆ <td width="80%"><a href="http://proxy/sitemap.xml">http://proxy/sitemap.xml</a></td>
+            ⋮┆----------------------------------------
+          3646┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          3682┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          3780┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          3822┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          3864┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          3906┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          3948┆ <td width="80%"><a href="http://proxy/robots.txt">http://proxy/robots.txt</a></td>
+            ⋮┆----------------------------------------
+          4052┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          4158┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          4207┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          4256┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          4305┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          4406┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          4442┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          4478┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          4514┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          4550┆ <td width="80%"><a href="http://proxy/sitemap.xml">http://proxy/sitemap.xml</a></td>
+            ⋮┆----------------------------------------
+          4681┆ <td width="80%"><a href="http://proxy">http://proxy</a></td>
+            ⋮┆----------------------------------------
+          4723┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          4765┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          4807┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          4849┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          4891┆ <td width="80%"><a href="http://proxy/register">http://proxy/register</a></td>
+            ⋮┆----------------------------------------
+          4933┆ <td width="80%"><a href="http://proxy/">http://proxy/</a></td>
+            ⋮┆----------------------------------------
+          4972┆ <td width="80%"><a href="http://proxy/login">http://proxy/login</a></td>
+            ⋮┆----------------------------------------
+          5066┆ <td width="80%"><a href="http://proxy/robots.txt">http://proxy/robots.txt</a></td>
+
                 
                 
 ┌──────────────┐
 │ Scan Summary │
 └──────────────┘
 ✅ Scan completed successfully.
- • Findings: 0 (0 blocking)
+ • Findings: 174 (174 blocking)
  • Rules run: 309
- • Targets scanned: 288
+ • Targets scanned: 297
  • Parsed lines: ~100.0%
  • Scan skipped: 
    ◦ Files matching .semgrepignore patterns: 39
  • Scan was limited to files tracked by git
  • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
-Ran 309 rules on 288 files: 0 findings.
-(need more rules? `semgrep login` for additional free Semgrep Registry rules)
-
-If Semgrep missed a finding, please send us feedback to let us know!
-See https://semgrep.dev/docs/reporting-false-negatives/
+Ran 309 rules on 297 files: 174 findings.
