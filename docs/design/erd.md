@@ -220,7 +220,7 @@ UNIQUE (user_id, product_id). Cart tidak menyimpan harga, harga dibaca dari `pro
 | note | VARCHAR(255) | NULL | Catatan dari pembeli, di-escape saat tampil |
 | shipping_fee | INT UNSIGNED | NOT NULL | Salinan tarif tetap dari `store_settings` saat checkout |
 | total | BIGINT UNSIGNED | NOT NULL | Subtotal item ditambah shipping_fee, dihitung ulang di server |
-| expires_at | DATETIME | NOT NULL | Waktu checkout ditambah 1 jam |
+| expires_at | DATETIME | NOT NULL | Waktu checkout ditambah 1 jam; batasnya eksklusif untuk upload bukti (`now < expires_at`), sementara scheduler membatalkan saat `now >= expires_at` |
 | payment_proof_path | VARCHAR(100) | NULL | Nama file acak |
 | qris_image_path | VARCHAR(100) | NOT NULL | Salinan referensi file QRIS dari `store_settings` saat checkout; penggantian QRIS tidak mengubah pesanan lama |
 | rejection_reason | VARCHAR(200) | NULL | Wajib diisi saat status menjadi Ditolak |

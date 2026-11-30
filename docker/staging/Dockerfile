@@ -34,6 +34,9 @@ RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/fra
 FROM runtime AS test
 ENV COMPOSER_ALLOW_SUPERUSER=1
 COPY docker/staging/ /verification/docker/staging/
+COPY docker-compose.staging.yml /verification/docker-compose.staging.yml
+COPY .github/workflows/staging.yml /verification/.github/workflows/staging.yml
+COPY warung-komok/.npmrc /verification/warung-komok/.npmrc
 COPY warung-komok/composer.json warung-komok/composer.lock ./
 RUN composer install --no-interaction --prefer-dist --no-scripts --no-autoloader
 COPY warung-komok/ ./

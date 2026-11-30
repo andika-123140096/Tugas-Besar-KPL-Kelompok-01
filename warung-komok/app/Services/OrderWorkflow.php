@@ -32,7 +32,7 @@ class OrderWorkflow
             ]);
         }
 
-        if ($order->expires_at->isPast()) {
+        if (! $order->expires_at->isFuture()) {
             throw ValidationException::withMessages([
                 'payment_proof' => 'Batas waktu pembayaran pesanan ini telah berakhir.',
             ]);
@@ -54,7 +54,7 @@ class OrderWorkflow
                     ]);
                 }
 
-                if ($lockedOrder->expires_at->isPast()) {
+                if (! $lockedOrder->expires_at->isFuture()) {
                     throw ValidationException::withMessages([
                         'payment_proof' => 'Batas waktu pembayaran pesanan ini telah berakhir.',
                     ]);

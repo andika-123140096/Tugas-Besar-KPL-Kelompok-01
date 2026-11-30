@@ -1,0 +1,17 @@
+TC-19 staging curl retest
+Date: 2026-11-30 UTC
+Target: https://warung-komok-staging.hengker.tech/
+Scope: non-mutating unauthenticated GET requests; response bodies and cookie values discarded.
+
+Observed:
+- HTTP GET / -> 308 redirect to HTTPS; Server: cloudflare.
+- HTTPS GET / -> 200 with X-Content-Type-Options: nosniff. XSRF cookie had Secure; session cookie had Secure and HttpOnly. Values omitted.
+- HTTPS GET /login -> 200, Cache-Control: no-store, private.
+- CSS asset GET /build/assets/app-D8043RHT.css -> 200, Content-Type: text/css, X-Content-Type-Options: nosniff.
+- Normal JS asset GET /build/assets/app-Bf-gVZfc.js -> 200, Content-Type: application/javascript; charset=utf-8, cf-cache-status: HIT, Age: 2175, and no X-Content-Type-Options header.
+- Same JS asset with query string ?security-retest=20261130 -> 200, cf-cache-status: MISS, X-Content-Type-Options: nosniff.
+- GET /.env -> 403; GET /vendor/autoload.php -> 404; GET a nonexistent route -> 404.
+
+Result:
+- The origin/fresh-cache response includes nosniff, but Cloudflare still serves a cached JS response without it on the normal asset URL. TC-19 therefore remains failed until the cached object is purged/revalidated or expires and the normal URL is retested.
+- This GET-only retest does not verify Cloudflare account settings, direct-origin rejection, container user/volumes, or secrets in image/logs.

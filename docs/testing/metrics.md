@@ -32,14 +32,20 @@ Pengelompokan ini menggunakan modul utama tiap test case; test case yang sama da
 | Metrik | Nilai saat ini | Makna |
 | --- | ---: | --- |
 | Test case keamanan individual direncanakan | 27 | TC-01–TC-27 di `test-cases.md`. |
-| Test case individual dengan hasil/bukti yang tercatat | 0 | Belum ada eksekusi yang dikaitkan secara eksplisit ke TC/SR di `test-log.md`. |
-| Test case individual belum diuji | 27 | Status awal; ubah hanya setelah eksekusi tercatat. |
-| PHPUnit suite pada bukti CI | 386 tests | Satu log CI tersedia; bukan jumlah test case keamanan individual. |
-| Assertion PHPUnit pada bukti CI | 2.809 | Nilai dari log CI yang tersedia. |
-| PHPUnit skipped pada bukti CI | 11 | Alasan skip belum ditinjau dalam log pengujian ini. |
+| Test case individual berstatus Lulus | 27 | TC-01–TC-27 berdasarkan bukti saat ini; TC-19 diuji saat Cloudflare Development Mode aktif dan perlu retest setelah mode dimatikan/purge. |
+| Test case individual Terhalang | 0 | Tidak ada test case berstatus Terhalang. |
+| Test case individual Gagal | 0 | Tidak ada kegagalan pada hasil yang dicatat. Header TC-19 lulus saat Development Mode aktif; hasil setelah mode dimatikan belum diuji. |
+| Test case individual Belum diuji | 0 | Semua TC memiliki hasil tercatat; sebagian kontrol SR-19 belum diuji sebagaimana dirinci pada test log. ZAP tetap aktivitas terpisah yang belum diuji. |
+| PHPUnit suite penuh terakhir | 409 tests | Lulus pada base revision `dc42f4b992320c6f4952d36e55d931de23082df5` beserta perubahan working tree yang tercatat; bukti di `docs/evidence/unit-tests-2026-11-30.log`. Bukan jumlah test case keamanan individual. |
+| Assertion PHPUnit suite penuh terakhir | 3.087 | Eksekusi Docker Compose penuh terakhir. |
+| PHPUnit skipped pada suite penuh terakhir | 0 | Eksekusi Docker Compose penuh terakhir selesai tanpa skip. |
+| PHPUnit terfokus setelah cutoff tenggat diperbaiki | 8 tests | `OrderVerificationTest.php` dan `OrderExpiryTest.php`; 129 assertions; semua lulus, bukti di `docs/evidence/order-deadline-2026-11-30.log`. |
+| PHPUnit suite pada bukti CI sebelumnya | 386 tests | Run CI lama; bukan hasil terbaru dan bukan jumlah test case keamanan individual. |
+| Assertion PHPUnit pada bukti CI sebelumnya | 2.809 | Nilai dari log CI lama. |
+| PHPUnit skipped pada bukti CI sebelumnya | 11 | Alasan skip belum ditinjau dalam log pengujian ini. |
 | OWASP ZAP baseline/spider | Belum diuji | Belum ada laporan di `docs/evidence/zap/`. |
 | OWASP ZAP active scan | Belum diuji | Belum ada laporan/triase alert. |
-| Input fuzzing | Belum diuji | Rencana mencakup minimal dua input: alamat/keranjang dan file upload. |
+| Fuzz vector input | 2 kelas diuji via PHPUnit | Variasi kuantitas keranjang dan MIME/isi file upload invalid ditolak; state keranjang/stok dan file parsial diperiksa. Ini deterministic test vectors, bukan fuzzing manual/acak. Rincian di `test-log.md`; ZAP tidak dijalankan. |
 | Temuan keamanan tervalidasi | Belum ditentukan | Tidak menyimpulkan nol temuan sebelum pemindaian dan triase dilakukan. |
 
 ## Pembaruan metrik

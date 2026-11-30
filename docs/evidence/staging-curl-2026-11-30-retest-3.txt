@@ -1,0 +1,15 @@
+TC-19 staging header retest after Cloudflare Development Mode was enabled
+Date: 2026-11-30 06:43:29 UTC (response Date header)
+Target: https://warung-komok-staging.hengker.tech/
+Scope: non-mutating GET requests; response bodies discarded and cookie values excluded.
+
+Observed:
+- GET `/` -> HTTP/2 200, `Content-Type: text/html; charset=utf-8`, `Cache-Control: no-cache, private`, `X-Content-Type-Options: nosniff`, `cf-cache-status: DYNAMIC`.
+- GET `/build/assets/app-Bf-gVZfc.js` -> HTTP/2 200, `Content-Type: application/javascript; charset=utf-8`, `X-Content-Type-Options: nosniff`, `cf-cache-status: DYNAMIC`.
+- GET `/build/assets/app-D8043RHT.css` -> HTTP/2 200, `Content-Type: text/css`, `X-Content-Type-Options: nosniff`, `cf-cache-status: DYNAMIC`.
+- Response body and Set-Cookie values were discarded/not recorded.
+
+Result:
+- The previously failing normal JavaScript URL now includes `nosniff`; the root and CSS sample also include it. TC-19's staging response/header check passes while Development Mode is active.
+- Development Mode bypasses normal edge caching and is temporary. This does not prove that the stale cached object was purged or that the header persists after Development Mode is disabled. Recheck the normal JavaScript URL after disabling Development Mode, or purge/revalidate the exact asset object first.
+- This smoke test does not verify all SR-19 controls, including direct-origin rejection, Cloudflare account configuration, container process/volumes, image/log secrets, or deployment gating.

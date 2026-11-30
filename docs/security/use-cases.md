@@ -173,7 +173,7 @@ Pada setiap alur, kegagalan autentikasi, otorisasi, atau validasi menghentikan o
 | Aktor dan tujuan | Pembeli membayar menggunakan QRIS pesanan dan menyerahkan gambar bukti pembayaran. |
 | Prasyarat/pemicu | Login sebagai pemilik pesanan; pembayaran masih dapat diajukan menurut status dan batas waktunya. |
 | Alur normal | 1. Tampilkan QRIS yang dirujuk pesanan. 2. Pembeli melakukan pembayaran di luar aplikasi. 3. Server memeriksa pemilik, status/waktu dan gambar. 4. Simpan hasil re-encode secara privat lalu ubah menjadi `menunggu_verifikasi` dan catat upload. |
-| Alternatif | Gambar tidak valid, akses asing, status tidak cocok, atau tenggat terlampaui: ditolak tanpa membuka pesanan final. Detail unggah ulang dan perlombaan upload dengan scheduler belum dirinci dalam baseline. |
+| Alternatif | Gambar tidak valid, akses asing, status tidak cocok, atau waktu server `>= expires_at`: ditolak tanpa membuka pesanan final. Status dan waktu diperiksa ulang setelah row pesanan dikunci; jika upload diterima sebelum tenggat, staf tetap dapat meninjaunya setelah tenggat. |
 | Hasil | Bukti tersedia bagi pemilik dan staf; upload tidak otomatis menyatakan pembayaran sah. |
 | DFD dan abuse case | P4, D3, D4, D5, TB1/TB2; AC-17, AC-18, AC-19, AC-20. |
 

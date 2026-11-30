@@ -1,0 +1,14 @@
+TC-19 staging header retest via curl
+Date: 2026-11-30 06:38:51 UTC (response Date header)
+Target: https://warung-komok-staging.hengker.tech/
+Scope: non-mutating HEAD requests to the compiled JavaScript asset; no authentication or response body retained.
+
+Observed:
+- GET-only checks in `staging-curl-2026-11-30-retest.txt` previously observed HTTPS root 200 with `nosniff`, Secure cookies, session `HttpOnly`, CSS with `nosniff`, and generic 403/404 behavior for sensitive/nonexistent paths.
+- Normal asset URL `/build/assets/app-Bf-gVZfc.js` -> HTTP/2 200, `Content-Type: application/javascript; charset=utf-8`, `cf-cache-status: HIT`, `Age: 2349`, `Cache-Control: max-age=14400`; `X-Content-Type-Options` absent.
+- Cache-busted URL `/build/assets/app-Bf-gVZfc.js?security-retest=20261130` -> HTTP/2 200, same content type, `cf-cache-status: HIT`, `Age: 173`; `X-Content-Type-Options: nosniff` present.
+- Response bodies, cookies, and Cloudflare request identifiers omitted.
+
+Result:
+- TC-19 remains Gagal: Cloudflare's cached object for the normal asset URL is still missing `nosniff`. The new versioned/query-string response has the header, but it does not change the result for the normal URL.
+- Purge, revalidate, or wait for expiry of the normal cached object, then retest that exact URL. This check does not verify the full SR-19 requirements, Cloudflare account settings, or direct-origin controls.

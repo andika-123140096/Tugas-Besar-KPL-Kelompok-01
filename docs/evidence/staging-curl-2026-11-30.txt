@@ -1,0 +1,19 @@
+Staging smoke check via curl
+Date: 2026-11-30 (UTC; response Date headers)
+Target: https://warung-komok-staging.hengker.tech/
+Scope: non-mutating GET requests only; no authentication, form submission, or scanning.
+
+Sanitized observations:
+- GET http://warung-komok-staging.hengker.tech/ -> HTTP/1.1 308, Location points to HTTPS; Server: cloudflare.
+- GET https://warung-komok-staging.hengker.tech/ -> HTTP/2 200; Server: cloudflare.
+- Root response cookies: XSRF-TOKEN has Secure; session cookie has Secure and HttpOnly. Cookie values intentionally omitted.
+- GET /login -> HTTP/2 200; Cache-Control: no-store, private.
+- GET /build/assets/app-D8043RHT.css -> HTTP/2 200; Content-Type: text/css.
+- GET /build/assets/app-Bf-gVZfc.js -> HTTP/2 200; Content-Type: application/javascript; charset=utf-8.
+- Neither compiled asset response included X-Content-Type-Options: nosniff. This fails the header check recorded in TC-19; severity/impact is not determined by this observation alone.
+- GET /__agent_smoke_probe_not_found__ -> HTTP 404, text/html; no matching Whoops, stack trace, APP_DEBUG, Illuminate, or vendor/laravel debug markers detected in the response body.
+- No Strict-Transport-Security header was observed on the sampled root, login, or compiled-asset responses.
+
+Limitations:
+- This is an unauthenticated smoke check, not a full SR-19 verification. It does not verify Cloudflare account/WAF/cache/log configuration, direct-origin/forged-header rejection, container user and writable volumes, secrets in images/logs, or CI deployment gating.
+- Requests were GET-only. No cookies or response bodies are stored in this evidence file.

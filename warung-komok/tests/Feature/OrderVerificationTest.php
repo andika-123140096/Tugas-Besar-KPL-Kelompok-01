@@ -210,6 +210,77 @@ class OrderVerificationTest extends TestCase
             ->assertDontSee('<script>alert(1)</script>', false);
     }
 
+    public function test_expired_payment_proof_is_rejected_without_file_or_business_changes(): void
+    {
+        $buyer = User::factory()->create();
+        $order = $this->makeOrder($buyer, OrderStatus::MenungguPembayaran);
+        Order::query()->whereKey($order->getKey())->update(['expires_at' => now()->subSecond()]);
+
+        $this->actingAs($buyer)->withSession(['_token' => 'test-token'])
+            ->postJson(route('orders.payment-proof.store', $order), [
+                '_token' => 'test-token',
+                'payment_proof' => UploadedFile::fake()->create('bukti.png', 10, 'image/png'),
+            ])->assertUnprocessable()->assertJsonValidationErrors('payment_proof');
+
+        $order->refresh();
+        $this->assertSame(OrderStatus::MenungguPembayaran, $order->status);
+        $this->assertNull($order->payment_proof_path);
+        $this->assertSame(['images/'.str_repeat('1', 32).'.png'], Storage::disk('local')->allFiles());
+        $this->assertDatabaseCount('audit_logs', 0);
+    }
+
+    public function test_payment_proof_is_rejected_at_the_exact_deadline_without_state_changes(): void
+    {
+        $deadline = now()->startOfSecond();
+        $this->travelTo($deadline);
+
+        $buyer = User::factory()->create();
+        $order = $this->makeOrder($buyer, OrderStatus::MenungguPembayaran);
+        Order::query()->whereKey($order->getKey())->update(['expires_at' => $deadline]);
+
+        $this->actingAs($buyer)->withSession(['_token' => 'test-token'])
+            ->postJson(route('orders.payment-proof.store', $order), [
+                '_token' => 'test-token',
+                'payment_proof' => UploadedFile::fake()->create('bukti.png', 10, 'image/png'),
+            ])->assertUnprocessable()->assertJsonValidationErrors('payment_proof');
+
+        $order->refresh();
+        $this->assertSame(OrderStatus::MenungguPembayaran, $order->status);
+        $this->assertNull($order->payment_proof_path);
+        $this->assertSame(['images/'.str_repeat('1', 32).'.png'], Storage::disk('local')->allFiles());
+        $this->assertDatabaseCount('audit_logs', 0);
+    }
+
+    public function test_sixth_payment_proof_request_is_throttled_without_extra_state_changes(): void
+    {
+        if (! function_exists('imagecreatetruecolor')) {
+            $this->markTestSkipped('Payment proof rate-limit test requires GD to create a valid synthetic image.');
+        }
+
+        $buyer = User::factory()->create();
+        $order = $this->makeOrder($buyer, OrderStatus::MenungguPembayaran);
+        $this->actingAs($buyer)->withSession(['_token' => 'test-token']);
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $response = $this->from(route('orders.show', $order))->post(route('orders.payment-proof.store', $order), [
+                '_token' => 'test-token',
+                'payment_proof' => UploadedFile::fake()->image('bukti-'.$attempt.'.png', 12, 12),
+            ]);
+            if ($attempt === 0) {
+                $response->assertRedirect(route('orders.show', $order));
+            } else {
+                $response->assertRedirect(route('orders.show', $order))->assertSessionHasErrors('payment_proof');
+            }
+        }
+
+        $this->postJson(route('orders.payment-proof.store', $order), ['_token' => 'test-token'])
+            ->assertTooManyRequests()->assertHeader('Retry-After');
+
+        $this->assertSame(OrderStatus::MenungguVerifikasi, $order->fresh()->status);
+        $this->assertDatabaseCount('audit_logs', 1);
+        $this->assertCount(2, Storage::disk('local')->allFiles());
+    }
+
     private function makeOrder(
         User $buyer,
         OrderStatus $status,

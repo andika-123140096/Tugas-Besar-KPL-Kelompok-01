@@ -11,11 +11,20 @@ use App\OrderStatus;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
 
 class OrderExpiryTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_expiry_command_is_scheduled_every_minute(): void
+    {
+        $this->assertSame(0, Artisan::call('schedule:list'));
+        $output = Artisan::output();
+        $this->assertStringContainsString('orders:expire', $output);
+        $this->assertStringContainsString('* * * * *', $output);
+    }
 
     public function test_expired_unpaid_orders_are_cancelled_and_stock_is_restored_once(): void
     {

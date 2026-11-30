@@ -278,7 +278,7 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | Dampak | Stok tertahan sementara dan peluang penjualan berkurang. |
 | Mitigasi rancangan | [SR-02](security-requirements.md#sr-02) — Autentikasi, limiter login dan sumber IP; [SR-15](security-requirements.md#sr-15) — Transaksi dan stok; [SR-16](security-requirements.md#sr-16) — Status dan tenggat pesanan; [SR-21](security-requirements.md#sr-21) — Scheduler dan pembersihan; [SR-25](security-requirements.md#sr-25) — Limiter operasi sensitif. |
 | DFD, risiko, STRIDE, permukaan | E2, P3/P7, D2/D3, TB1/TB2; [RISK-16](risk-matrix.md#risk-16), [TH-16](stride.md#th-16); [AS-01](attack-surface.md#as-01), [AS-09](attack-surface.md#as-09), [AS-20](attack-surface.md#as-20). |
-| Verifikasi AC-16 — belum dijalankan | Limiter checkout menolak laju di atas batas yang kelak ditetapkan. Pesanan menunggu pembayaran kedaluwarsa dibatalkan dan stok kembali sekali. Jangan menambah batas jumlah pesanan aktif yang belum disepakati. |
+| Verifikasi AC-16 — belum dijalankan | Limiter checkout membatasi 5 request per 60 detik per pengguna terautentikasi; request keenam mendapat 429. Pesanan menunggu pembayaran kedaluwarsa dibatalkan dan stok kembali sekali. Jangan menambah batas jumlah pesanan aktif yang belum disepakati. |
 
 <a id="ac-17"></a>
 
@@ -312,7 +312,7 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | Dampak | Eksekusi konten berbahaya jika file dilayani salah, kebocoran file, atau gangguan layanan. |
 | Mitigasi rancangan | [SR-12](security-requirements.md#sr-12) — Validasi/re-encode upload; [SR-13](security-requirements.md#sr-13) — Otorisasi dan penyajian file; [SR-17](security-requirements.md#sr-17) — Pengaturan ongkir/QRIS konsisten; [SR-19](security-requirements.md#sr-19) — Konfigurasi/platform aman; [SR-25](security-requirements.md#sr-25) — Limiter operasi sensitif. |
 | DFD, risiko, STRIDE, permukaan | E2/E3/E4, P4/P6/P8, D5, TB1/TB2; [RISK-18](risk-matrix.md#risk-18), [TH-18](stride.md#th-18); [AS-11](attack-surface.md#as-11), [AS-15](attack-surface.md#as-15), [AS-17](attack-surface.md#as-17), [AS-19](attack-surface.md#as-19). |
-| Verifikasi AC-18 — belum dijalankan | Service yang sama menolak file tidak sah, re-encode gambar sah, menamai acak dan menyimpan privat. File tidak dieksekusi; Content-Type tetap/nosniff. Untuk QRIS uji batas 2.097.152 byte dan sisi 2048 piksel, termasuk satu byte/piksel di atas batas; file baru tak dirujuk dibersihkan sesuai alur. |
+| Verifikasi AC-18 — belum dijalankan | Service yang sama menolak file tidak sah, re-encode gambar sah, menamai acak dan menyimpan privat. File tidak dieksekusi; Content-Type tetap/nosniff. Untuk rute bukti pembayaran, limiter 5 request per 60 detik per pengguna menolak request keenam; batas ini tidak menyatakan limiter untuk upload foto produk atau QRIS. Untuk QRIS uji batas 2.097.152 byte dan sisi 2048 piksel, termasuk satu byte/piksel di atas batas; file baru tak dirujuk dibersihkan sesuai alur. |
 
 <a id="ac-19"></a>
 
@@ -346,7 +346,7 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 | Dampak | Pesanan menerima pembayaran di status salah atau stok kembali padahal pesanan diproses. |
 | Mitigasi rancangan | [SR-15](security-requirements.md#sr-15) — Transaksi dan stok; [SR-16](security-requirements.md#sr-16) — Status dan tenggat pesanan; [SR-21](security-requirements.md#sr-21) — Scheduler dan pembersihan; [SR-26](security-requirements.md#sr-26) — Verifikasi pembayaran manual. |
 | DFD, risiko, STRIDE, permukaan | E2/E3, P4/P7, D2/D3/D4, TB2; [RISK-20](risk-matrix.md#risk-20), [TH-20](stride.md#th-20); [AS-11](attack-surface.md#as-11), [AS-12](attack-surface.md#as-12), [AS-20](attack-surface.md#as-20). |
-| Verifikasi AC-20 — belum dijalankan | Pesanan final tidak dibuka kembali dan tidak terjadi dua transisi bertentangan. Catat hasil kondisi tepat tenggat sebagai belum dapat dinilai final sampai aturan prioritas upload/scheduler diputuskan; rollback tidak meninggalkan file/DB sebagian. |
+| Verifikasi AC-20 — belum dijalankan | Dengan waktu terkontrol, upload hanya diterima sebelum `expires_at`; pada atau setelah tenggat expiry menang, termasuk upload yang menunggu row lock. Scheduler hanya membatalkan status menunggu pembayaran dan transisi upload/expiry yang telah final tidak dapat membatalkan satu sama lain. Rollback tidak meninggalkan file/DB sebagian. |
 
 <a id="ac-21"></a>
 
