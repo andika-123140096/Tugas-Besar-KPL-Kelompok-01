@@ -16,8 +16,11 @@ class ImageUpload
 
     public const MAX_DIMENSION = 2048;
 
-    public function store(UploadedFile $file, string $field = 'image'): string
-    {
+    public function store(
+        UploadedFile $file,
+        string $field = 'image',
+        bool $enforceDimensionLimit = true,
+    ): string {
         if (! $file->isValid() || $file->getSize() > self::MAX_BYTES) {
             throw ValidationException::withMessages([$field => 'Pilih JPEG/PNG maksimal 2 MiB (2.097.152 byte).']);
         }
@@ -26,7 +29,10 @@ class ImageUpload
         if ($size === false || ! in_array($size[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) {
             throw ValidationException::withMessages([$field => 'Gambar harus berupa JPEG atau PNG yang valid.']);
         }
-        if ($size[0] < 1 || $size[1] < 1 || $size[0] > self::MAX_DIMENSION || $size[1] > self::MAX_DIMENSION) {
+        if ($size[0] < 1 || $size[1] < 1) {
+            throw ValidationException::withMessages([$field => 'Dimensi gambar tidak valid.']);
+        }
+        if ($enforceDimensionLimit && ($size[0] > self::MAX_DIMENSION || $size[1] > self::MAX_DIMENSION)) {
             throw ValidationException::withMessages([$field => 'Dimensi gambar maksimal 2048 × 2048 piksel.']);
         }
         $image = @imagecreatefromstring($contents);

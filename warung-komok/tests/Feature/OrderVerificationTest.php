@@ -68,13 +68,15 @@ class OrderVerificationTest extends TestCase
         if (function_exists('imagecreatetruecolor')) {
             $this->post(route('orders.payment-proof.store', $order), [
                 '_token' => 'test-token',
-                'payment_proof' => UploadedFile::fake()->image('bukti.png', 120, 120),
+                'payment_proof' => UploadedFile::fake()->image('bukti.png', 2049, 10),
             ])->assertRedirect(route('orders.show', $order));
 
             $order->refresh();
             $this->assertSame(OrderStatus::MenungguVerifikasi, $order->status);
             $this->assertNotNull($order->payment_proof_path);
             Storage::disk('local')->assertExists($order->payment_proof_path);
+            $proofDimensions = getimagesizefromstring(Storage::disk('local')->get($order->payment_proof_path));
+            $this->assertSame([2049, 10], array_slice($proofDimensions, 0, 2));
             $this->assertDatabaseHas('audit_logs', [
                 'action' => AuditAction::OrderProofUploaded->value,
                 'target_id' => $order->getKey(),

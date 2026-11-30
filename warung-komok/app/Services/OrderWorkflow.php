@@ -38,7 +38,7 @@ class OrderWorkflow
             ]);
         }
 
-        $newPath = $this->images->store($file, 'payment_proof');
+        $newPath = $this->images->store($file, 'payment_proof', enforceDimensionLimit: false);
         $commitPending = false;
 
         try {

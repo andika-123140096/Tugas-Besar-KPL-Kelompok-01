@@ -106,7 +106,7 @@ window.addEventListener('pagehide', () => {
     if (status) status.textContent = 'Link sudah ditutup. Buat link baru jika belum disalin.';
 });
 
-function bindImageUploadPreview(prefix, readyMessage) {
+function bindImageUploadPreview(prefix, readyMessage, enforceDimensionLimit = true) {
     const input = document.querySelector(`[data-${prefix}-upload]`);
     if (!(input instanceof HTMLInputElement)) return;
 
@@ -154,7 +154,7 @@ function bindImageUploadPreview(prefix, readyMessage) {
         const image = new Image();
         image.onload = () => {
             if (currentAttempt !== attempt) return;
-            if (image.naturalWidth > 2048 || image.naturalHeight > 2048) {
+            if (enforceDimensionLimit && (image.naturalWidth > 2048 || image.naturalHeight > 2048)) {
                 reject('Dimensi gambar maksimal 2048 × 2048 piksel.');
                 return;
             }
@@ -175,4 +175,4 @@ function bindImageUploadPreview(prefix, readyMessage) {
 }
 
 bindImageUploadPreview('qris', 'Gambar baru dipilih. Simpan pengaturan untuk menggunakannya.');
-bindImageUploadPreview('proof', 'Bukti pembayaran siap dikirim.');
+bindImageUploadPreview('proof', 'Bukti pembayaran siap dikirim.', false);

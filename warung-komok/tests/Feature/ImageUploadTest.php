@@ -109,6 +109,24 @@ class ImageUploadTest extends TestCase
         $this->assertCount(1, Storage::disk('local')->allFiles());
     }
 
+    public function test_dimension_limit_can_be_disabled_without_changing_image_dimensions(): void
+    {
+        $service = app(ImageUpload::class);
+
+        foreach ([[2049, 10], [10, 2049]] as [$width, $height]) {
+            $path = $service->store(
+                UploadedFile::fake()->image('payment-proof.png', $width, $height),
+                'payment_proof',
+                enforceDimensionLimit: false,
+            );
+            $size = getimagesizefromstring(Storage::disk('local')->get($path));
+
+            $this->assertSame([$width, $height], array_slice($size, 0, 2));
+        }
+
+        $this->assertCount(2, Storage::disk('local')->allFiles());
+    }
+
     public function test_png_transparency_survives_normalization(): void
     {
         $image = imagecreatetruecolor(8, 8);

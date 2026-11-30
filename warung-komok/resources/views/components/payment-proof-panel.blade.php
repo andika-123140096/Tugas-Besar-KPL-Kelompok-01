@@ -44,7 +44,7 @@
             @else
                 <form method="POST" action="{{ route('orders.payment-proof.store', $order) }}" enctype="multipart/form-data" class="mt-3 space-y-4">
                     @csrf
-                    <x-field name="payment_proof" label="File bukti bayar" hint="JPEG atau PNG, maksimal 2 MiB (2.097.152 byte) dan 2048 × 2048 piksel.">
+                    <x-field name="payment_proof" label="File bukti bayar" hint="JPEG atau PNG, maksimal 2 MiB (2.097.152 byte).">
                         <input id="payment_proof" name="payment_proof" type="file" accept="image/jpeg,image/png" required @if($errors->has('payment_proof')) aria-invalid="true" @endif aria-describedby="payment_proof-hint payment_proof-error proof-local-error proof-preview-status" class="block min-h-11 w-full min-w-0 rounded-lg border border-control bg-white p-2 text-sm text-muted file:mr-3 file:rounded-md file:border-0 file:bg-surface file:px-3 file:py-1.5 file:font-semibold file:text-ink" data-proof-upload>
                     </x-field>
 
