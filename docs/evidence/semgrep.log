@@ -3,12 +3,12 @@
 ┌─────────────┐
 │ Scan Status │
 └─────────────┘
-  Scanning 282 files tracked by git with 1074 Code rules:
+  Scanning 288 files tracked by git with 1074 Code rules:
                                                                                                                         
   Language      Rules   Files          Origin      Rules                                                                
  ─────────────────────────────        ───────────────────                                                               
-  php              38     190          Community    1074                                                                
-  <multilang>      73     189                                                                                           
+  <multilang>      73     193          Community    1074                                                                
+  php              38     190                                                                                           
   json              4       7                                                                                           
   yaml             35       4                                                                                           
   dockerfile        6       3                                                                                           
@@ -24,13 +24,13 @@
 ✅ Scan completed successfully.
  • Findings: 0 (0 blocking)
  • Rules run: 309
- • Targets scanned: 282
+ • Targets scanned: 288
  • Parsed lines: ~100.0%
  • Scan skipped: 
-   ◦ Files matching .semgrepignore patterns: 35
+   ◦ Files matching .semgrepignore patterns: 39
  • Scan was limited to files tracked by git
  • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
-Ran 309 rules on 282 files: 0 findings.
+Ran 309 rules on 288 files: 0 findings.
 (need more rules? `semgrep login` for additional free Semgrep Registry rules)
 
 If Semgrep missed a finding, please send us feedback to let us know!
