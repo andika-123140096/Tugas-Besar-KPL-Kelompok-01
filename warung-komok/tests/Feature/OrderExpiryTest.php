@@ -23,6 +23,7 @@ class OrderExpiryTest extends TestCase
         $this->assertSame(0, Artisan::call('schedule:list'));
         $output = Artisan::output();
         $this->assertStringContainsString('orders:expire', $output);
+        $this->assertStringContainsString('password-reset-tokens:prune', $output);
         $this->assertStringContainsString('* * * * *', $output);
     }
 
