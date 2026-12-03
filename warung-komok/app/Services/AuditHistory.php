@@ -141,7 +141,7 @@ class AuditHistory
     {
         $details = [];
         foreach (['previous_shipping_fee' => 'Ongkir sebelumnya', 'shipping_fee' => 'Ongkir baru'] as $key => $label) {
-            if (isset($metadata[$key]) && is_int($metadata[$key]) && $metadata[$key] >= 0 && $metadata[$key] <= 4294967295) {
+            if (isset($metadata[$key]) && is_int($metadata[$key]) && $metadata[$key] >= 0) {
                 $details[$label] = 'Rp'.number_format($metadata[$key], 0, ',', '.');
             }
         }

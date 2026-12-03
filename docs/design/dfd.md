@@ -194,7 +194,7 @@ flowchart LR
 | Query dari proses ke D1 sampai D4 dan D6 | TB2 | ORM atau parameter binding, tanpa raw query dari input |
 | Penyajian file dari D5 ke browser | TB2 lalu TB1 | Route Laravel, otorisasi bukti bayar dan QRIS sesuai konteks akses, `nosniff`, Content-Type tetap |
 | Daftar dan pengakhiran sesi sendiri melalui P1 | TB1 lalu TB2 | Filter pemilik di server, handle HMAC, batas umur sesi, CSRF dan konfirmasi password untuk pengakhiran, tanpa ID sesi mentah |
-| Ongkir dan QRIS dari owner melalui P8 | TB1 lalu TB2 | Hanya owner, validasi tarif integer nonnegatif dan upload, transaksi pengaturan/audit; nilai disalin saat checkout |
+| Ongkir dan QRIS dari owner melalui P8 | TB1 lalu TB2 | Hanya owner, validasi ongkir rupiah bulat Rp0–Rp1.000.000 dan upload, transaksi pengaturan/audit; nilai disalin saat checkout |
 | Alamat pembeli melalui P1 dan checkout P3 | TB1 lalu TB2 | Hanya alamat sendiri; desa/kelurahan dari empat pilihan, wilayah administratif diturunkan server, alamat lengkap bebas wajib dan patokan opsional masing-masing maksimal 255 karakter; escape saat ditampilkan |
 
 ## Aturan lintas proses

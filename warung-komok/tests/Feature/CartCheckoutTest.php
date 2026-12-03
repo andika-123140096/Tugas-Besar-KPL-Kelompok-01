@@ -8,14 +8,14 @@ use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
-use App\Models\StoreSetting;
 use App\Models\User;
 use App\OrderStatus;
+use App\Services\Checkout;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Testing\TestResponse;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\TestCase;
@@ -165,6 +165,19 @@ class CartCheckoutTest extends TestCase
         $this->assertSame(5000, $order->fresh()->shipping_fee);
         $this->assertSame('images/'.str_repeat('c', 32).'.png', $order->fresh()->qris_image_path);
         $this->assertSame(12500, $line->fresh()->unit_price);
+    }
+
+    public function test_checkout_preview_rejects_a_stored_shipping_fee_above_the_maximum(): void
+    {
+        $buyer = $this->buyer();
+        DB::table('store_settings')->where('id', 1)->update(['shipping_fee' => 1000001]);
+
+        try {
+            app(Checkout::class)->preview($buyer);
+            $this->fail('Checkout preview accepted an invalid stored shipping fee.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('checkout', $exception->errors());
+        }
     }
 
     public function test_missing_qris_or_audit_failure_leaves_checkout_state_unchanged(): void

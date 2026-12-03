@@ -19,8 +19,8 @@ class StoreSettings
     public function update(User $actor, int $shippingFee, ?UploadedFile $image, ?string $ipAddress): void
     {
         Gate::forUser($actor)->authorize('update', StoreSetting::class);
-        if ($shippingFee < 0 || $shippingFee > 4294967295) {
-            throw ValidationException::withMessages(['shipping_fee' => 'Ongkir harus berupa rupiah bulat antara Rp0 dan Rp4.294.967.295.']);
+        if ($shippingFee < 0 || $shippingFee > StoreSetting::MAX_SHIPPING_FEE) {
+            throw ValidationException::withMessages(['shipping_fee' => 'Ongkir harus berupa rupiah bulat antara Rp0 dan Rp1.000.000.']);
         }
         $newPath = $image ? $this->images->store($image, 'qris_image', enforceDimensionLimit: true) : null;
         $commitPending = false;
@@ -56,6 +56,9 @@ class StoreSettings
             throw new LogicException('Snapshot pengaturan harus dibaca dalam transaksi checkout.');
         }
         $settings = StoreSetting::query()->sharedLock()->findOrFail(1);
+        if ($settings->shipping_fee < 0 || $settings->shipping_fee > StoreSetting::MAX_SHIPPING_FEE) {
+            throw ValidationException::withMessages(['checkout' => 'Pengaturan ongkir tidak valid. Hubungi owner sebelum melanjutkan pesanan.']);
+        }
         if (! $this->images->exists($settings->qris_image_path)) {
             throw ValidationException::withMessages(['checkout' => 'QRIS belum tersedia. Hubungi warung sebelum melanjutkan pesanan.']);
         }

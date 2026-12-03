@@ -54,6 +54,9 @@ class Checkout
 
         $subtotal = $items->sum(fn (CartItem $item): int => ($item->product?->price ?? 0) * $item->quantity);
         $settings = StoreSetting::query()->findOrFail(1);
+        if ($settings->shipping_fee < 0 || $settings->shipping_fee > StoreSetting::MAX_SHIPPING_FEE) {
+            throw ValidationException::withMessages(['checkout' => 'Pengaturan ongkir tidak valid. Hubungi owner sebelum melanjutkan pesanan.']);
+        }
         $shipping = $this->resolveShippingSnapshot($actor);
 
         return [

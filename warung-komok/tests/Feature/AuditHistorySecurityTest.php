@@ -98,7 +98,7 @@ class AuditHistorySecurityTest extends TestCase
             [AuditAction::SessionRevoked, ['count' => 1], ['Jumlah sesi diakhiri', '1 sesi']],
             [AuditAction::SessionOthersRevoked, ['count' => 2], ['Jumlah sesi diakhiri', '2 sesi']],
             [AuditAction::LoginFailed, ['reason' => 'invalid_credentials'], ['Penyebab', 'Kredensial tidak cocok']],
-            [AuditAction::SettingsUpdated, ['previous_shipping_fee' => 0, 'shipping_fee' => 4294967295, 'qris_changed' => true], ['Rp0', 'Rp4.294.967.295', 'Gambar diganti']],
+            [AuditAction::SettingsUpdated, ['previous_shipping_fee' => 0, 'shipping_fee' => 1000000, 'qris_changed' => true], ['Rp0', 'Rp1.000.000', 'Gambar diganti']],
             [AuditAction::SettingsUpdated, ['qris_changed' => false], ['Gambar tetap']],
         ];
     }

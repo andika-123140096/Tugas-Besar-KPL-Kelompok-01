@@ -13,6 +13,8 @@ class StoreSetting extends Model
 
     public const CREATED_AT = null;
 
+    public const MAX_SHIPPING_FEE = 1_000_000;
+
     public $incrementing = false;
 
     protected $guarded = ['*'];

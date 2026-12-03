@@ -2588,7 +2588,7 @@ SOFTWARE.
       ])), section('Rincian perubahan', state.event === 0 ? details([['Ongkir sebelumnya', money(4000)], ['Ongkir baru', money(5000)]]) : '<p class="text-sm text-muted">Aktivitas ini tercatat pada riwayat audit.</p>'));
     });
     add('storeSettings', 'Pengaturan warung', () => heading('Pengaturan warung', 'Ongkir dan QRIS baru berlaku untuk pesanan berikutnya.') + layout(
-      form(section('Ongkos kirim tetap', field('Tarif (rupiah)', {type:'number', min:0, max:4294967295, value:5000, hint:'Tarif ini berlaku untuk semua wilayah pengantaran.'})) +
+      form(section('Ongkos kirim tetap', field('Tarif (rupiah)', {type:'number', min:0, max:1000000, value:5000, hint:'Satu tarif untuk semua wilayah, maksimal Rp1.000.000.'})) +
         section('QRIS warung', field('Ganti gambar QRIS', {type:'file', optional:true, hint:'JPG atau PNG, maksimal 2 MiB dan 2048 × 2048 piksel.'})), 'Simpan pengaturan'),
       section('Pratinjau QRIS', qris() + '<p class="text-sm text-muted">Gambar QRIS untuk pembayaran pesanan.</p>')));
 

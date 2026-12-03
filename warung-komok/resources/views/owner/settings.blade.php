@@ -8,10 +8,10 @@
         <div class="grid min-w-0 gap-4">
             <section aria-labelledby="shipping-heading" class="rounded-xl border border-line p-4 sm:p-5">
                 <h2 id="shipping-heading" class="text-xl font-bold tracking-[-.04em]">Ongkos kirim tetap</h2>
-                <x-field name="shipping_fee" label="Ongkir per pesanan" hint="Satu tarif untuk semua wilayah. Isi 0 untuk pengiriman gratis. Maksimal Rp4.294.967.295." class="mt-4">
+                <x-field name="shipping_fee" label="Ongkir per pesanan" hint="Satu tarif untuk semua wilayah. Isi 0 untuk pengiriman gratis. Maksimal Rp1.000.000." class="mt-4">
                     <div class="relative">
                         <span class="pointer-events-none absolute top-2.5 left-3 text-muted" aria-hidden="true">Rp</span>
-                        <x-input name="shipping_fee" type="number" :value="old('shipping_fee', $settings->shipping_fee)" :invalid="$errors->has('shipping_fee')" class="pl-11" min="0" max="4294967295" step="1" inputmode="numeric" aria-describedby="shipping_fee-hint shipping_fee-error" required />
+                        <x-input name="shipping_fee" type="number" :value="old('shipping_fee', $settings->shipping_fee)" :invalid="$errors->has('shipping_fee')" class="pl-11" min="0" max="1000000" step="1" inputmode="numeric" aria-describedby="shipping_fee-hint shipping_fee-error" required />
                     </div>
                 </x-field>
             </section>

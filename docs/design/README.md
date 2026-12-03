@@ -27,7 +27,7 @@ Semua diagram ditulis dengan Mermaid di dalam berkas `.md`, jadi sumbernya ikut 
 - Produk dan akun staf tetap dapat dihapus permanen. Riwayat pesanan dan audit memakai salinan data; detail aturan penghapusan ada di `erd.md`.
 - Pembeli, staf, dan owner dapat melihat serta mengakhiri sesi miliknya sendiri. Staf dan owner tidak mengelola sesi pengguna lain lewat halaman ini.
 - Statistik owner berupa dua chart sederhana: jumlah pesanan dibuat dan omzet produk dari pesanan selesai, dengan pilihan 7 atau 30 hari.
-- Pengiriman dibatasi ke empat desa/kelurahan pada tabel wilayah layanan di bawah. Daftar tetap disimpan di konfigurasi aplikasi, dengan satu ongkir tetap untuk seluruh wilayah layanan.
+- Pengiriman dibatasi ke empat desa/kelurahan pada tabel wilayah layanan di bawah. Daftar tetap disimpan di konfigurasi aplikasi, dengan satu ongkir tetap Rp0–Rp1.000.000 untuk seluruh wilayah layanan.
 - Semua role memiliki pengaturan akun untuk profil, password, dan sesi sendiri. Pembeli memiliki tambahan alamat pengiriman; owner memiliki tambahan pengaturan warung untuk ongkir dan QRIS.
 - Owner mengatur ongkir tetap dan gambar QRIS di `/owner/pengaturan`. Cakupan pengaturan ini mengikuti pembahasan ongkir dan QRIS; konfigurasi keamanan tetap dikelola di aplikasi.
 - Ongkir dan referensi gambar QRIS disalin saat checkout. Perubahan pengaturan berlaku untuk pesanan baru.

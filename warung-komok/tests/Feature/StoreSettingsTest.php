@@ -52,12 +52,12 @@ class StoreSettingsTest extends TestCase
     public function test_owner_saves_maximum_fee_with_qris_and_minimal_actor_audit(): void
     {
         $owner = User::factory()->owner()->create();
-        $this->actingAs($owner)->patch('/owner/pengaturan', ['shipping_fee' => '4294967295',
+        $this->actingAs($owner)->patch('/owner/pengaturan', ['shipping_fee' => '1000000',
             'qris_image' => UploadedFile::fake()->image('private-original-name.png', 300, 300),
             'actor_id' => 999, 'metadata' => ['injected' => true], 'action' => 'owner.seeded'])
             ->assertRedirect(route('owner.settings.edit'))->assertSessionHasNoErrors();
         $settings = StoreSetting::query()->sole();
-        $this->assertSame(4294967295, $settings->shipping_fee);
+        $this->assertSame(1000000, $settings->shipping_fee);
         Storage::disk('local')->assertExists($settings->qris_image_path);
         $audit = AuditLog::query()->sole();
         $this->assertSame($owner->id, $audit->actor_id);
@@ -66,7 +66,7 @@ class StoreSettingsTest extends TestCase
         $this->assertSame(AuditAction::SettingsUpdated, $audit->action);
         $this->assertSame('store_settings', $audit->target_type);
         $this->assertSame('1', $audit->target_id);
-        $this->assertEquals(['previous_shipping_fee' => 0, 'shipping_fee' => 4294967295, 'qris_changed' => true], $audit->metadata);
+        $this->assertEquals(['previous_shipping_fee' => 0, 'shipping_fee' => 1000000, 'qris_changed' => true], $audit->metadata);
         $this->assertStringNotContainsString('private-original-name', json_encode($audit->toArray()));
         $this->get('/owner/pengaturan')->assertOk()->assertSee(route('owner.settings.qris'))->assertDontSee($settings->qris_image_path);
         $this->get('/owner/pengaturan/qris?path=../secret.txt')->assertOk()->assertHeader('Content-Type', 'image/png')
@@ -95,9 +95,24 @@ class StoreSettingsTest extends TestCase
         $this->get('/owner/pengaturan/qris')->assertOk()->assertHeader('Content-Type', 'image/jpeg');
     }
 
+    public function test_service_rejects_shipping_fee_above_maximum_before_uploading_or_auditing(): void
+    {
+        $owner = User::factory()->owner()->create();
+
+        try {
+            app(StoreSettings::class)->update($owner, 1000001, UploadedFile::fake()->image('qris.png'), null);
+            $this->fail('A shipping fee above the configured maximum was accepted.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('shipping_fee', $exception->errors());
+            $this->assertDatabaseHas('store_settings', ['id' => 1, 'shipping_fee' => 0, 'qris_image_path' => null]);
+            $this->assertDatabaseCount('audit_logs', 0);
+            $this->assertSame([], Storage::disk('local')->allFiles());
+        }
+    }
+
     public static function invalidFees(): array
     {
-        return [[null], [''], [-1], ['0.5'], ['1.0'], ['1e3'], ['4.294.967.295'], ['4294967296'], ['999999999999999999999999999999'], ['abc'], [[]]];
+        return [[null], [''], [-1], ['0.5'], ['1.0'], ['1e3'], ['Rp1.000.001'], ['1000001'], ['1000000000000'], ['999999999999999999999999999999'], ['abc'], [[]]];
     }
 
     #[DataProvider('invalidFees')]
@@ -206,6 +221,18 @@ class StoreSettingsTest extends TestCase
             $this->assertDatabaseHas('store_settings', ['id' => 1, 'shipping_fee' => 0]);
             $this->assertSame([], Storage::disk('local')->allFiles());
             $this->assertDatabaseCount('audit_logs', 0);
+        }
+    }
+
+    public function test_snapshot_rejects_a_stored_shipping_fee_above_the_configured_maximum(): void
+    {
+        DB::table('store_settings')->where('id', 1)->update(['shipping_fee' => 1000001]);
+
+        try {
+            DB::transaction(fn (): array => app(StoreSettings::class)->snapshotForCheckout());
+            $this->fail('An invalid stored shipping fee was accepted for checkout.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('checkout', $exception->errors());
         }
     }
 
