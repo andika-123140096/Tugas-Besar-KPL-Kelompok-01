@@ -28,15 +28,38 @@ Memverifikasi bahwa kontrol yang dirancang untuk Warung Komok diterapkan pada ap
 
 ## Akun dan data uji
 
-Buat akun khusus dan password acak untuk pengujian; jangan menuliskan kredensialnya dalam dokumen atau bukti. Siapkan:
+Buat akun khusus dengan password acak untuk pengujian; jangan menuliskan password, token aktif, atau kredensial lain dalam dokumen maupun bukti. Fixture berikut adalah identitas dan data sintetis untuk membedakan pelaku, bukan kredensial login:
 
-- pengunjung tanpa sesi;
-- dua pembeli (A dan B), untuk pengujian kepemilikan lintas akun;
-- dua staf (A dan B), termasuk akun yang belum menyelesaikan setup bila alur tersedia;
-- satu owner;
-- produk dengan stok cukup, stok satu unit, dan produk yang dapat dihapus; pesanan pada status yang diperlukan; file JPEG/PNG sintetis; serta nilai pengaturan uji.
+| Alias | Role / identitas fixture | Data akun sintetis |
+| --- | --- | --- |
+| V | Pengunjung tanpa sesi | Tidak ada akun atau cookie autentikasi. |
+| PB-A | Pembeli A | `uji.pembeli.a`, Pembeli Uji A, `081234560101` |
+| PB-B | Pembeli B | `uji.pembeli.b`, Pembeli Uji B, `081234560102` |
+| ST-A | Staf A | `uji.staf.a`, Staf Uji A, `081234560201` |
+| ST-B | Staf B | `uji.staf.b`, Staf Uji B, `081234560202` |
+| OW | Owner | `uji.owner`, Owner Uji, `081234560301` |
+| OP | Operator setup | Identitas operator runtime uji; bukan role aplikasi dan tidak memiliki akun endpoint HTTP. |
 
-Gunakan akun/data terpisah untuk menguji lockout, sesi multi-perangkat, reset token, transaksi bersamaan, penghapusan, dan scheduler. Hindari data pengguna nyata.
+Siapkan data bisnis sintetis berikut dan reset state sebelum rangkaian yang mengubahnya:
+
+| Alias | Data uji |
+| --- | --- |
+| PR-01 | Kopi Uji, Rp10.000, stok 5. |
+| PR-02 | Roti Uji, Rp15.000, stok 1 untuk uji persaingan checkout. |
+| PR-03 | Produk Hapus Uji, Rp7.000, stok 3 untuk uji penghapusan dan riwayat. |
+| ADR-A | Way Huwi; `Jl. Pulau Damar, Gg. Melati No. 12, RT 003/RW 002`; patokan `Pagar hijau`; pemetaan yang diharapkan: Jati Agung, Lampung Selatan, Lampung, Indonesia. |
+| ADR-TIDAK-LAYAN | Jatimulyo, hanya untuk memastikan wilayah di luar daftar layanan ditolak. |
+| ORD-A | Pesanan PB-A dengan PR-01, satu unit; ongkir uji Rp5.000; status/tenggat diatur sesuai skenario. |
+| ORD-B | Pesanan PB-B dengan PR-01, satu unit; digunakan untuk uji batas kepemilikan lintas akun. |
+| FILE-OK | PNG dan JPEG sintetis yang dapat didekode, masing-masing di bawah 2 MiB; QRIS uji maksimum 2048 × 2048 piksel. |
+| FILE-BATAS / FILE-LEBIH | Gambar sintetis tepat 2 MiB dan lebih dari 2 MiB untuk menguji batas upload. |
+| FILE-INVALID | File sintetis rusak atau isi yang tidak cocok dengan ekstensi/MIME, tanpa payload aktif. |
+| INPUT-ESCAPE | Teks literal `<b>uji-escape</b>` untuk memeriksa escaping sebagai teks. |
+| INPUT-QUERY | Nilai pencarian literal `kopi%_uji` dan parameter halaman `abc` untuk memeriksa perlakuan sebagai data/validasi. |
+
+Untuk menguji data turunan alamat, kirim nilai kecamatan/kabupaten palsu `Tanjung Senang/Bandar Lampung` bersama pilihan Way Huwi; hasil yang diharapkan tetap mengikuti pemetaan ADR-A.
+
+Untuk uji password, token, cookie, dan CSRF, buat nilai acak/sekali pakai saat eksekusi dan jangan menyimpannya pada dokumen atau artefak. Gunakan password dengan panjang 9, 10, 128, dan 129 karakter untuk batas yang ditentukan; rujuk akun dengan alias di atas. Atur fixture pesanan ke status dan waktu sebelum, tepat pada, atau setelah `expires_at` sesuai TC. Gunakan akun/data terpisah untuk lockout, sesi multi-perangkat, token reset, transaksi bersamaan, penghapusan, dan scheduler. Seluruh identitas, alamat, berkas, dan transaksi harus sintetis; jangan gunakan data pengguna nyata.
 
 ## Jenis uji dan alat
 
