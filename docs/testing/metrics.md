@@ -43,9 +43,9 @@ Pengelompokan ini menggunakan modul utama tiap test case; test case yang sama da
 | PHPUnit suite pada bukti CI sebelumnya | 386 tests | Run CI lama; bukan hasil terbaru dan bukan jumlah test case keamanan individual. |
 | Assertion PHPUnit pada bukti CI sebelumnya | 2.809 | Nilai dari log CI lama. |
 | PHPUnit skipped pada bukti CI sebelumnya | 11 | Alasan skip belum ditinjau dalam log pengujian ini. |
-| OWASP ZAP baseline/spider | Belum diuji | Belum ada laporan di `docs/evidence/zap/`. |
-| OWASP ZAP active scan | Belum diuji | Belum ada laporan/triase alert. |
-| Fuzz vector input | 2 kelas diuji via PHPUnit | Variasi kuantitas keranjang dan MIME/isi file upload invalid ditolak; state keranjang/stok dan file parsial diperiksa. Ini deterministic test vectors, bukan fuzzing manual/acak. Rincian di `test-log.md`; ZAP tidak dijalankan. |
+| OWASP ZAP authenticated passive staging | 0 FAIL / 14 WARN / 48 PASS | Run 2026-12-03; 148 URL total; alert belum ditriase manual. Rincian di `test-log.md` dan laporan `docs/evidence/zap-staging-auth.*`. |
+| OWASP ZAP authenticated active staging | 0 FAIL / 14 WARN / 48 PASS | Run 2026-12-03; 16 grup alert belum ditriase manual. Bukti tersanitasi di `docs/evidence/zap-staging-auth-active.*` dan `test-log.md`. |
+| Fuzz vector input | 2 kelas diuji via PHPUnit | Variasi kuantitas keranjang dan MIME/isi file upload invalid ditolak; state keranjang/stok dan file parsial diperiksa. Ini deterministic test vectors, bukan fuzzing manual/acak. Rincian di `test-log.md`; bukan bagian dari scan ZAP. |
 | Temuan keamanan tervalidasi | Belum ditentukan | Tidak menyimpulkan nol temuan sebelum pemindaian dan triase dilakukan. |
 
 ## Pembaruan metrik

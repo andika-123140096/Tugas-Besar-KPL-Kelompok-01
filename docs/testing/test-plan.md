@@ -8,8 +8,8 @@ Memverifikasi bahwa kontrol yang dirancang untuk Warung Komok diterapkan pada ap
 
 - Pengujian fungsional keamanan untuk seluruh [SR-01–SR-27](../security/security-requirements.md#persyaratan-terukur), termasuk autentikasi, otorisasi, validasi, sesi, file, checkout, pembayaran manual, audit, scheduler, konfigurasi, dependensi, limiter, dan seed owner.
 - Minimal 27 test case pada [test-cases.md](test-cases.md), dibagi ke perspektif positif, negatif, skenario dunia nyata, dan kondisi batas.
-- Pengujian manual berbantuan browser/HTTP client, pemeriksaan state database dan file uji, fuzzing sederhana pada minimal dua input, serta DAST OWASP ZAP pada aplikasi lokal.
-- ZAP: baseline/spider dan active scan. Alert wajib ditinjau manual dan dicatat sebagai valid, false positive, atau perlu triase.
+- Pengujian manual berbantuan browser/HTTP client, pemeriksaan state database dan file uji, fuzzing sederhana pada minimal dua input, serta DAST OWASP ZAP pada aplikasi lokal dan staging yang disetujui.
+- ZAP: baseline/spider dan active scan pada lingkungan lokal serta origin staging yang ditetapkan. Active scan staging wajib mengikuti batas cakupan, jendela uji, dan kontrol pemulihan pada bagian Lingkungan. Alert wajib ditinjau manual dan dicatat sebagai valid, false positive, atau perlu triase.
 - Pemeriksaan keluaran CI yang relevan: PHPUnit, Composer audit, dan Semgrep. Hasil alat bukan pengganti uji alur bisnis/otorisasi.
 
 ## Di luar cakupan
@@ -23,8 +23,10 @@ Memverifikasi bahwa kontrol yang dirancang untuk Warung Komok diterapkan pada ap
 
 1. Lingkungan utama: aplikasi lokal melalui Docker Compose, database dan file terisolasi, memakai konfigurasi uji serta data sintetis.
 2. Reset database dan storage privat dilakukan sebelum rangkaian uji yang mengubah state. Catat revisi aplikasi, konfigurasi (tanpa nilai rahasia), versi runtime, dan URL lokal.
-3. ZAP active scan hanya diarahkan ke origin lokal aplikasi yang diotorisasi, dengan data uji dan database yang dapat dipulihkan. Jangan arahkan scan ke domain publik atau staging tanpa persetujuan eksplisit dan jendela uji yang disetujui.
-4. Pemeriksaan khusus Cloudflare/Nginx/HTTPS staging pada SR-19 memerlukan lingkungan staging dan otorisasi operator. Jika tidak tersedia, hasilnya `Belum diuji` atau `Terhalang`, bukan lulus dari pengujian lokal.
+3. Target active scan staging dibatasi pada origin `https://warung-komok-staging.hengker.tech`. Jangan mengikuti redirect atau memindai host lain, production, maupun layanan pihak ketiga.
+4. Active scan staging wajib dijadwalkan pada jendela uji yang disetujui pemilik/operator dan dikoordinasikan dengan pihak yang memantau layanan. Sebelum mulai, pastikan data uji sintetis, akun uji khusus, pemulihan database/storage tersedia, serta konfigurasi cakupan, kekuatan, laju, konkurensi, dan batas durasi dicatat. Nilai konfigurasi spesifik ditetapkan sebelum setiap run; dokumen ini tidak menetapkan angka yang belum disepakati.
+5. Kecualikan aksi bisnis yang mengubah state, termasuk mutasi akun, pesanan, stok, pembayaran, perubahan password, logout, dan upload. Hentikan scan bila terjadi perubahan state tak terduga, lockout akun uji, lonjakan error/latensi, atau dampak layanan. Jangan menyimpan kredensial, cookie, token, atau data pribadi dalam plan maupun laporan; sanitasi bukti sebelum disimpan.
+6. Pemeriksaan khusus Cloudflare/Nginx/HTTPS staging pada SR-19 memerlukan lingkungan staging dan otorisasi operator. Jika tidak tersedia, hasilnya `Belum diuji` atau `Terhalang`, bukan lulus dari pengujian lokal.
 
 ## Akun dan data uji
 
@@ -69,7 +71,7 @@ Untuk uji password, token, cookie, dan CSRF, buat nilai acak/sekali pakai saat e
 | Negatif/otorisasi | Browser dan HTTP client; variasikan role, kepemilikan, CSRF, token, status, serta file target dengan data uji. |
 | Dunia nyata / integrasi | Alur pembeli–staf–owner, beberapa sesi, checkout, status pesanan, scheduler, audit, dan konfigurasi. |
 | Kondisi batas / fuzzing | Kasus panjang minimum/maksimum, batas ukuran/dimensi, angka negatif/desimal, tipe data salah, karakter khusus dan input sangat panjang. Fuzzing dibatasi pada dua input atau lebih di lingkungan lokal. |
-| DAST | OWASP ZAP baseline/spider lalu active scan pada URL lokal. Simpan laporan dan versi konfigurasi; triase setiap alert secara manual. |
+| DAST | OWASP ZAP baseline/spider lalu active scan lokal dan staging. Active scan staging hanya pada origin yang ditetapkan, dalam jendela uji yang disetujui, dengan akun/data sintetis, aksi mutasi dikecualikan, serta batas run dan prosedur stop/pemulihan yang dicatat. Simpan laporan tersanitasi dan versi konfigurasi; triase setiap alert secara manual. |
 | Otomatis / supply chain | PHPUnit pada workflow; `composer audit --locked`; Semgrep; verifikasi metadata run dan revisi. NPM policy diverifikasi terpisah sesuai SR-20. |
 
 ## Kriteria lulus
@@ -89,7 +91,7 @@ Urutan kerja dalam Minggu 4; tanggal aktual diisi oleh kelompok saat eksekusi.
 | 1 | Bekukan fitur; siapkan aplikasi lokal, data sintetis, akun uji, dan reset state. | Revisi/build dan konfigurasi uji tercatat. |
 | 2 | Jalankan PHPUnit/CI dan uji positif serta validasi input. | Hasil otomatis dan test log. |
 | 3 | Jalankan uji negatif, otorisasi, sesi, audit, serta dua atau lebih fuzz input. | Request/response, state, screenshot/log yang disanitasi. |
-| 4 | Jalankan ZAP baseline/spider dan active scan lokal; verifikasi alert satu per satu. | Laporan ZAP dan triase. |
+| 4 | Jalankan ZAP baseline/spider dan active scan lokal serta staging sesuai batas lingkungan; verifikasi alert satu per satu. | Laporan ZAP tersanitasi dan triase. |
 | 5 | Uji ulang perbaikan, hitung metrik, periksa bug bar, siapkan demo. | Test log final dan ringkasan status. |
 
 ## Pembagian penguji

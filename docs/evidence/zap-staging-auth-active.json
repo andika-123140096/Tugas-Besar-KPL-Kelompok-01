@@ -1,0 +1,21 @@
+{
+  "format": "sanitized-zap-report-summary",
+  "generated": "Thu, 3 Dec 2026 08:06:56",
+  "target": "https://warung-komok-staging.hengker.tech",
+  "result": {
+    "fail": 0,
+    "warn": 14,
+    "pass": 48
+  },
+  "alertGroups": 16,
+  "alertGroupRiskCounts": {
+    "high": 0,
+    "medium": 6,
+    "low": 4,
+    "informational": 6
+  },
+  "sanitization": {
+    "cookieHeaderValues": "redacted",
+    "detail": "Sanitized summary; raw request and response header values are omitted."
+  }
+}

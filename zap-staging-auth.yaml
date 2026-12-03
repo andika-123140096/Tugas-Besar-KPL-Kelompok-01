@@ -1,0 +1,153 @@
+env:
+  contexts:
+    - name: staging
+      urls:
+        - https://warung-komok-staging.hengker.tech/
+      includePaths:
+        - https://warung-komok-staging\.hengker\.tech/.*
+      excludePaths:
+        - https://warung-komok-staging\.hengker\.tech/logout.*
+      authentication:
+        method: form
+        parameters:
+          loginPageUrl: https://warung-komok-staging.hengker.tech/login
+          loginRequestUrl: https://warung-komok-staging.hengker.tech/login
+          loginRequestBody: username={%username%}&password={%password%}&_token=csrf-placeholder
+        verification:
+          method: response
+          loggedInRegex: Keluar
+          loggedOutRegex: Masuk
+      sessionManagement:
+        method: cookie
+      users:
+        - name: owner
+          credentials:
+            username: ${zapOwnerUsername}
+            password: ${zapOwnerPassword}
+        - name: staff
+          credentials:
+            username: ${zapStaffUsername}
+            password: ${zapStaffPassword}
+        - name: customer
+          credentials:
+            username: ${zapCustomerUsername}
+            password: ${zapCustomerPassword}
+  vars:
+    zapOwnerUsername: ${ZAP_OWNER_USERNAME}
+    zapOwnerPassword: ${ZAP_OWNER_PASSWORD}
+    zapStaffUsername: ${ZAP_STAFF_USERNAME}
+    zapStaffPassword: ${ZAP_STAFF_PASSWORD}
+    zapCustomerUsername: ${ZAP_CUSTOMER_USERNAME}
+    zapCustomerPassword: ${ZAP_CUSTOMER_PASSWORD}
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+    maxDuration: 1800
+jobs:
+  - type: passiveScan-config
+    parameters:
+      enableTags: false
+      maxAlertsPerRule: 10
+  - type: requestor
+    parameters:
+      user: owner
+    requests:
+      - url: https://warung-komok-staging.hengker.tech/owner/statistik/
+        name: Verify owner login
+        responseCode: 200
+  - type: requestor
+    parameters:
+      user: staff
+    requests:
+      - url: https://warung-komok-staging.hengker.tech/staf/pesanan/
+        name: Verify staff login
+        responseCode: 200
+  - type: requestor
+    parameters:
+      user: customer
+    requests:
+      - url: https://warung-komok-staging.hengker.tech/keranjang
+        name: Verify customer login
+        responseCode: 200
+  - type: spider
+    parameters:
+      context: staging
+      user: owner
+      url: https://warung-komok-staging.hengker.tech/
+      maxDuration: 3
+      maxDepth: 5
+      maxChildren: 50
+      postForm: false
+      processForm: false
+      logoutAvoidance: true
+  - type: spider
+    parameters:
+      context: staging
+      user: staff
+      url: https://warung-komok-staging.hengker.tech/
+      maxDuration: 3
+      maxDepth: 5
+      maxChildren: 50
+      postForm: false
+      processForm: false
+      logoutAvoidance: true
+  - type: spider
+    parameters:
+      context: staging
+      user: customer
+      url: https://warung-komok-staging.hengker.tech/
+      maxDuration: 3
+      maxDepth: 5
+      maxChildren: 50
+      postForm: false
+      processForm: false
+      logoutAvoidance: true
+  - type: activeScan
+    parameters:
+      context: staging
+      user: owner
+      maxScanDurationInMins: 5
+      defaultStrength: Low
+      delayInMs: 100
+      threadPerHost: 1
+      maxAlertsPerRule: 10
+  - type: activeScan
+    parameters:
+      context: staging
+      user: staff
+      maxScanDurationInMins: 5
+      defaultStrength: Low
+      delayInMs: 100
+      threadPerHost: 1
+      maxAlertsPerRule: 10
+  - type: activeScan
+    parameters:
+      context: staging
+      user: customer
+      maxScanDurationInMins: 5
+      defaultStrength: Low
+      delayInMs: 100
+      threadPerHost: 1
+      maxAlertsPerRule: 10
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 1
+  - type: outputSummary
+    parameters:
+      format: Long
+      summaryFile: /zap/wrk/output/zap-staging-auth-active-summary.json
+  - type: report
+    parameters:
+      reportDescription: Authenticated active and passive scan across the owner, staff, and customer test accounts.
+      reportDir: /zap/wrk/output/
+      reportFile: zap-staging-auth-active.html
+      reportTitle: ZAP Authenticated Active Scan
+      template: traditional-html
+  - type: report
+    parameters:
+      reportDescription: Authenticated active and passive scan across the owner, staff, and customer test accounts.
+      reportDir: /zap/wrk/output/
+      reportFile: zap-staging-auth-active.json
+      reportTitle: ZAP Authenticated Active Scan
+      template: traditional-json

@@ -1,3 +1,4 @@
 /.env
 /.env.owner
 /.env.staging
+/.env.zap-staging
