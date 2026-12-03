@@ -38,6 +38,9 @@ server {
     index index.php;
     charset utf-8;
     add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options SAMEORIGIN always;
+    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'" always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
     client_max_body_size 3m;
     access_log /var/log/nginx/access.log recovery_private;
     error_page 413 = @upload_too_large;
@@ -57,6 +60,9 @@ server {
     location @upload_too_large {
         default_type text/plain;
         add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options SAMEORIGIN always;
+    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'" always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
         add_header Cache-Control no-store always;
         return 413 "Permintaan terlalu besar. Unggahan gambar maksimal 2 MiB; kurangi ukuran file lalu coba lagi.\n";
     }

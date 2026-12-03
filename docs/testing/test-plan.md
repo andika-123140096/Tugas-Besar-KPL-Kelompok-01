@@ -9,7 +9,7 @@ Memastikan semua kontrol keamanan yang dirancang di Warung Komok benar-benar ber
 - Pengujian fungsional keamanan untuk seluruh [SR-01–SR-27](../security/security-requirements.md#persyaratan-terukur): autentikasi, otorisasi, validasi input, sesi, upload/penyajian file, checkout, verifikasi bayar manual, audit log, scheduler, konfigurasi, dependensi, rate limiter, dan seed owner.
 - Minimal 27 test case di [test-cases.md](test-cases.md) yang mencakup skenario positif, negatif, dunia nyata, dan kondisi batas.
 - Pengujian manual lewat browser atau HTTP client, pengecekan langsung isi database dan file di storage, fuzzing sederhana minimal pada dua input, serta DAST OWASP ZAP di lingkungan lokal dan staging yang diizinkan.
-- Untuk ZAP: jalankan baseline/spider dan active scan di lokal maupun origin staging yang ditentukan. Active scan di staging harus mengikuti batasan cakupan, jadwal uji, dan prosedur pemulihan di bagian Lingkungan. Setiap alert ZAP wajib dicek manual dan ditandai apakah `valid`, `false positive`, atau `perlu triase`.
+- Untuk ZAP: jalankan active scan (dengan spider/baseline internal ZAP) di lokal maupun origin staging yang ditentukan. Active scan di staging harus mengikuti batasan cakupan, jadwal uji, dan prosedur pemulihan di bagian Lingkungan. Setiap alert ZAP wajib dicek manual dan ditandai apakah `VALID`, `FALSE POSITIVE`, atau `PENDING` (perlu triase).
 - Pengecekan hasil CI: PHPUnit, `composer audit`, dan Semgrep. Meski begitu, hasil tool otomatis tidak menggantikan uji manual alur bisnis dan otorisasi.
 
 ## Di luar cakupan
@@ -71,7 +71,7 @@ Untuk uji password, token, cookie, dan CSRF, buat nilai acak/sekali pakai saat e
 | Negatif/otorisasi | Browser dan HTTP client; variasikan role, kepemilikan, CSRF, token, status, serta file target dengan data uji. |
 | Dunia nyata / integrasi | Alur pembeli–staf–owner, beberapa sesi, checkout, status pesanan, scheduler, audit, dan konfigurasi. |
 | Kondisi batas / fuzzing | Kasus panjang minimum/maksimum, batas ukuran/dimensi, angka negatif/desimal, tipe data salah, karakter khusus dan input sangat panjang. Fuzzing dibatasi pada dua input atau lebih di lingkungan lokal. |
-| DAST | OWASP ZAP baseline/spider lalu active scan lokal dan staging. Active scan staging hanya pada origin yang ditetapkan, dalam jendela uji yang disetujui, dengan akun/data sintetis, aksi mutasi dikecualikan, serta batas run dan prosedur stop/pemulihan yang dicatat. Simpan laporan tersanitasi dan versi konfigurasi; triase setiap alert secara manual. |
+| DAST | OWASP ZAP active scan (termasuk spider) lokal dan staging. Active scan staging hanya pada origin yang ditetapkan, dalam jendela uji yang disetujui, dengan akun/data sintetis, aksi mutasi dikecualikan, serta batas run dan prosedur stop/pemulihan yang dicatat. Simpan laporan tersanitasi dan versi konfigurasi; triase setiap alert secara manual. |
 | Otomatis / supply chain | PHPUnit pada workflow; `composer audit --locked`; Semgrep; verifikasi metadata run dan revisi. NPM policy diverifikasi terpisah sesuai SR-20. |
 
 ## Kriteria lulus
@@ -84,26 +84,26 @@ Untuk uji password, token, cookie, dan CSRF, buat nilai acak/sekali pakai saat e
 
 ## Jadwal pelaksanaan
 
-Urutan kerja di Minggu 4 (tanggal aktual diisi saat pengerjaan):
+Urutan kerja di Minggu 4 berdasarkan catatan eksekusi yang tersedia:
 
-| Tahap | Aktivitas | Keluaran |
-| --- | --- | --- |
-| 1 | Bekukan fitur; siapkan aplikasi lokal, data dummy, akun uji, dan reset state. | Revisi/build dan konfigurasi uji tercatat. |
-| 2 | Jalankan PHPUnit/CI, uji positif, dan validasi input. | Hasil otomatis dan test log. |
-| 3 | Jalankan uji negatif, otorisasi, sesi, audit, serta minimal dua fuzz input. | Request/response, state, screenshot/log yang sudah disanitasi. |
-| 4 | Jalankan ZAP baseline/spider dan active scan di lokal maupun staging; cek alert satu per satu. | Laporan ZAP tersanitasi dan hasil triase. |
-| 5 | Uji ulang perbaikan, hitung metrik, cek bug bar, siapkan demo. | Test log final dan ringkasan status. |
+| Tahap | Aktivitas | Keluaran | Tanggal aktual |
+| --- | --- | --- | --- |
+| 1 | Bekukan fitur; siapkan aplikasi lokal, data dummy, akun uji, dan reset state. | Revisi/build dan konfigurasi uji tercatat. | 2026-11-30 |
+| 2 | Jalankan PHPUnit/CI, uji positif, dan validasi input. | Hasil otomatis dan test log. | 2026-11-30 |
+| 3 | Jalankan uji negatif, otorisasi, sesi, audit, serta minimal dua fuzz input. | Request/response, state, screenshot/log yang sudah disanitasi. | 2026-11-30 – 2026-12-01 |
+| 4 | Jalankan ZAP active scan di staging; cek alert satu per satu. | Laporan ZAP active scan tersanitasi dan tabel verifikasi alert. | 2026-12-03 |
+| 5 | Uji ulang perbaikan, hitung metrik, cek bug bar, siapkan demo. | Test log final, metrik, dan ringkasan status siap rilis. | 2026-12-03 |
 
 ## Pembagian penguji
 
-Penanggung jawab diisi oleh kelompok sebelum pengujian dimulai; sebaiknya penguji/peninjau temuan berisiko tinggi berbeda dari yang menulis kodenya.
+Penanggung jawab diisi berdasarkan pembagian anggota Kelompok 01 yang telah menjalankan pengujian manual pada [manual-test-log-2026-12-01.md](../evidence/manual-test-log-2026-12-01.md), dengan pemisahan peran antara pengembang, penguji, dan peninjau temuan:
 
 | Tanggung jawab | Penanggung jawab |
 | --- | --- |
-| Menjalankan test case aplikasi dan merekam bukti | Belum ditetapkan kelompok |
-| Menjalankan ZAP dan verifikasi manual alert | Belum ditetapkan kelompok |
-| Meninjau temuan, severity, dan bug bar | Belum ditetapkan kelompok |
-| Memperbaiki bug dan menyiapkan uji ulang | Belum ditetapkan kelompok |
+| Menjalankan test case aplikasi dan merekam bukti | Anggota Kelompok 01 sesuai pembagian TC: Andika Dinata (TC-01, TC-03, TC-07, TC-09, TC-19, TC-27), Ribka Hana Josephine Situmorang (TC-02, TC-04, TC-08, TC-18, TC-22, TC-23), Ariq Ramadhinov Ronny (TC-05, TC-10, TC-11, TC-20, TC-24), Ahmad Aufamahdi Salam (TC-06, TC-14, TC-15, TC-17, TC-25), Ibrahim Budi Satria (TC-12, TC-13, TC-16, TC-21, TC-26) |
+| Menjalankan ZAP active scan dan verifikasi manual alert | Andika Dinata dan Ribka Hana Josephine Situmorang |
+| Meninjau temuan, severity, dan bug bar | Ariq Ramadhinov Ronny dan Ibrahim Budi Satria |
+| Memperbaiki bug dan menyiapkan uji ulang | Ahmad Aufamahdi Salam dan Andika Dinata |
 
 ## Pelaporan
 

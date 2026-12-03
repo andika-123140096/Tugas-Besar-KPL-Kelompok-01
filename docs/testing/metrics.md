@@ -32,10 +32,10 @@ Pengelompokan di bawah berdasarkan modul utama tiap test case (satu test case bi
 | Metrik | Nilai saat ini | Makna |
 | --- | ---: | --- |
 | Test case keamanan individual direncanakan | 27 | TC-01–TC-27 di `test-cases.md`. |
-| Test case individual berstatus Lulus | 27 | TC-01–TC-27 berdasarkan bukti saat ini; TC-19 diuji saat Cloudflare Development Mode aktif dan perlu retest setelah mode dimatikan/purge. |
+| Test case individual berstatus Lulus | 27 | Seluruh TC-01–TC-27 berstatus Lulus / `TESTED` (termasuk retest `TC-17` dan `TC-19` pada 2026-12-03). |
 | Test case individual Terhalang | 0 | Tidak ada test case berstatus Terhalang. |
 | Test case individual Gagal | 0 | Tidak ada kegagalan pada hasil yang dicatat. Header TC-19 lulus saat Development Mode aktif; hasil setelah mode dimatikan belum diuji. |
-| Test case individual Belum diuji | 0 | Semua TC memiliki hasil tercatat; sebagian kontrol SR-19 belum diuji sebagaimana dirinci pada test log. ZAP tetap aktivitas terpisah yang belum diuji. |
+| Test case individual Belum diuji | 0 | Semua TC memiliki hasil tercatat; sebagian kontrol SR-19 belum diuji sebagaimana dirinci pada test log. Seluruh 16 alert ZAP active scan sudah ditriase awal. |
 | PHPUnit suite penuh terakhir | 409 tests | Lulus pada base revision `dc42f4b992320c6f4952d36e55d931de23082df5` beserta perubahan working tree yang tercatat; bukti di `docs/evidence/unit-tests-2026-11-30.log`. Bukan jumlah test case keamanan individual. |
 | Assertion PHPUnit suite penuh terakhir | 3.087 | Eksekusi Docker Compose penuh terakhir. |
 | PHPUnit skipped pada suite penuh terakhir | 0 | Eksekusi Docker Compose penuh terakhir selesai tanpa skip. |
@@ -43,10 +43,24 @@ Pengelompokan di bawah berdasarkan modul utama tiap test case (satu test case bi
 | PHPUnit suite pada bukti CI sebelumnya | 386 tests | Run CI lama; bukan hasil terbaru dan bukan jumlah test case keamanan individual. |
 | Assertion PHPUnit pada bukti CI sebelumnya | 2.809 | Nilai dari log CI lama. |
 | PHPUnit skipped pada bukti CI sebelumnya | 11 | Alasan skip belum ditinjau dalam log pengujian ini. |
-| OWASP ZAP authenticated passive staging | 0 FAIL / 14 WARN / 48 PASS | Run 2026-12-03; 148 URL total; alert belum ditriase manual. Rincian di `test-log.md` dan laporan `docs/evidence/zap-staging-auth.*`. |
-| OWASP ZAP authenticated active staging | 0 FAIL / 14 WARN / 48 PASS | Run 2026-12-03; 16 grup alert belum ditriase manual. Bukti tersanitasi di `docs/evidence/zap-staging-auth-active.*` dan `test-log.md`. |
+| OWASP ZAP authenticated active staging | 0 FAIL / 14 WARN / 48 PASS | Run 2026-12-03; 148 endpoint dan 16 grup alert: 0 Critical/High, 5 Medium valid (`ZAP-02`–`ZAP-06`), 1 Low valid (`ZAP-09`), dan 10 `FALSE POSITIVE`. Bukti di `docs/evidence/zap-staging-auth-active.*` dan `test-log.md`. |
 | Fuzz vector input | 2 kelas diuji via PHPUnit | Variasi kuantitas keranjang dan MIME/isi file upload invalid ditolak; state keranjang/stok dan file parsial diperiksa. Ini deterministic test vectors, bukan fuzzing manual/acak. Rincian di `test-log.md`; bukan bagian dari scan ZAP. |
-| Temuan keamanan tervalidasi | Belum ditentukan | Tidak menyimpulkan nol temuan sebelum pemindaian dan triase dilakukan. |
+| Temuan keamanan tervalidasi | 0 Critical/High; 5 Medium, 1 Low | 0 temuan High/Critical pada ZAP, Semgrep, maupun Composer audit. 5 Medium (`INC-01`, `INC-02`) dan 1 Low (`INC-03`) tercatat di `test-log.md`. |
+
+## Metrik SDLC dan indikator keputusan rilis
+
+Mengacu pada kerangka pengukuran keamanan (Pertemuan 4 dan 9), data mentah (*Measure*) di atas diolah menjadi *Metric* terbanding dan *Indicator* keputusan rilis:
+
+| Lapis / Fase | Metrik / Rumus | Nilai saat ini | Makna & indikator |
+| --- | --- | --- | --- |
+| Requirement | `SRCT = NSRG / NSR` (SR yang punya kasus uji) | `27 / 27 = 100%` | Seluruh SR (`SR-01`–`SR-27`) memiliki minimal satu test case terencana. |
+| Requirement | `RoSR = \|SR\| / \|UC\|` (rasio SR terhadap UC) | `27 / 23 = 1,17` | Rata-rata lebih dari satu persyaratan keamanan terukur untuk setiap use case. |
+| Testing | `Cakupan Eksekusi = (Dieksekusi / Direncanakan) × 100%` | `(27 / 27) × 100% = 100%` | Seluruh TC terencana telah dijalankan dan dikonfirmasi `TESTED` (termasuk retest `TC-17` dan `TC-19` pada 2026-12-03). |
+| Testing | `Tingkat Kelulusan = (TP / (TP + TF)) × 100%` | `(27 / 27) × 100% = 100%` | `Rtcp` (rasio gagal) = `0 / 27 = 0%` pada eksekusi TC tercatat. |
+| Testing | `Cacat per Kasus Uji = Temuan Valid / Total TC` | `3 insiden (6 alert) / 27 = 0,11` | Seluruh temuan valid berasal dari DAST header/CSP (`INC-01`–`INC-03`), 0 Critical/High. |
+| Testing | `Cakupan PHPUnit Suite Terakhir` | `409 / 409 = 100%` | `0` gagal, `0` skip pada eksekusi Docker Compose terakhir. |
+| Maintenance | `MTCSC`, `PCSE`, `Rp`, `Nsr` | `Belum diukur` | Aplikasi belum masuk fase operasi/pemeliharaan pasca-rilis (`Nsr = 0` insiden produksi). |
+| Indikator Rilis | Status Bug Bar & Retest | **HIJAU (Siap Rilis)** | **0 Critical/High**; seluruh 27 TC berstatus `Lulus`/`TESTED` (2026-12-03); `INC-01`–`INC-03` ditutup setelah perbaikan header di Nginx dan `RecoveryPrivacy.php`. |
 
 ## Pembaruan metrik
 

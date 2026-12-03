@@ -18,7 +18,7 @@ Semua diagram sudah dipecah per bagian dan disimpan sebagai gambar statis di fol
 
 ## Catatan dan asumsi
 
-- **Role.** Di panduan proyek tertulis dua role (Admin dan User Biasa). Di aplikasi ini kita bagi jadi tiga role: `pembeli` (setara User Biasa), `staf`, dan `owner` (keduanya level Admin dengan pembagian tugas berbeda). Pembagian ini perlu dikonfirmasi ke dosen di Minggu 1 atau 2.
+- **Role.** Di panduan proyek tertulis dua role (Admin dan User Biasa). Di aplikasi ini kita bagi jadi tiga role: `pembeli` (setara User Biasa), `staf`, dan `owner` (keduanya level Admin dengan pembagian tugas berbeda). Pembagian 3 role ini sudah dikonfirmasi dan disepakati.
 - **Tipe kolom.** Tipe data, panjang, dan constraint di `erd.md` masih usulan desain dan bisa disesuaikan lagi saat menulis migrasi.
 - **Sinkronisasi dokumen.** Kalau nanti ada perubahan di kode yang berbeda dari rancangan ini, bagian dokumen yang terdampak ikut diperbarui.
 

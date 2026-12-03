@@ -2,3 +2,4 @@
 /.env.owner
 /.env.staging
 /.env.zap-staging
+/docs/references/
