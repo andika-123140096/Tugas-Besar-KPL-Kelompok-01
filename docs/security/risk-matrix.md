@@ -1,10 +1,10 @@
 # Matriks risiko Warung Komok
 
-Tahap SDL: Requirements. Penilaian berbasis [abuse case](abuse-cases.md) dan [desain](../design/README.md), 12 November 2026. Seluruh skor merupakan estimasi kualitatif, bukan probabilitas statistik atau hasil pengujian. Skala ini adalah penyederhanaan proyek dari konsep kemungkinan × dampak dalam [OWASP Risk Rating Methodology](https://community.owasp.org/OWASP_Risk_Rating_Methodology), bukan penerapan lengkap perhitungan OWASP.
+Tahap SDL: Requirements. Penilaian ini disusun dari [abuse case](abuse-cases.md) dan [desain](../design/README.md) per 12 November 2026. Semua skor bersifat perkiraan kualitatif, bukan hitungan statistik atau hasil pengujian. Skalanya menyederhanakan konsep kemungkinan × dampak dari [OWASP Risk Rating Methodology](https://community.owasp.org/OWASP_Risk_Rating_Methodology), bukan memakai rumus penuh OWASP.
 
 ## Metode dan skala
 
-Risiko awal dinilai dengan asumsi kontrol spesifik skenario belum efektif. Risiko residual memperkirakan keadaan setelah seluruh SR terkait diterapkan dengan benar. Risiko residual **belum terverifikasi** dan tidak berarti risiko sudah diterima. Bila gap desain masih ada, estimasi residual bersifat bersyarat. Pilih nilai tertinggi yang sesuai skenario realistis; penurunan kemungkinan harus dijelaskan, dampak tidak otomatis turun karena ada kontrol.
+Risiko awal dinilai dengan anggapan kontrol khusus skenario tersebut belum berjalan efektif. Risiko residual memperkirakan kondisi setelah semua SR terkait diterapkan dengan benar—**statusnya belum terverifikasi** dan bukan berarti sudah diterima. Kalau masih ada gap desain, skor residual dianggap bersyarat. Penilaian mengambil nilai tertinggi yang realistis; kontrol bisa menurunkan kemungkinan (dengan alasan jelas), tapi dampak tidak otomatis ikut turun.
 
 | Nilai | Kemungkinan (K) | Dampak (D) |
 | --- | --- | --- |
@@ -98,9 +98,9 @@ K dan D pada tabel ini adalah nilai setelah kontrol yang dirujuk bekerja. **Stat
 
 ## Prioritas dan penerimaan
 
-- Risiko awal tinggi memprioritaskan implementasi dan pengujian kontrol; sedang ditangani terjadwal; rendah dipantau. Skor sama diprioritaskan berdasarkan pembayaran/data pribadi, jangkauan akun, dan kemudahan eksploitasi.
-- Residual tinggi bukti bayar palsu (RISK-19) belum diterima sebagai risiko operasional. Perlu prosedur verifikasi manual yang dirinci dan diuji bersama staf/owner. Tidak menambah integrasi bank atau payment gateway melalui dokumen ini.
-- Desain secara eksplisit menerima kemungkinan pendaftaran ulang setelah blokir (RISK-02), keterbatasan validasi lokasi fisik dari alamat teks (RISK-08), serta audit yang tidak tahan ubah terhadap administrator DB langsung (RISK-27). Penerimaan tersebut tidak membenarkan kegagalan kontrol aplikasi yang diwajibkan.
-- Throttle/expiry hanya mengurangi penahanan stok (RISK-16); kebutuhan kebijakan tambahan dibawa sebagai keputusan berikutnya, tidak langsung dianggap diterima atau diimplementasikan.
-- Catatan penerimaan baru harus menyebut risiko/skenario, alasan, kontrol kompensasi bila ada, residual, pihak penerima, tanggal, serta kapan ditinjau ulang. Status rancangan saat ini bukan persetujuan penerimaan baru.
-- Risiko teoretis dan severity cacat terkonfirmasi berbeda. Keputusan boleh demo/rilis mengikuti [bug bar](bug-bar.md), dengan tindak lanjut risiko/gap dicatat secara terpisah. Skor sedang karena K rendah tidak menurunkan otomatis severity cacat yang terbukti membocorkan bukti bayar.
+- Risiko awal tinggi diprioritaskan saat implementasi dan pengujian kontrol; risiko sedang dikerjakan terjadwal; risiko rendah tetap dipantau. Jika skornya sama, prioritas didahulukan untuk skenario yang menyentuh pembayaran, data pribadi, jangkauan akun, dan kemudahan eksploitasi.
+- Risiko residual tinggi bukti bayar palsu (RISK-19) belum diterima secara operasional—masih perlu SOP verifikasi manual yang jelas dan diuji bersama staf/owner (tanpa menambah payment gateway).
+- Desain menerima risiko daftar ulang setelah blokir (RISK-02), keterbatasan cek lokasi fisik dari teks alamat (RISK-08), dan audit yang tidak tahan diubah oleh admin DB langsung (RISK-27). Penerimaan ini tentu tidak membenarkan jika kontrol aplikasi yang wajib malah gagal.
+- Throttle dan batas waktu checkout hanya mengurangi penahanan stok (RISK-16); kalau nanti butuh aturan tambahan, akan diputuskan terpisah.
+- Setiap persetujuan penerimaan risiko baru wajib mencantumkan skenario/risiko, alasan, kontrol kompensasi (jika ada), skor residual, nama pihak penerima, tanggal, dan jadwal tinjau ulang.
+- Skor risiko teoretis berbeda dengan severity bug nyata. Keputusan layak demo/rilis tetap mengacu ke [bug bar](bug-bar.md)—misalnya, skor residual sedang karena peluang rendah tidak otomatis menurunkan severity jika saat dites ternyata bocor bukti bayar.

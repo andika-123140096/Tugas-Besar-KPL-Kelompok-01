@@ -1,12 +1,12 @@
 # Use case Warung Komok
 
-Tahap SDL: Requirements. Baseline: [README desain](../design/README.md), [arsitektur](../design/architecture.md), [ERD](../design/erd.md), dan [DFD](../design/dfd.md), 12 November 2026, dengan pembaruan keputusan autentikasi, pemulihan, dan seed owner pada 14 November 2026. Daftar ini diturunkan dari desain, bukan hasil pengamatan fitur yang sudah berjalan. Hubungan lengkap dengan abuse case ada di [matriks keterlacakan](README.md#matriks-keterlacakan).
+Tahap SDL: Requirements. Disusun dari [README desain](../design/README.md), [arsitektur](../design/architecture.md), [ERD](../design/erd.md), dan [DFD](../design/dfd.md) per 12 November 2026 (plus pembaruan aturan autentikasi, pemulihan akun, dan seed owner 14 November 2026). Daftar ini diturunkan langsung dari rancangan sistem, bukan dari fitur yang sudah jadi. Hubungan ke abuse case ada di [matriks keterlacakan](README.md#matriks-keterlacakan).
 
 ## Aktor dan aturan bersama
 
-Pengunjung belum login. Pembeli mengelola akun, alamat, sesi, keranjang, dan pesanannya sendiri. Staf mengelola produk, pesanan, dan administrasi akun pembeli. Owner mengelola akun staf, pengaturan warung, statistik, serta membaca audit. Owner tidak mendapat hak staf secara otomatis dan tidak dapat mengubah pesanan. Semua role mengelola profil, password, dan sesi sendiri.
+Pengunjung adalah pengguna yang belum login. Pembeli mengelola akun, alamat, sesi, keranjang, dan pesanannya sendiri. Staf mengelola produk, pesanan, dan administrasi akun pembeli. Owner mengelola akun staf, pengaturan warung, statistik, serta membaca audit log—tanpa otomatis mendapat hak staf dan tidak bisa mengubah pesanan. Semua role bisa mengelola profil, password, dan sesi miliknya sendiri.
 
-Pada setiap alur, kegagalan autentikasi, otorisasi, atau validasi menghentikan operasi sebelum perubahan bisnis. Daftar menggunakan paginasi dan filter; waktu tampilan UTC+7. Aktor sistem pada UC-22 dan operator setup pada UC-23 bukan role pengguna baru. Operator setup memerlukan akses runtime untuk menjalankan seeder. Nomor langkah pada alur menunjukkan urutan normal; skenario serangan dirinci terpisah dalam [abuse case](abuse-cases.md).
+Di setiap alur, kalau autentikasi, otorisasi, atau validasi gagal, proses langsung berhenti sebelum mengubah data bisnis. Semua daftar memakai paginasi dan filter dengan waktu tampilan UTC+7. Aktor sistem di UC-22 (scheduler) dan operator setup di UC-23 (seeder runtime) bukan role aplikasi tambahan. Urutan angka di alur normal menggambarkan skenario sah; skenario serangannya ada di [abuse case](abuse-cases.md).
 
 <a id="uc-01"></a>
 

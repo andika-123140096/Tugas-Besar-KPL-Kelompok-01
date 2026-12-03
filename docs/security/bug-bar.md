@@ -1,10 +1,10 @@
 # Bug bar Warung Komok
 
-Tahap SDL: Requirements. Kebijakan proyek yang disepakati 12 November 2026: **temuan keamanan Critical dan High wajib diperbaiki sebelum demo maupun rilis**. Medium dan Low hanya boleh ditunda dengan catatan yang lengkap. Dokumen ini menetapkan kriteria; tidak menyatakan aplikasi sudah lulus.
+Tahap SDL: Requirements. Aturan yang disepakati pada 12 November 2026: **temuan keamanan Critical dan High wajib diperbaiki sebelum demo maupun rilis**. Temuan Medium dan Low boleh ditunda asalkan catatannya lengkap. Dokumen ini menetapkan kriteria penilaian, bukan pernyataan bahwa aplikasi sudah lolos.
 
 ## Severity temuan
 
-Severity menilai cacat yang ditemukan berdasarkan kemampuan eksploitasi, prasyarat, cakupan, dan akibatnya. Pilih tingkat tertinggi yang sesuai hasil pembuktian. Contoh merupakan panduan, bukan daftar kerentanan aktual. Jika dampak belum terbukti, tandai temuan perlu triase dan jangan langsung menganggap Low.
+Severity ditentukan dari seberapa mudah bug dieksploitasi, prasyaratnya, cakupan, dan dampaknya—ambil tingkat tertinggi yang terbukti. Contoh di tabel hanya panduan. Kalau dampaknya belum jelas, tandai **perlu triase** dan jangan langsung dianggap Low.
 
 | Severity | Kriteria | Contoh sesuai proyek | Keputusan |
 | --- | --- | --- | --- |
@@ -13,20 +13,20 @@ Severity menilai cacat yang ditemukan berdasarkan kemampuan eksploitasi, prasyar
 | Medium | Dampak nyata tetapi terbatas, tanpa jalur terbukti menuju pengambilalihan akun, akses data pribadi, manipulasi pembayaran/stok, atau gangguan utama yang luas. Jika rantai dampak lebih besar terbukti, naikkan severity. | Query periode tidak dibatasi menyebabkan perlambatan terbatas; akses agregat omzet oleh role salah tanpa akses data pribadi; pencatatan aksi sekunder kurang lengkap tanpa hilangnya audit transaksi penting. | Boleh ditunda hanya dengan alasan, penanggung jawab, tanggal target, penerimaan risiko, dan jadwal peninjauan. |
 | Low | Kekurangan penguatan atau informasi nonrahasia dengan pengaruh kecil, tanpa jalur eksploitasi bermakna yang terbukti. | Respons mengungkap versi komponen yang tidak memiliki kerentanan berlaku pada penilaian; teks galat memberi detail nonrahasia tanpa path/rahasia/data pribadi. | Boleh ditunda dengan catatan yang sama seperti Medium; tinjau bila muncul rantai eksploitasi baru. |
 
-Kebocoran rahasia aplikasi, hash password, atau token aktif tidak dikategorikan sekadar informasi versi. Tingkat akhirnya mengikuti cakupan eksploitasi yang dapat dibuktikan. Header hilang atau peringatan pemindai tidak dinilai berdasarkan nama saja; periksa perilaku dan akibatnya. Kerentanan dependensi dipetakan menggunakan advisory, keterjangkauan komponen, dan dampaknya; cantumkan rating vendor bila ada, beserta alasan rating proyek. Rating tidak boleh diturunkan hanya untuk melewati bug bar.
+Kebocoran secret aplikasi, hash password, atau token aktif tidak bisa dianggap sekadar informasi versi. Tingkat akhir tetap mengikuti dampak eksploitasi yang terbukti. Peringatan scanner atau header yang hilang juga tidak dinilai dari namanya saja, melainkan dari perilaku dan efek nyatanya. Untuk kerentanan dependensi, cek advisory, apakah komponennya benar-benar terpakai di jalur kode, serta dampaknya; cantumkan rating vendor kalau ada beserta alasan rating proyek. Rating tidak boleh diturunkan hanya supaya lolos bug bar.
 
 ## Penerapan pada tahap verifikasi
 
-1. Catat temuan beserta SR, AC, use case, komponen/route, revisi dan lingkungan. Reproduksi menggunakan akun/data uji; batasi bukti sensitif dan jangan menyalin token/password asli.
-2. Bedakan rancangan yang belum lengkap, kontrol yang belum diimplementasikan, dan cacat yang terbukti. Kegagalan kriteria keamanan saat verifikasi tidak dapat dianggap lulus hanya karena implementasi masih awal.
-3. Penguji dan pengembang menilai severity dari bukti dampak/prasyarat. Jika belum cukup jelas, status tetap perlu triase. Temuan yang mungkin Critical/High tetap menghalangi keputusan kelulusan sampai triase selesai.
-4. Untuk Critical/High, siapkan perbaikan dan bukti pengujian ulang. Uji pula jalur serupa yang memakai kontrol bersama, misalnya semua penyajian file atau semua rute administrasi target.
-5. Medium/Low yang ditunda harus memiliki catatan penerimaan lengkap oleh penanggung jawab proyek/rilis yang ditetapkan kelompok. Sebutan ini merupakan tanggung jawab proyek, bukan penambahan role aplikasi. Tanpa nama penerima dan catatan lengkap, penundaan belum sah.
-6. Nyatakan layak demo/rilis hanya jika tidak ada Critical/High terbuka, tidak ada potensi Critical/High yang belum ditriase, dan penundaan Medium/Low telah didokumentasikan. Pengujian penerimaan keamanan yang berlaku harus memiliki hasil; kriteria yang belum diuji tidak dianggap lulus. Untuk skenario yang bergantung gap desain, putuskan aturan dan tutup gap sebelum menyimpulkan hasilnya.
+1. Catat temuan lengkap dengan SR, AC, use case, komponen/route, revisi commit, dan lingkungan uji. Reproduksi memakai akun/data uji, dan jangan menyalin token atau password asli ke laporan.
+2. Bedakan antara rancangan yang belum lengkap, kontrol yang memang belum dibuat, dan bug yang terbukti gagal. Kontrol yang gagal saat diuji tetap dihitung gagal meskipun implementasinya baru tahap awal.
+3. Penguji dan pengembang menilai severity berdasarkan bukti dampak dan prasyarat. Kalau belum cukup jelas, biarkan berstatus **perlu triase**—temuan yang berpotensi Critical/High tetap menahan kelulusan sampai selesai ditriase.
+4. Untuk temuan Critical/High, siapkan perbaikan beserta bukti uji ulangnya. Cek juga jalur lain yang memakai kontrol serupa (misalnya semua rute penyajian file atau semua rute administrasi akun).
+5. Penundaan temuan Medium/Low harus disetujui dan dicatat lengkap oleh penanggung jawab proyek/rilis yang ditunjuk kelompok (ini peran di tim proyek, bukan role aplikasi). Tanpa nama penerima risiko dan catatan lengkap, penundaan tidak sah.
+6. Demo/rilis baru bisa dinyatakan layak kalau tidak ada Critical/High yang terbuka atau belum ditriase, dan semua penundaan Medium/Low sudah terdokumentasi. Pengujian penerimaan keamanan juga harus sudah ada hasilnya; poin yang belum dites tidak boleh dianggap lulus. Untuk skenario yang masih bergantung pada gap desain, putuskan aturannya dulu sebelum menyimpulkan hasil.
 
 ## Format catatan temuan dan penundaan
 
-Gunakan tabel berikut saat temuan benar-benar ada; tanda “belum diisi” bukan data temuan ataupun persetujuan.
+Pakai tabel ini kalau memang ada temuan; tulisan “belum diisi” bukan data temuan atau persetujuan.
 
 | Field | Isi yang harus dicatat |
 | --- | --- |
@@ -40,8 +40,8 @@ Gunakan tabel berikut saat temuan benar-benar ada; tanda “belum diisi” bukan
 
 ## Hubungan dengan matriks risiko dan batas desain
 
-[Matriks risiko](risk-matrix.md) memprioritaskan skenario ancaman sebelum ada cacat terkonfirmasi. Bug bar menentukan apakah temuan membolehkan demo/rilis. Risiko residual sedang akibat peluang rendah dapat menghasilkan temuan High bila kontrol terbukti gagal dan membuka data pribadi.
+[Matriks risiko](risk-matrix.md) dipakai untuk memprioritaskan skenario ancaman sebelum ada bug nyata, sedangkan bug bar menentukan apakah temuan menghalangi demo/rilis. Risiko residual sedang (misalnya karena peluangnya rendah) tetap bisa menjadi temuan High kalau kontrolnya terbukti jebol dan membocorkan data pribadi.
 
-Batas desain seperti pendaftaran ulang setelah blokir, validasi alamat tanpa geolokasi, serta audit yang hanya append-only pada aplikasi telah dinyatakan di desain. Batas tersebut bukan pengecualian untuk melewati cacat Critical/High, misalnya kebocoran audit melalui HTTP. Bukti pembayaran manual yang rentan penipuan tetap perlu tindak lanjut prosedur; kegagalan aplikasi seperti otomatis menandai dibayar hanya karena upload adalah pelanggaran SR-26 yang dinilai menurut dampaknya.
+Batasan yang memang sudah disepakati di desain—seperti kemungkinan daftar ulang setelah blokir, validasi alamat tanpa geolokasi, dan audit append-only hanya di level aplikasi—bukan alasan untuk meloloskan bug Critical/High (misalnya kebocoran audit lewat HTTP). Verifikasi bukti bayar manual yang rawan pemalsuan tetap butuh prosedur operasional tersendiri; kalau aplikasi sampai otomatis menandai pesanan `dibayar` hanya karena upload bukti, itu pelanggaran SR-26 dan dinilai sesuai dampaknya.
 
-Belum ada daftar temuan atau bukti hasil pengujian aplikasi dalam pekerjaan dokumentasi ini. Bukti verifikasi nantinya disimpan di `docs/evidence/` sesuai arsitektur.
+Daftar temuan dan bukti hasil pengujian aplikasi tidak dicatat di dokumen ini—bukti verifikasi disimpan di `docs/evidence/` sesuai arsitektur.

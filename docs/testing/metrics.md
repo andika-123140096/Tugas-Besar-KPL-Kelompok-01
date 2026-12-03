@@ -12,7 +12,7 @@
 
 ## Jumlah per modul
 
-Pengelompokan ini menggunakan modul utama tiap test case; test case yang sama dapat menyentuh modul lain.
+Pengelompokan di bawah berdasarkan modul utama tiap test case (satu test case bisa saja menyentuh modul lain juga).
 
 | Modul utama | Jumlah | Cakupan |
 | --- | ---: | --- |
@@ -50,4 +50,4 @@ Pengelompokan ini menggunakan modul utama tiap test case; test case yang sama da
 
 ## Pembaruan metrik
 
-Setelah eksekusi, perbarui status berdasarkan baris di [test-log.md](test-log.md), hitung per perspektif dan modul, serta pisahkan `Gagal`, `Terhalang`, dan `Belum diuji`. Cantumkan jumlah temuan per severity dan status uji ulang hanya setelah bukti tersedia. Status lulus CI tidak berarti bug bar terpenuhi atau risiko residual telah diverifikasi.
+Setiap selesai pengujian, update angka status di atas mengikuti baris di [test-log.md](test-log.md), hitung per perspektif dan modul, lalu pisahkan mana yang `Gagal`, `Terhalang`, dan `Belum diuji`. Jumlah temuan per severity dan status uji ulang baru boleh diisi setelah buktinya ada. Hasil CI yang lulus belum berarti bug bar terpenuhi atau risiko residual sudah terverifikasi.

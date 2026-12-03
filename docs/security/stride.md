@@ -1,6 +1,6 @@
 # Threat modeling STRIDE Warung Komok
 
-Tahap SDL: Design. Sumber sistem: [DFD](../design/dfd.md), [arsitektur](../design/architecture.md), dan [ERD](../design/erd.md). Tabel adalah analisis ancaman rancangan, **bukan temuan eksploitasi atau hasil uji**. Kontrol dan residual harus dibuktikan pada tahap verifikasi.
+Tahap SDL: Design. Acuan utamanya dari [DFD](../design/dfd.md), [arsitektur](../design/architecture.md), dan [ERD](../design/erd.md). Tabel di bawah adalah analisis ancaman pada tahap rancangan, **bukan hasil eksploitasi atau laporan pengujian**. Efektivitas kontrol dan risiko residualnya tetap harus dibuktikan di tahap verifikasi.
 
 ## Kategori dan cara meninjau
 
@@ -15,7 +15,7 @@ Kategori mengikuti [Microsoft Threat Modeling Tool — STRIDE](https://learn.mic
 | D | Denial of Service | Dapatkah request, upload, stok tertahan atau proses gagal menghambat layanan? |
 | E | Elevation of Privilege | Dapatkah pelaku melampaui role, pemilik objek atau batas target administrasi? |
 
-Mulai dari entitas, proses, penyimpanan dan aliran, lalu tinjau kedua trust boundary. Satu ancaman dapat mempunyai beberapa kategori dan muncul di beberapa elemen. Tabel cakupan menunjukkan lokasi pengendalian, sehingga satu elemen tidak harus menghasilkan enam ancaman baru. TH berpasangan dengan AC bernomor sama; detail langkah dan verifikasi ada pada AC, sedangkan penilaian risiko ada pada RISK.
+Penelusuran dimulai dari entitas, proses, penyimpanan, dan aliran data, lalu mengecek trust boundary-nya. Satu ancaman bisa masuk ke beberapa kategori sekaligus dan muncul di lebih dari satu elemen. Nomor `TH` disamakan dengan `AC` (detail langkah dan verifikasinya ada di `abuse-cases.md`, sementara skor risikonya di `risk-matrix.md`).
 
 ## Register ancaman
 
@@ -119,8 +119,8 @@ Tabel merangkum panah level 1 dan aliran lintas boundary yang didaftar DFD. Arah
 
 ## Batas pemodelan dan tindak lanjut
 
-Pada staging, konektor HTTP browser juga melewati TB3. Daftar IP Cloudflare dan header origin mengurangi bypass WAF/pemalsuan metadata; keduanya tidak mengenkripsi password, cookie, token dan respons pada jalur edge–origin.
+Di staging, traffic HTTP browser juga melewati TB3. Daftar IP Cloudflare dan header origin membantu mencegah bypass WAF dan pemalsuan IP/protokol, tapi tidak mengenkripsi password, cookie, token, maupun respons di jalur edge–origin.
 
-Tidak ada payment gateway, layanan email/reset otomatis, API peta, atau verifikasi geolokasi yang diasumsikan. Pengiriman dana di luar aplikasi dan penyerahan link manual menyisakan risiko yang dicatat di risk matrix. Ancaman insider owner yang sah dapat mengganti QRIS tidak diselesaikan dengan menambah role atau persetujuan dua pihak; itu di luar keputusan desain saat ini.
+Aplikasi tidak memakai payment gateway, layanan email/reset otomatis, API peta, atau verifikasi geolokasi. Karena itu, verifikasi transfer manual dan penyerahan link lewat WhatsApp masih menyisakan risiko operasional yang dicatat di risk matrix. Ancaman insider dari owner sah yang mengganti QRIS juga tidak ditangani dengan menambah role atau persetujuan dua pihak.
 
-Tinjau ulang tabel ketika ada role, route, file, data store, layanan eksternal, atau perubahan boundary. Cocokkan kembali dengan [attack surface](attack-surface.md) dan [matriks keterlacakan](README.md#matriks-keterlacakan), lalu perbarui langsung spesifikasi desain bila ada keputusan baru.
+Kalau nanti ada perubahan role, route, file, data store, layanan eksternal, atau trust boundary, tabel ini perlu ditinjau ulang bersama [attack surface](attack-surface.md) dan [matriks keterlacakan](README.md#matriks-keterlacakan).

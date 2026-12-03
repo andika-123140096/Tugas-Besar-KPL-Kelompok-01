@@ -1,12 +1,12 @@
 # Abuse case Warung Komok
 
-Tahap SDL: Requirements. Sumber fitur: [use case](use-cases.md), yang diturunkan dari [desain](../design/README.md). Setiap skenario berikut menggambarkan **kemungkinan penyalahgunaan**, bukan kerentanan yang sudah ditemukan. Baris verifikasi menyatakan skenario dan hasil yang diharapkan, bukan laporan pengujian. Kegagalan proses dicantumkan bila memperbesar peluang penyalahgunaan, bukan dianggap pelaku tersendiri.
+Tahap SDL: Requirements. Sumber fitur diambil dari [use case](use-cases.md) yang diturunkan dari [desain](../design/README.md). Setiap skenario di bawah menggambarkan **kemungkinan penyalahgunaan**, bukan kerentanan yang sudah ditemukan. Baris verifikasi berisi skenario dan hasil yang diharapkan, bukan laporan pengujian.
 
 ## Cara membaca
 
-Use case menjelaskan tujuan sah; abuse case menjelaskan cara pelaku mengancam tujuan tersebut. Satu AC dapat menyasar beberapa UC karena serangan menyentuh alur yang sama atau melewati beberapa tahap. Baris “Hubungan ke use case” menjelaskan hubungan itu. Mitigasi merujuk SR yang definisi dan kriteria lengkapnya tersedia di security requirements. HTTP sukses saja tidak cukup untuk menilai hasil: periksa state akun, status, stok, audit dan file.
+Use case menjelaskan alur sah, sedangkan abuse case menjelaskan cara pelaku menyalahgunakan alur tersebut. Satu AC bisa menyasar beberapa UC karena serangannya melewati alur yang sama—dijelaskan di baris “Hubungan ke use case”. Mitigasi merujuk ke ID `SR` di `security-requirements.md`. Saat menguji, respons HTTP sukses saja tidak cukup: cek juga state akun, status pesanan, stok, audit log, dan file di storage.
 
-Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan mengubah harga/ongkir pada request. SR-14 mewajibkan perhitungan dari sumber server; RISK-14 menilai dampaknya; TH-14 mengklasifikasikan ancamannya; AS-09 mencatat pintu masuk checkout. Hubungan ini juga ditampilkan pada [matriks keterlacakan](README.md#matriks-keterlacakan).
+Contoh: UC-11 menghitung total pesanan yang sah. AC-14 mengancamnya lewat manipulasi harga/ongkir di request. SR-14 mewajibkan perhitungan di server; RISK-14 menilai dampaknya; TH-14 mengklasifikasikan ancamannya; dan AS-09 mencatat pintu masuk `/checkout`. Hubungan lengkapnya dirangkum di [matriks keterlacakan](README.md#matriks-keterlacakan).
 
 <a id="ac-01"></a>
 
@@ -537,7 +537,7 @@ Contoh: UC-11 membuat pesanan dengan total yang sah. AC-14 mengancamnya dengan m
 
 ## Diagram hubungan use case–abuse case
 
-Diagram berikut adalah peta hubungan, bukan diagram UML formal. Panah **mengancam** menunjuk use case yang tujuan sahnya disalahgunakan. Panah **memitigasi** menunjuk abuse case yang ditangani persyaratan. Diagram menampilkan contoh utama per kelompok agar terbaca; daftar lengkap hubungan adalah matriks di README.
+Diagram di bawah memetakan hubungan utama per kelompok agar mudah dibaca (bukan diagram UML formal). Panah **mengancam** menunjuk ke use case yang disalahgunakan, sedangkan panah **memitigasi** menunjuk ke abuse case yang ditangani oleh SR terkait. Daftar lengkapnya ada di matriks keterlacakan di README.
 
 ### Akun dan sesi
 

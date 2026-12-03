@@ -4,120 +4,15 @@ Tahap SDL: Design (Minggu 2). Sembilan tabel. Tipe kolom, panjang, dan constrain
 
 ## Diagram ERD
 
-```mermaid
-erDiagram
-    users ||--o{ cart_items : "punya"
-    users ||--o{ orders : "membuat"
-    users |o--o{ orders : "verified_by"
-    users ||--o{ password_reset_tokens : "pemilik"
-    users |o--o{ password_reset_tokens : "created_by"
-    users |o--o{ sessions : "punya"
-    users |o--o{ audit_logs : "actor_id"
-    products ||--o{ cart_items : "ada di"
-    products |o--o{ order_items : "product_id"
-    orders ||--|{ order_items : "berisi"
+Diagram ERD dipecah menjadi dua bagian dengan menampilkan kolom utama agar lebih mudah dibaca (detail kolom lengkap ada pada tabel di bawahnya).
 
-    users {
-        BIGINT id PK
-        VARCHAR(100) full_name
-        VARCHAR(30) username UK
-        VARCHAR(255) password "hash Argon2id"
-        ENUM role "pembeli, staf, owner"
-        VARCHAR(255) address "nullable untuk staf dan owner"
-        VARCHAR(255) delivery_landmark "nullable, patokan"
-        VARCHAR(100) village "nullable untuk staf dan owner"
-        VARCHAR(100) district "nullable, hasil pemetaan"
-        VARCHAR(100) regency "nullable, hasil pemetaan"
-        VARCHAR(100) province "nullable, Lampung"
-        VARCHAR(20) phone
-        DATETIME locked_at "nullable"
-        ENUM lock_reason "nullable: reset atau blocked"
-        VARCHAR(255) blocked_reason "nullable, alasan blokir aktif"
-        BIGINT session_version "default 0, versi pencabutan sesi"
-    }
-    sessions {
-        VARCHAR(255) id PK
-        BIGINT user_id FK "nullable"
-        VARCHAR(45) ip_address
-        TEXT user_agent
-        LONGTEXT payload
-        INT last_activity
-    }
-    password_reset_tokens {
-        BIGINT id PK
-        BIGINT user_id FK
-        CHAR(64) token_hash
-        DATETIME expires_at
-        DATETIME used_at "nullable"
-        BIGINT created_by FK "nullable"
-    }
-    products {
-        CHAR(26) id PK "ULID"
-        VARCHAR(150) name
-        TEXT description
-        INT price "rupiah"
-        INT stock
-        VARCHAR(100) photo_path "nama acak"
-    }
-    cart_items {
-        BIGINT id PK
-        BIGINT user_id FK
-        CHAR(26) product_id FK
-        INT quantity
-    }
-    orders {
-        CHAR(26) id PK "ULID"
-        BIGINT user_id FK
-        VARCHAR(20) status
-        VARCHAR(100) recipient_name
-        VARCHAR(20) recipient_phone
-        VARCHAR(255) shipping_address
-        VARCHAR(255) shipping_landmark "nullable, salinan patokan"
-        VARCHAR(100) shipping_village
-        VARCHAR(100) shipping_district
-        VARCHAR(100) shipping_regency
-        VARCHAR(100) shipping_province
-        VARCHAR(255) note "nullable"
-        INT shipping_fee
-        BIGINT total
-        DATETIME expires_at
-        VARCHAR(100) payment_proof_path "nullable"
-        VARCHAR(100) qris_image_path "salinan referensi file"
-        VARCHAR(200) rejection_reason "nullable"
-        BIGINT verified_by FK "nullable"
-        DATETIME created_at
-        DATETIME updated_at
-        DATETIME completed_at "nullable"
-    }
-    order_items {
-        BIGINT id PK
-        CHAR(26) order_id FK
-        CHAR(26) product_id FK "nullable"
-        VARCHAR(150) product_name "salinan"
-        INT unit_price "salinan"
-        INT quantity
-        BIGINT subtotal
-    }
-    audit_logs {
-        BIGINT id PK
-        BIGINT actor_id FK "nullable"
-        VARCHAR(30) actor_username "salinan"
-        VARCHAR(10) actor_role "salinan"
-        VARCHAR(50) action
-        VARCHAR(50) target_type
-        VARCHAR(30) target_id
-        VARCHAR(100) target_label "salinan"
-        JSON metadata
-        VARCHAR(45) ip_address
-        DATETIME created_at
-    }
-    store_settings {
-        TINYINT id PK "selalu 1"
-        INT shipping_fee "rupiah"
-        VARCHAR(100) qris_image_path "nullable sampai diatur owner"
-        DATETIME updated_at
-    }
-```
+### ERD transaksi dan pengaturan warung
+
+![ERD transaksi dan pengaturan warung](diagram/erd-transaksi-pengaturan.jpg)
+
+### ERD akun, sesi, dan audit log
+
+![ERD akun, sesi, dan audit log](diagram/erd-akun-sesi-audit.jpg)
 
 ## Detail kolom dan constraint
 
@@ -144,19 +39,19 @@ erDiagram
 | blocked_reason | VARCHAR(255) | NULL | Alasan blokir baru wajib 1–255 karakter setelah trim; di luar field profil yang dapat diisi pengguna. Dikosongkan saat buka blokir, salinan alasan tetap di audit |
 | session_version | BIGINT UNSIGNED | NOT NULL, DEFAULT 0 | Naik saat blokir/buka blokir dan dibandingkan dengan versi pada sesi login; sesi lama tetap ditolak setelah akun aktif lagi |
 
-Alamat pengiriman hanya digunakan pembeli. Kolom `address`, `delivery_landmark`, `village`, `district`, `regency`, dan `province` boleh NULL di skema karena satu tabel juga menampung staf dan owner; staf/owner tidak mengisi alamat pengiriman. Form alamat pembeli mewajibkan alamat lengkap dan desa/kelurahan yang valid, lalu server menyimpan seluruh wilayah turunannya bersama. Checkout menolak profil yang alamatnya belum lengkap atau wilayahnya tidak termasuk daftar layanan. Pemetaan mengikuti [tabel wilayah layanan](README.md#wilayah-layanan-dan-alamat-pengiriman); nilai wilayah administratif kiriman browser tidak dipakai sebagai sumber kebenaran.
+Alamat pengiriman hanya dipakai pembeli. Kolom `address`, `delivery_landmark`, `village`, `district`, `regency`, dan `province` dibiarkan nullable di database karena tabel `users` juga dipakai staf dan owner yang tidak perlu mengisi alamat. Di form alamat pembeli, alamat lengkap dan desa/kelurahan wajib diisi, lalu server otomatis melengkapi wilayah turunannya. Saat checkout, pesanan ditolak jika alamat profil belum lengkap atau wilayahnya di luar daftar layanan ([tabel wilayah layanan](README.md#wilayah-layanan-dan-alamat-pengiriman)); nilai wilayah dari browser tidak dipakai.
 
-Perubahan password melalui pengaturan akun memerlukan password saat ini dan mengakhiri seluruh sesi milik akun, termasuk sesi saat ini. Batas 10–128 karakter adalah batas input password, terpisah dari kapasitas kolom hash 255 karakter. Input tidak dipotong agar sesuai batas. Perubahan password biasa juga membatalkan semua token reset/setup yang belum dipakai dalam transaksi yang sama.
+Ganti password lewat pengaturan akun wajib memasukkan password saat ini dan langsung mengakhiri semua sesi milik akun tersebut, termasuk sesi di perangkat yang sedang dipakai. Batas 10–128 karakter adalah batas panjang input password sebelum di-hash (bukan panjang kolom hash 255 karakter), dan input yang kepanjangan langsung ditolak tanpa dipotong. Ganti password juga membatalkan semua token reset/setup yang belum terpakai dalam transaksi yang sama.
 
-Owner pertama dibuat melalui seeder khusus setup dengan `full_name`, `username`, `phone`, dan password dari environment; `role` ditetapkan menjadi `owner` oleh server dan akun awal aktif. Tidak ada kredensial bawaan dalam kode. Jika owner sudah ada, seeder tidak mengubahnya. Jika username berbenturan dengan akun lain, operasi ditolak tanpa promosi role atau penimpaan password. Pemeriksaan dan pembuatan diserialisasi dengan mengunci baris `store_settings.id=1`; pembuatan beserta audit `owner.seeded` memakai satu transaksi. Baris pengaturan tidak diubah oleh seed owner. Tidak menambahkan tabel atau kolom khusus owner.
+Akun owner pertama dibuat lewat seeder khusus setup menggunakan `full_name`, `username`, `phone`, dan password dari environment, dengan `role` ditetapkan `owner` di server dan langsung aktif—tanpa kredensial bawaan di dalam kode. Kalau owner sudah ada, seeder tidak mengubah apa pun; kalau username bentrok dengan akun lain, proses ditolak tanpa mengubah role atau password akun tersebut. Pengecekan dan pembuatan diserialisasi dengan mengunci baris `store_settings.id=1`, lalu pembuatan owner dan audit `owner.seeded` dijalankan dalam satu transaksi (baris `store_settings` tidak diubah). Tidak ada tabel atau kolom tambahan khusus owner.
 
 ### sessions
 
-Tabel driver sesi database Laravel, dengan foreign key sesuai desain ini. `user_id` dipakai untuk mencari dan menghapus sesi per pengguna. Halaman Sesi aktif memakai handle turunan (HMAC dari ID sesi memakai kunci aplikasi), tidak pernah ID mentah. Pencarian target selalu dibatasi ke `user_id` pengguna yang login; handle bukan pengganti pemeriksaan kepemilikan.
+Tabel bawaan driver sesi database Laravel dengan tambahan foreign key sesuai desain ini. `user_id` dipakai untuk mencari dan menghapus sesi per pengguna. Halaman Sesi aktif memakai handle turunan (HMAC dari ID sesi memakai APP_KEY), bukan ID sesi mentah, dan query target selalu dibatasi ke `user_id` pengguna yang login.
 
-Hanya sesi dengan `last_activity` dalam masa `SESSION_LIFETIME=120` menit yang ditampilkan. Baris kedaluwarsa yang belum dibersihkan bukan sesi aktif. Tampilkan IP, ringkasan user agent, aktivitas terakhir, dan penanda sesi saat ini. Pengguna dapat mengakhiri satu sesi lain atau semua sesi lain setelah konfirmasi password saat ini; sesi saat ini memakai logout biasa. Catat `session.revoked` atau `session.others_revoked` dengan target akun, tanpa ID sesi, handle, cookie, atau payload dalam audit. Aksi berlaku untuk semua role terhadap sesi miliknya sendiri.
+Hanya sesi dengan `last_activity` masih dalam rentang `SESSION_LIFETIME=120` menit yang ditampilkan; baris kedaluwarsa yang belum sempat dibersihkan tidak dihitung sebagai sesi aktif. Informasi yang ditampilkan meliputi IP, ringkasan user agent, waktu aktivitas terakhir, dan penanda sesi saat ini. Pengguna dari semua role bisa mengakhiri satu sesi lain atau semua sesi lain setelah konfirmasi password saat ini (sesi saat ini ditutup lewat logout biasa). Aksi dicatat sebagai `session.revoked` atau `session.others_revoked` dengan target akun, tanpa mencatat ID sesi, handle, cookie, atau payload.
 
-Perubahan password melalui pengaturan mengakhiri semua sesi akun, termasuk sesi perangkat yang melakukan perubahan. Ini berbeda dari aksi "akhiri semua sesi lain" pada halaman sesi. Request lama yang masih berjalan tidak boleh memulihkan akses setelah salah satu pembatalan tersebut; mekanisme implementasinya harus dibuktikan lewat uji concurrency.
+Berbeda dengan tombol "akhiri semua sesi lain", ganti password lewat pengaturan memutus *seluruh* sesi termasuk perangkat yang dipakai mengganti password. Setelah salah satu pembatalan ini terjadi, request lama yang kebetulan masih berjalan tidak boleh memulihkan akses—hal ini harus dibuktikan lewat uji concurrency.
 
 | Kolom | Tipe | Constraint |
 | --- | --- | --- |
@@ -178,7 +73,7 @@ Perubahan password melalui pengaturan mengakhiri semua sesi akun, termasuk sesi 
 | used_at | DATETIME | NULL | |
 | created_by | BIGINT UNSIGNED | NULL, FK users.id ON DELETE SET NULL | Staf atau owner yang membuat link |
 
-Hanya token reset/setup terbaru yang belum dipakai untuk akun target yang sama dapat berlaku. Penerbitan token baru dan pembatalan token lama dilakukan dalam satu transaksi yang diserialisasi per akun; token lama yang belum dipakai dapat dihapus sebagai mekanisme pembatalan tanpa menambah kolom. Konsumsi harus memeriksa token terbaru, expiry, status penggunaan, dan status akun secara konsisten dengan penerbitan ulang. Tidak membatalkan token target lain hanya karena staf pembuatnya dihapus. Link asli ditampilkan sekali dan diserahkan manual lewat WhatsApp pribadi ke nomor pemilik yang telah dikonfirmasi, tanpa menyimpan link/password dalam audit.
+Hanya token reset/setup terbaru yang belum dipakai untuk akun target yang sama yang berlaku. Pembuatan token baru dan pembatalan token lama dijalankan dalam satu transaksi yang diserialisasi per akun (token lama yang belum terpakai bisa langsung dihapus). Saat token dipakai, server mengecek ulang apakah token masih yang terbaru, belum kedaluwarsa, belum terpakai, dan status akun masih sesuai. Kalau staf pembuat token dihapus, token milik target lain yang dibuat staf tersebut tidak ikut batal. Link asli hanya ditampilkan sekali untuk diserahkan manual lewat WhatsApp pribadi ke nomor pemilik yang sudah dikonfirmasi, tanpa menyimpan link atau password di audit log.
 
 ### products
 
@@ -229,7 +124,7 @@ UNIQUE (user_id, product_id). Cart tidak menyimpan harga, harga dibaca dari `pro
 
 Nilai status: `menunggu_pembayaran`, `menunggu_verifikasi`, `dibayar`, `dikirim`, `selesai`, `dibatalkan`, `ditolak`.
 
-Pemetaan wilayah mengikuti [tabel wilayah layanan](README.md#wilayah-layanan-dan-alamat-pengiriman). Saat checkout, server memvalidasi ulang desa/kelurahan profil, menyusun kecamatan dan kabupaten/kota dari konfigurasi, lalu menyimpan salinannya bersama alamat lengkap dan patokan. Negara selalu Indonesia dan tidak memerlukan kolom tersendiri. Perubahan profil tidak mengubah alamat atau patokan pesanan lama. Kolom wilayah dipertahankan sebagai salinan alamat agar riwayat lengkap; tidak ada tabel wilayah tambahan. `note` tetap untuk catatan pesanan, terpisah dari patokan pengiriman. Pesanan selesai bersifat final agar `completed_at` dan omzet tetap konsisten.
+Pemetaan wilayah mengikuti [tabel wilayah layanan](README.md#wilayah-layanan-dan-alamat-pengiriman). Saat checkout, server mengecek ulang desa/kelurahan profil, mengisi kecamatan dan kabupaten/kota dari konfigurasi, lalu menyalinnya bersama alamat lengkap dan patokan ke tabel pesanan. Negara selalu Indonesia sehingga tidak butuh kolom sendiri. Perubahan profil di kemudian hari tidak mengubah alamat pesanan lama, dan kolom wilayah tetap disalin per pesanan agar riwayatnya lengkap tanpa tabel wilayah terpisah. Kolom `note` tetap khusus untuk catatan pesanan (terpisah dari patokan pengiriman), dan pesanan berstatus `selesai` bersifat final agar `completed_at` serta hitungan omzet konsisten.
 
 ### order_items
 
@@ -261,11 +156,11 @@ Tabel hanya tambah melalui aplikasi, tanpa rute atau method edit/hapus audit. Ha
 | ip_address | VARCHAR(45) | NULL | |
 | created_at | DATETIME | NOT NULL, indeks | |
 
-Seed owner mencatat `owner.seeded`: aktor `sistem` (`actor_id` NULL, `actor_role` `sistem`), target akun owner, `ip_address` NULL karena bukan HTTP, dan tanpa metadata kredensial. Eksekusi ulang yang tidak membuat owner tidak menulis peristiwa pembuatan baru. Identitas operator runtime tidak diautentikasi sebagai role aplikasi; audit ini tidak membuktikan siapa pemegang akses host yang menjalankan seeder.
+Seeder owner mencatat event `owner.seeded` dengan aktor `sistem` (`actor_id` NULL, `actor_role` `sistem`), target akun owner, `ip_address` NULL (karena bukan request HTTP), dan tanpa metadata kredensial. Jika seeder dijalankan ulang dan tidak membuat owner baru, tidak ada log pembuatan baru yang ditulis. Karena operator runtime tidak login sebagai role aplikasi, log ini tidak membuktikan siapa user host yang menjalankan seeder.
 
 ### store_settings
 
-Satu baris untuk satu warung, bukan tabel key-value umum. Dibuat saat inisialisasi aplikasi dengan `id=1`, ongkir awal 0, dan QRIS kosong sampai owner menyimpannya. Tidak ada rute membuat baris tambahan atau menghapus pengaturan.
+Tabel ini hanya punya satu baris untuk satu warung (bukan tabel key-value umum), dibuat saat inisialisasi dengan `id=1`, ongkir awal 0, dan QRIS kosong sampai diatur oleh owner. Tidak ada rute untuk menambah atau menghapus baris pengaturan.
 
 | Kolom | Tipe | Constraint | Keterangan |
 | --- | --- | --- | --- |
@@ -274,7 +169,7 @@ Satu baris untuk satu warung, bukan tabel key-value umum. Dibuat saat inisialisa
 | qris_image_path | VARCHAR(100) | NULL | Nama file gambar QRIS acak; wajib tersedia sebelum menerima checkout |
 | updated_at | DATETIME | NOT NULL | Waktu perubahan terakhir |
 
-Hanya owner yang dapat memperbarui nilai; wilayah layanan tidak diedit melalui pengaturan. Simpan pengaturan dan audit `settings.updated` dalam satu transaksi. Checkout membaca ongkir dan QRIS dari baris yang sama secara konsisten lalu menyalinnya ke `orders`. File QRIS lama tidak ditimpa atau dihapus selama dirujuk `orders.qris_image_path`. Pengaturan tidak memuat password, rahasia aplikasi, atau parameter kontrol keamanan.
+Hanya owner yang boleh mengubah nilai pengaturan ini (wilayah layanan tidak diedit di sini). Perubahan pengaturan dan audit `settings.updated` disimpan dalam satu transaksi. Saat checkout, ongkir dan QRIS dibaca dari baris yang sama lalu disalin ke `orders`. File QRIS lama tidak ditimpa atau dihapus selama masih dipakai di `orders.qris_image_path`. Tabel ini tidak menyimpan password, secret aplikasi, atau pengaturan keamanan.
 
 ## Indeks yang disarankan
 
@@ -286,9 +181,9 @@ Hanya owner yang dapat memperbarui nilai; wilayah layanan tidak diedit melalui p
 
 ## Catatan desain
 
-- **Salinan data untuk riwayat.** Nama produk dan harga disalin ke `order_items`. Nama, alamat lengkap, patokan, wilayah, telepon, ongkir, dan referensi file QRIS disalin ke `orders`. Aktor audit disalin ke `audit_logs`. Perubahan atau penghapusan data sumber tidak merusak catatan lama.
-- **Hapus permanen produk.** Staf dapat menghapus produk, termasuk yang masih tercantum pada pesanan aktif. Item keranjang ikut dihapus, sedangkan detail pesanan tetap tersimpan dan `product_id` menjadi NULL. Pesanan aktif tetap harus diproses berdasarkan salinan item; penghapusan produk tidak membatalkannya. Jika pesanan kemudian ditolak atau kedaluwarsa, pengembalian stok hanya untuk produk yang masih ada; produk yang dihapus dilewati tanpa membuat ulang produk. Produk baru bernama sama tetap merupakan produk berbeda. Checkout, penghapusan, dan pengembalian stok harus dikoordinasikan dalam transaksi dengan penguncian baris yang konsisten agar operasi bersamaan tidak meninggalkan perubahan sebagian. Foto produk dibersihkan setelah penghapusan database berhasil. Penghapusan dicatat sebagai `product.deleted` dengan salinan nama dan stok terakhir, tanpa mencatat penghapusan sebagai penjualan.
-- **Hapus permanen akun staf.** Owner tetap dapat menghapus staf. Sesi dan token milik staf dihapus (`sessions.user_id` memakai ON DELETE CASCADE), sedangkan token pengguna lain yang dibuat staf itu tetap mengikuti masa berlaku dengan `created_by` menjadi NULL. `actor_id` dan `verified_by` menjadi NULL melalui ON DELETE SET NULL; salinan aktor audit tetap terbaca. Tulis audit `staff.deleted` dalam transaksi penghapusan. Tidak ada perluasan hak untuk menghapus pembeli atau owner.
+- **Salinan data untuk riwayat.** Nama produk dan harga disalin ke `order_items`. Nama, alamat lengkap, patokan, wilayah, telepon, ongkir, dan referensi file QRIS disalin ke `orders`. Data aktor disalin ke `audit_logs`. Jadi kalau data sumber diubah atau dihapus, catatan lama tetap utuh.
+- **Hapus permanen produk.** Staf bisa menghapus produk meski masih ada di pesanan aktif. Item di keranjang ikut terhapus, sementara detail pesanan tetap ada dengan `product_id` menjadi NULL. Pesanan aktif tetap diproses berdasarkan salinan item dan tidak ikut batal. Jika pesanan itu ditolak atau kedaluwarsa, stok hanya dikembalikan untuk produk yang masih ada (produk yang sudah dihapus dilewati). Produk baru dengan nama sama tetap dihitung entitas berbeda. Proses checkout, hapus produk, dan pengembalian stok memakai transaksi dengan lock baris yang konsisten agar tidak terjadi perubahan setengah jalan saat berjalan bersamaan. Foto produk baru dihapus setelah penghapusan DB berhasil, dan aksi dicatat sebagai `product.deleted` beserta salinan nama serta stok terakhir (tanpa dicatat sebagai penjualan).
+- **Hapus permanen akun staf.** Owner tetap bisa menghapus akun staf. Sesi dan token milik staf ikut terhapus (`sessions.user_id` pakai ON DELETE CASCADE), sedangkan token pengguna lain yang pernah dibuat staf tersebut tetap berlaku sampai habis waktunya dengan `created_by` menjadi NULL. Kolom `actor_id` dan `verified_by` juga berubah jadi NULL lewat ON DELETE SET NULL, sementara salinan nama aktor di audit tetap terbaca. Audit `staff.deleted` dicatat dalam transaksi penghapusan. Hak hapus ini khusus akun staf, tidak berlaku untuk pembeli atau owner.
 - **Harga dan total integer.** Rupiah disimpan sebagai integer, `total` BIGINT, tanpa desimal.
 - **Stok.** Pengurangan dengan update bersyarat `where stock >= ?`, constraint CHECK menjadi lapis kedua agar stok tidak pernah negatif.
 - **Kolom password tidak pernah dikirim ke tampilan atau log.**

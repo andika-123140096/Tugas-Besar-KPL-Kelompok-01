@@ -1,10 +1,10 @@
 # Security requirements Warung Komok
 
-Tahap SDL: Requirements. Sumber: [README desain](../design/README.md), [arsitektur](../design/architecture.md), [ERD](../design/erd.md), dan [DFD](../design/dfd.md). Persyaratan di bawah adalah baseline rancangan. Kriteria di kolom terakhir adalah hasil yang harus dibuktikan, bukan klaim lulus.
+Tahap SDL: Requirements. Sumber acuan: [README desain](../design/README.md), [arsitektur](../design/architecture.md), [ERD](../design/erd.md), dan [DFD](../design/dfd.md). Daftar ini adalah baseline persyaratan dari rancangan; kolom verifikasi berisi kriteria yang harus dibuktikan saat pengujian, bukan klaim sudah lulus.
 
 ## Konvensi dan pemetaan kontrol
 
-`SR` adalah ID persyaratan dalam folder ini. `KM` mempertahankan label kelompok kontrol yang sudah dipakai arsitektur; tidak diasumsikan sebagai daftar persyaratan lain yang sudah lengkap. Label KM-01 tidak didefinisikan oleh desain dan tidak ditambahkan. Hubungan use case dan abuse case tersedia di [README keamanan](README.md#matriks-keterlacakan).
+`SR` adalah ID persyaratan keamanan di folder ini, sedangkan `KM` mempertahankan label kelompok kontrol dari dokumen arsitektur (label KM-01 memang tidak dipakai di desain). Hubungan ke use case dan abuse case ada di [README keamanan](README.md#matriks-keterlacakan).
 
 | Kelompok arsitektur | SR turunan |
 | --- | --- |
@@ -17,7 +17,7 @@ Tahap SDL: Requirements. Sumber: [README desain](../design/README.md), [arsitekt
 | KM-08 — Audit dan identitas sumber | SR-02, SR-18, SR-21, SR-27 |
 | KM-09 — Dependensi | SR-20 |
 
-Satu SR dapat memakai beberapa kelompok kontrol. Pengelompokan tambahan di tabel ini menunjukkan keterkaitan, bukan penggantian ID pada arsitektur.
+Satu SR bisa terkait ke lebih dari satu kelompok kontrol. Tabel di atas hanya memetakan keterkaitannya tanpa mengubah ID di arsitektur.
 
 ## Persyaratan terukur
 
@@ -53,6 +53,6 @@ Satu SR dapat memakai beberapa kelompok kontrol. Pengelompokan tambahan di tabel
 
 ## Pelaksanaan verifikasi
 
-Gunakan skenario berlabel `Verifikasi AC-xx` pada [abuse case](abuse-cases.md), dengan akun pengunjung, dua pembeli, dua staf, dan owner serta data uji tanpa data pribadi nyata. Setiap bukti kelak mencatat revisi, konfigurasi lingkungan, input, hasil aktual, hasil yang diharapkan, dan SR/AC terkait. Pemeriksaan concurrency memakai waktu terkontrol dan request bersamaan; audit dilakukan terhadap state akhir database dan file, bukan hanya pesan halaman.
+Gunakan skenario `Verifikasi AC-xx` di [abuse case](abuse-cases.md) dengan menyiapkan akun pengunjung, dua pembeli, dua staf, dan satu owner memakai data dummy (bukan data pribadi asli). Setiap bukti pengujian mencatat revisi commit, konfigurasi lingkungan, input, hasil aktual vs harapan, serta SR/AC terkait. Uji concurrency memakai waktu terkontrol dan request paralel; pengecekan dilakukan langsung ke state akhir database dan file, bukan cuma melihat pesan di halaman web.
 
-Nilai yang masih terbuka pada [gap spesifikasi](README.md#gap-spesifikasi-dan-tindak-lanjut) tidak boleh diberi angka sendiri saat implementasi. Penutupan gap harus memperbarui desain, persyaratan, dan skenario terkait.
+Angka atau aturan yang masih terbuka di [gap spesifikasi](README.md#gap-spesifikasi-dan-tindak-lanjut) tidak boleh dikarang sendiri saat implementasi—kalau sudah diputuskan, perbarui dulu desain, SR, dan skenario ujinya.

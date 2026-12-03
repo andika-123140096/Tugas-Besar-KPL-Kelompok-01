@@ -1,8 +1,8 @@
 # Test Cases Keamanan Warung Komok
 
-Skenario di bawah adalah kriteria uji; status aktual dicatat terpisah di [test log](test-log.md). Jalankan pada lingkungan lokal terisolasi dengan akun/data sintetis. Hasil pengujian harus memeriksa state database/file selain respons halaman. Kolom keterlacakan mempertahankan ID pada dokumen keamanan.
+Daftar di bawah berisi skenario dan kriteria uji, sedangkan hasil eksekusi aktual dicatat di [test log](test-log.md). Pengujian dijalankan di lingkungan lokal terisolasi memakai akun dan data dummy. Selain melihat respons halaman, cek juga state database dan file di storage. Kolom keterlacakan tetap memakai ID dari dokumen keamanan.
 
-Jumlah: **27 test case**; satu untuk setiap SR. Perspektif: positif, negatif, dunia nyata, dan batas. Rujukan rinci kriteria SR/AC ada pada [security requirements](../security/security-requirements.md) dan [abuse cases](../security/abuse-cases.md).
+Total ada **27 test case** (minimal satu untuk tiap SR) yang dibagi ke perspektif positif, negatif, dunia nyata, dan kondisi batas. Rincian kriteria tiap SR/AC bisa dilihat di [security requirements](../security/security-requirements.md) dan [abuse cases](../security/abuse-cases.md).
 
 | ID / perspektif | Modul dan skenario uji | Role yang diuji | Data uji konkret | Langkah ringkas | Hasil yang diharapkan | Keterlacakan |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -36,11 +36,11 @@ Jumlah: **27 test case**; satu untuk setiap SR. Perspektif: positif, negatif, du
 
 ## Kasus fuzzing minimum
 
-- **Input 1 — alamat/keranjang (TC-06):** karakter khusus, whitespace, nilai sangat panjang di sekitar batas 255/256, tipe data tidak sesuai, kuantitas negatif/nol/desimal. Catat respons, pesan validasi, dan state database.
-- **Input 2 — upload gambar (TC-12):** file rusak, signature/ekstensi tidak cocok, ukuran di sekitar batas, bukti pembayaran/foto produk di atas 2048 piksel per sisi, serta QRIS di sekitar batas dimensi. Gunakan file sintetis yang aman didekode; jangan melakukan resource exhaustion. Catat respons dan keberadaan file/state parsial.
+- **Input 1 — alamat/keranjang (TC-06):** karakter khusus, whitespace, string panjang di sekitar batas 255/256, tipe data salah, serta kuantitas negatif/nol/desimal. Catat respons, pesan validasi, dan state database.
+- **Input 2 — upload gambar (TC-12):** file rusak, signature/ekstensi tidak cocok, ukuran di sekitar batas, bukti bayar/foto produk di atas 2048 piksel per sisi, serta QRIS di sekitar batas dimensi. Pakai file dummy yang aman didekode (jangan lakukan resource exhaustion), lalu catat respons dan cek apakah ada file/state parsial yang tertinggal.
 
-Fuzzing ini pemeriksaan terarah pada aplikasi lokal, bukan uji beban. Hasil aktual harus diisi pada [test log](test-log.md).
+Fuzzing ini ditujukan untuk pemeriksaan terarah di lingkungan lokal, bukan uji beban. Hasil aktualnya dicatat di [test log](test-log.md).
 
 ## DAST OWASP ZAP
 
-Jalankan baseline/spider terlebih dahulu, lalu active scan pada aplikasi lokal dan origin staging `https://warung-komok-staging.hengker.tech` yang disetujui. Active scan staging hanya pada jendela uji yang disetujui, dengan akun dan data sintetis, prosedur pemulihan siap, scope dibatasi pada origin tersebut, serta aksi bisnis yang mengubah state dan upload dikecualikan. Catat konfigurasi scan dan hentikan bila ada perubahan state tak terduga, lockout, lonjakan error/latensi, atau dampak layanan. Simpan laporan tersanitasi di `docs/evidence/`; jangan menyimpan kredensial, cookie, token, atau data pribadi. Untuk setiap alert catat ID alert, endpoint, bukti tersanitasi, reproduksi manual, dampak, hasil (`valid`, `false positive`, atau `perlu triase`), severity menurut [bug bar](../security/bug-bar.md), dan uji ulang bila diperbaiki. Belum ada hasil active scan staging yang dinyatakan di dokumen ini.
+Jalankan baseline/spider terlebih dulu, lalu active scan di aplikasi lokal dan origin staging `https://warung-komok-staging.hengker.tech` yang disetujui. Active scan di staging hanya boleh berjalan pada jendela waktu yang disetujui memakai akun/data dummy, backup pemulihan siap, cakupan dibatasi ke origin tersebut, dan mengecualikan aksi yang mengubah state penting atau upload. Catat konfigurasi scan dan langsung hentikan kalau muncul perubahan data tak terduga, lockout, lonjakan error/latensi, atau gangguan layanan. Simpan laporan yang sudah disanitasi di `docs/evidence/` (tanpa password, cookie, token, atau data pribadi). Untuk tiap alert, catat ID alert, endpoint, bukti tersanitasi, cara reproduksi manual, dampak, hasil (`valid`, `false positive`, atau `perlu triase`), severity sesuai [bug bar](../security/bug-bar.md), dan hasil uji ulang jika diperbaiki. Catatan run dan status triase alert ZAP dicatat di [test log](test-log.md).

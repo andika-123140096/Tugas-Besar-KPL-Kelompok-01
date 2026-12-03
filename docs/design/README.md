@@ -1,6 +1,6 @@
 # Desain Warung Komok
 
-Folder ini berisi artefak tahap Design (SDL, Minggu 2): arsitektur, ERD, dan DFD dengan trust boundary. Dokumen ini adalah turunan dari "Desain Warung Komok" (keputusan diskusi 11 November 2026).
+Folder ini berisi dokumen desain untuk tahap Design (SDL, Minggu 2): arsitektur sistem, ERD, dan DFD beserta trust boundary-nya, berdasarkan hasil diskusi desain 11 November 2026.
 
 ## Isi folder
 
@@ -10,42 +10,41 @@ Folder ini berisi artefak tahap Design (SDL, Minggu 2): arsitektur, ERD, dan DFD
 | [erd.md](erd.md) | ERD, tipe kolom, constraint, indeks | Design |
 | [dfd.md](dfd.md) | DFD level 0 dan 1, trust boundary, daftar elemen untuk STRIDE | Design |
 
-Artefak keamanan tahap Requirements dan Design tersedia di [README keamanan](../security/README.md): daftar use case, security requirements, abuse case, matriks risiko, bug bar, [tabel STRIDE](../security/stride.md), dan [attack surface](../security/attack-surface.md). Setiap abuse case terhubung ke use case dan kontrol yang diturunkan dari desain ini. Status kontrol masih rancangan/belum diverifikasi, bukan bukti implementasi aman.
+Dokumen keamanan tahap Requirements dan Design ada di [README keamanan](../security/README.md): use case, security requirements, abuse case, matriks risiko, bug bar, [tabel STRIDE](../security/stride.md), dan [attack surface](../security/attack-surface.md). Setiap abuse case terhubung ke use case dan kontrol yang diturunkan dari desain ini. Perlu dicatat, status kontrol di sini masih berupa rancangan, belum berarti implementasinya sudah teruji aman.
 
 ## Sumber diagram
 
-Semua diagram ditulis dengan Mermaid di dalam berkas `.md`, jadi sumbernya ikut tersimpan di repositori dan tampil otomatis di GitHub dan GitLab. Panduan proyek meminta gambar (PNG atau SVG) beserta sumbernya. Untuk laporan, ekspor tiap diagram ke PNG atau SVG (misalnya lewat mermaid.live atau `mermaid-cli`), simpan di folder ini dengan nama yang sama, dan tetap simpan sumber `.md`-nya.
+Semua diagram sudah dipecah per bagian dan disimpan sebagai gambar statis di folder [`diagram/`](diagram/) agar mudah dibaca langsung di repo maupun dimasukkan ke laporan.
 
 ## Catatan dan asumsi
 
-- **Role.** Panduan proyek menyebut dua role (Admin dan User Biasa). Aplikasi ini memakai tiga role: pembeli (setara User Biasa), staf, dan owner (keduanya level Admin dengan pembagian tugas). Hal ini perlu dikonfirmasi ke dosen pada Minggu 1 atau 2.
-- **Tipe kolom.** Tipe, panjang, dan constraint di `erd.md` adalah usulan. Sesuaikan spesifikasi kolom saat migrasi ditulis.
-- **Isi dokumen mengikuti desain terbaru.** Bila kode berubah dari desain ini, perbarui bagian dokumen yang terdampak.
+- **Role.** Di panduan proyek tertulis dua role (Admin dan User Biasa). Di aplikasi ini kita bagi jadi tiga role: `pembeli` (setara User Biasa), `staf`, dan `owner` (keduanya level Admin dengan pembagian tugas berbeda). Pembagian ini perlu dikonfirmasi ke dosen di Minggu 1 atau 2.
+- **Tipe kolom.** Tipe data, panjang, dan constraint di `erd.md` masih usulan desain dan bisa disesuaikan lagi saat menulis migrasi.
+- **Sinkronisasi dokumen.** Kalau nanti ada perubahan di kode yang berbeda dari rancangan ini, bagian dokumen yang terdampak ikut diperbarui.
 
 ## Ruang lingkup yang disepakati
 
-- Produk dan akun staf tetap dapat dihapus permanen. Riwayat pesanan dan audit memakai salinan data; detail aturan penghapusan ada di `erd.md`.
-- Pembeli, staf, dan owner dapat melihat serta mengakhiri sesi miliknya sendiri. Staf dan owner tidak mengelola sesi pengguna lain lewat halaman ini.
-- Statistik owner berupa dua chart sederhana: jumlah pesanan dibuat dan omzet produk dari pesanan selesai, dengan pilihan 7 atau 30 hari.
-- Pengiriman dibatasi ke empat desa/kelurahan pada tabel wilayah layanan di bawah. Daftar tetap disimpan di konfigurasi aplikasi, dengan satu ongkir tetap Rp0–Rp1.000.000 untuk seluruh wilayah layanan.
-- Semua role memiliki pengaturan akun untuk profil, password, dan sesi sendiri. Pembeli memiliki tambahan alamat pengiriman; owner memiliki tambahan pengaturan warung untuk ongkir dan QRIS.
-- Owner mengatur ongkir tetap dan gambar QRIS di `/owner/pengaturan`. Cakupan pengaturan ini mengikuti pembahasan ongkir dan QRIS; konfigurasi keamanan tetap dikelola di aplikasi.
-- Ongkir dan referensi gambar QRIS disalin saat checkout. Perubahan pengaturan berlaku untuk pesanan baru.
+- Produk dan akun staf tetap bisa dihapus permanen. Data riwayat pesanan dan audit aman karena memakai salinan data (detail aturannya ada di `erd.md`).
+- Pembeli, staf, dan owner bisa melihat serta mengakhiri sesi login miliknya sendiri, tapi staf maupun owner tidak bisa mengelola sesi pengguna lain dari halaman ini.
+- Statistik owner menampilkan dua chart sederhana: jumlah pesanan dibuat dan omzet produk dari pesanan selesai, dengan pilihan rentang 7 atau 30 hari.
+- Pengiriman dibatasi ke empat desa/kelurahan pada tabel wilayah layanan di bawah. Daftarnya disimpan tetap di konfigurasi aplikasi dengan satu tarif ongkir tetap Rp0–Rp1.000.000 untuk semua wilayah tersebut.
+- Semua role punya halaman pengaturan akun untuk profil, password, dan sesi sendiri. Pembeli mendapat tambahan menu alamat pengiriman, sedangkan owner mendapat menu pengaturan warung untuk ongkir dan QRIS di `/owner/pengaturan`. Pengaturan keamanan tetap dikelola di level aplikasi, bukan dari halaman ini.
+- Tarif ongkir dan referensi gambar QRIS disalin saat checkout, jadi perubahan pengaturan hanya berlaku untuk pesanan baru.
 
 ## Autentikasi dan pemulihan akun
 
-- Password pada registrasi, perubahan, reset, setup staf, dan seed owner memiliki panjang **10–128 karakter**. Input di luar batas ditolak, bukan dipotong. Hash tetap memakai Argon2id.
-- Perubahan password melalui pengaturan akun mewajibkan password saat ini. Setelah perubahan berhasil, **semua sesi akun tersebut berakhir**, termasuk sesi perangkat yang dipakai mengganti password; pengguna harus login kembali. Link reset/setup yang belum dipakai juga dibatalkan dalam transaksi perubahan password. Request lama tidak boleh menghidupkan kembali sesi yang sudah diakhiri.
-- Hanya **link reset/setup terbaru untuk akun target yang sama** yang boleh berlaku. Penerbitan link baru membatalkan token lama yang belum dipakai dalam transaksi yang sama; link baru tetap berlaku 1 jam dan sekali pakai.
-- Staf/owner menyerahkan link secara manual melalui **WhatsApp pribadi ke nomor pemilik akun yang telah dikonfirmasi**. Petugas wajib memastikan identitas penerima dan keterkaitan nomor dengan akun target sebelum membuat/menyerahkan link. Nilai nomor pada profil saja bukan bukti identitas; bila penerima tidak dapat dikonfirmasi, link tidak diserahkan. Tidak ada integrasi atau pengiriman WhatsApp otomatis.
-- Owner pertama dibuat melalui **seeder khusus setup**, menggunakan nama, username, telepon, dan password dari environment (`.env.owner` privat, diabaikan Git) tanpa kredensial bawaan dalam kode. Seeder memvalidasi input, menetapkan role owner di server, dan menyimpan hash Argon2id. Kredensial tidak boleh dicetak atau dicatat dalam log.
-- Seeder hanya membuat owner ketika belum ada owner. Eksekusi ulang mempertahankan akun yang sudah ada; benturan username tidak mengubah role/password akun lain. Pemeriksaan dan pembuatan harus diserialisasi agar seed bersamaan tidak membuat beberapa owner awal. Alur ini memerlukan akses runtime, tanpa endpoint HTTP, dan tidak menjadi mekanisme reset owner. Lihat UC-23 dan AC-31 pada dokumen keamanan.
+- Panjang password pada registrasi, ganti password, reset, setup staf, dan seed owner dibatasi **10–128 karakter**. Input di luar batas ini langsung ditolak (tidak dipotong), dan hash-nya memakai Argon2id.
+- Ganti password lewat pengaturan akun wajib memasukkan password saat ini. Setelah berhasil, **semua sesi akun tersebut langsung berakhir**—termasuk sesi di perangkat yang sedang dipakai—sehingga pengguna harus login ulang. Link reset/setup yang belum terpakai juga ikut dibatalkan dalam transaksi yang sama, dan request lama tidak boleh menghidupkan kembali sesi yang sudah dicabut.
+- Hanya **link reset/setup terbaru** untuk akun target yang sama yang berlaku. Kalau link baru dibuat, token lama yang belum dipakai otomatis batal dalam satu transaksi. Masa berlaku link tetap 1 jam dan hanya sekali pakai.
+- Staf atau owner menyerahkan link secara manual lewat **WhatsApp pribadi ke nomor pemilik akun yang sudah dikonfirmasi**. Petugas harus memastikan dulu identitas penerima dan kecocokan nomornya sebelum membuat atau mengirim link—nomor yang tertulis di profil saja tidak cukup jadi bukti. Kalau tidak bisa dikonfirmasi, link jangan diberikan. Tidak ada fitur kirim WhatsApp otomatis di aplikasi.
+- Akun owner pertama dibuat lewat **seeder khusus setup** dengan mengambil nama, username, telepon, dan password dari file environment (`.env.owner` privat yang di-ignore Git), tanpa kredensial bawaan di dalam kode. Seeder memvalidasi input, menetapkan role `owner` di server, dan menyimpan hash Argon2id. Kredensial tidak boleh dicetak ke layar atau masuk ke log.
+- Seeder hanya membuat owner kalau belum ada owner di database. Jika dijalankan ulang, akun yang sudah ada tidak berubah, dan kalau username bentrok, role/password akun lain tidak ikut berubah. Pengecekan dan pembuatan akun harus diserialisasi supaya eksekusi bersamaan tidak membuat dua owner awal. Jalur ini hanya lewat akses runtime (tanpa endpoint HTTP) dan bukan fitur reset password owner. Detailnya bisa dilihat di UC-23 dan AC-31 pada dokumen keamanan.
 
-Ketentuan ini menjadi acuan sistem. Parameter biaya Argon2id serta detail teknis yang belum diputuskan tetap mengikuti [gap spesifikasi keamanan](../security/README.md#gap-spesifikasi-dan-tindak-lanjut).
+Ketentuan di atas menjadi acuan sistem. Parameter biaya Argon2id dan detail teknis lain yang belum diputuskan masih tercatat di [gap spesifikasi keamanan](../security/README.md#gap-spesifikasi-dan-tindak-lanjut).
 
 ## Wilayah layanan dan alamat pengiriman
 
-Patokan asal pengiriman adalah [MBK Markas Besar Komok](https://maps.app.goo.gl/4gwdwY9q5KhaTZvo7), pada koordinat `-5.376525, 105.288189`. Cakupan awal ditetapkan berdasarkan pilihan desa/kelurahan berikut, bukan radius atau perhitungan jarak otomatis.
+Titik asal pengiriman adalah [MBK Markas Besar Komok](https://maps.app.goo.gl/4gwdwY9q5KhaTZvo7) di koordinat `-5.376525, 105.288189`. Cakupan awal ditentukan dari daftar desa/kelurahan di bawah ini, bukan berdasarkan radius atau hitung jarak otomatis.
 
 | Desa/Kelurahan | Kecamatan | Kabupaten/Kota | Provinsi | Negara |
 | --- | --- | --- | --- | --- |
@@ -54,18 +53,18 @@ Patokan asal pengiriman adalah [MBK Markas Besar Komok](https://maps.app.goo.gl/
 | Pematang Wangi | Tanjung Senang | Bandar Lampung | Lampung | Indonesia |
 | Way Kandis | Tanjung Senang | Bandar Lampung | Lampung | Indonesia |
 
-Tabel ini menjadi acuan pemetaan wilayah di arsitektur, ERD, dan DFD. Jatimulyo, Fajar Baru, Kelurahan Tanjung Senang, serta Labuhan Dalam belum termasuk cakupan awal. Nama kecamatan Tanjung Senang tidak berarti seluruh kelurahannya dilayani.
+Tabel ini dipakai sebagai acuan pemetaan wilayah di arsitektur, ERD, dan DFD. Wilayah sekitar seperti Jatimulyo, Fajar Baru, Kelurahan Tanjung Senang, dan Labuhan Dalam belum masuk cakupan awal—jadi meskipun kecamatannya Tanjung Senang, tidak semua kelurahan di sana dilayani.
 
 | Field alamat pembeli | Cara pengisian | Aturan |
 | --- | --- | --- |
-| Desa/Kelurahan | Satu pilihan dari empat wilayah layanan | Wajib, divalidasi kembali di server |
-| Kecamatan, kabupaten/kota, provinsi, negara | Ditampilkan otomatis dari pemetaan desa/kelurahan | Nilai disusun server, tidak mempercayai nilai kiriman browser |
-| Alamat lengkap | Satu kolom teks bebas untuk jalan, gang, nomor rumah, RT/RW, dusun atau perumahan | Wajib, setelah trim tidak kosong, maksimal 255 karakter |
+| Desa/Kelurahan | Pilih satu dari empat wilayah layanan | Wajib, dicek ulang di server |
+| Kecamatan, kabupaten/kota, provinsi, negara | Ditampilkan otomatis dari pemetaan desa/kelurahan | Disusun oleh server, tidak memakai kiriman dari browser |
+| Alamat lengkap | Satu kolom teks bebas untuk jalan, gang, nomor rumah, RT/RW, atau perumahan | Wajib, tidak boleh kosong setelah trim, maksimal 255 karakter |
 | Patokan | Teks bebas terpisah, misalnya warna pagar atau bangunan terdekat | Opsional, maksimal 255 karakter |
 
-Contoh alamat lengkap: `Jl. Pulau Damar, Gg. Melati No. 12, RT 003/RW 002`. Form menampilkan keterangan: **"Pastikan alamat berada di desa/kelurahan yang dipilih."** Jalan, gang, nomor rumah, dan RT/RW tidak dipecah menjadi field wajib terpisah. Tidak memerlukan API pencarian jalan atau integrasi peta untuk checkout. Validasi pilihan wilayah tidak membuktikan lokasi fisik alamat teks bebas; pembeli bertanggung jawab mengisi alamat sesuai pilihannya dan staf dapat memeriksa detail alamat saat memproses pesanan.
+Contoh pengisian alamat lengkap: `Jl. Pulau Damar, Gg. Melati No. 12, RT 003/RW 002`. Di form ada keterangan: **"Pastikan alamat berada di desa/kelurahan yang dipilih."** Jalan, gang, nomor rumah, dan RT/RW sengaja tidak dipecah ke banyak field, dan kita tidak memakai API peta atau pencarian jalan saat checkout. Karena pilihan wilayah tidak otomatis memverifikasi isi teks alamat secara fisik, pembeli bertanggung jawab mengisi alamat dengan benar dan staf bisa memeriksanya lagi saat memproses pesanan.
 
-Saat checkout, server memvalidasi ulang alamat profil, menyusun wilayah dari daftar layanan, lalu menyalin alamat lengkap, patokan, dan wilayah ke pesanan. Perubahan profil berikutnya tidak mengubah tujuan pengiriman pesanan lama.
+Saat checkout, server mengecek ulang alamat di profil, mengisi wilayah dari daftar layanan, lalu menyalin alamat lengkap, patokan, dan wilayahnya ke data pesanan. Kalau nanti profil diubah, alamat pada pesanan lama tidak ikut berubah.
 
 ## Pengaturan per role
 
@@ -76,13 +75,13 @@ Saat checkout, server memvalidasi ulang alamat profil, menyusun wilayah dari daf
 | Alamat pengiriman | Ya | Tidak | Tidak |
 | Warung: ongkir tetap dan gambar QRIS | Tidak | Tidak | Ya |
 
-Pengaturan akun bersama berada di `/akun/*`, dengan alamat pembeli di `/akun/alamat`. Pengaturan warung tetap di `/owner/pengaturan`. Pembagian tampilan juga ditegakkan di server: hanya pembeli yang mengelola alamat pengiriman, dan hanya owner yang mengubah pengaturan warung.
+Pengaturan akun bersama ada di `/akun/*`, khusus alamat pembeli di `/akun/alamat`, dan pengaturan warung di `/owner/pengaturan`. Pembatasan ini juga dijaga di server: hanya pembeli yang bisa mengakses halaman alamat, dan hanya owner yang bisa mengubah pengaturan warung.
 
 ## Arah antarmuka
 
-- Pembeli menggunakan navbar atas. Di desktop, staf dan owner menggunakan sidebar tetap setinggi viewport. Pada lebar di bawah 1024 px, tombol menu di kanan atas membuka drawer dari kanan, dengan dukungan keyboard dan pengembalian fokus. Menu menandai bagian aktif dan menampilkan fitur yang rutenya tersedia. Avatar akun memakai Boring Avatars varian Marble, dibentuk dari nama lengkap di dalam aplikasi. Aksi Batal tersedia pada konfirmasi.
-- Geist memperjelas hierarki judul. Merah Komok (#B4162B) menjadi identitas etalase dan aksen ruang kerja, dengan permukaan putih dan abu-abu muda. Beranda menonjolkan wilayah pengantaran. Ruang kerja memakai tabel pada layar lebar dan kartu pada layar yang lebih sempit, form dengan lebar baca terbatas, serta tab pengaturan akun yang dapat digulir. Warna status disertai teks.
-- Setiap fitur utama memiliki halaman sendiri; katalog dan keranjang terpisah. Pengaturan profil, password, sesi, dan alamat juga berupa halaman terpisah. Pengaturan warung tetap mencakup ongkir dan QRIS di `/owner/pengaturan` sesuai ruang lingkup yang sudah ditetapkan.
-- Halaman autentikasi memakai panel identitas merah di samping form rata kiri pada layar lebar. Pada layar kecil, panel ditumpuk di atas form.
-- Frontend mengikuti skill `frontend-design` dan memakai Tailwind CSS. Alurnya: susun token visual dan wireframe, tinjau terhadap brief Warung Komok, implementasikan, lalu evaluasi tampilan. Fokus keyboard, pesan validasi yang jelas, kontras, serta penghormatan terhadap preferensi pengurangan gerak menjadi bagian pemeriksaan UI.
-- Navigasi mengikuti hak akses server; kesamaan tampilan tidak memperluas kewenangan role. Status visual memakai teks/ikon selain warna.
+- Pembeli memakai navbar atas, sedangkan staf dan owner memakai sidebar tetap setinggi layar pada desktop. Di layar di bawah 1024 px, tombol menu di kanan atas membuka drawer dari kanan dengan dukungan navigasi keyboard dan pengembalian fokus. Menu menandai halaman aktif dan hanya menampilkan fitur yang memang bisa diakses. Avatar akun memakai Boring Avatars varian Marble dari nama lengkap pengguna, dan dialog konfirmasi selalu menyediakan tombol Batal.
+- Tampilan memakai font Geist dengan warna identitas Merah Komok (`#B4162B`) di atas latar putih dan abu-abu muda. Beranda menonjolkan informasi wilayah pengantaran. Halaman kerja memakai tabel di layar lebar dan kartu di layar kecil, form dibuat dengan lebar yang nyaman dibaca, serta tab pengaturan akun bisa digulir. Setiap status memakai label teks atau ikon, bukan mengandalkan warna saja.
+- Tiap fitur utama dipisah ke halaman masing-masing (katalog dan keranjang terpisah; profil, password, sesi, dan alamat juga terpisah; pengaturan warung tetap di `/owner/pengaturan`).
+- Halaman login dan registrasi memakai panel identitas merah di samping form rata kiri pada layar lebar, dan ditumpuk di atas form pada layar kecil.
+- Pengerjaan frontend mengikuti skill `frontend-design` dan memakai Tailwind CSS: mulai dari token visual dan wireframe, cek kesesuaiannya dengan kebutuhan Warung Komok, implementasi, lalu evaluasi ulang. Fokus keyboard, pesan error yang jelas, kontras warna, dan dukungan `prefers-reduced-motion` ikut dicek saat review UI.
+- Menu navigasi mengikuti hak akses di server, jadi kemiripan tampilan antar-role tidak memberi akses tambahan.

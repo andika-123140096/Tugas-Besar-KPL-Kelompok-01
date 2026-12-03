@@ -1,14 +1,14 @@
 # Verifikasi Keamanan Warung Komok
 
-Dokumen di folder ini menerjemahkan baseline desain dan keamanan menjadi rencana serta catatan pengujian. Status di sini membedakan **rencana**, **eksekusi yang memiliki bukti**, dan **verifikasi per persyaratan**; hasil CI tidak otomatis membuktikan semua SR.
+Folder ini berisi rencana, skenario, dan catatan hasil pengujian keamanan Warung Komok. Statusnya dibedakan jelas antara **rencana uji**, **hasil eksekusi yang punya bukti**, dan **verifikasi per persyaratan**—jadi hasil CI yang hijau saja belum otomatis membuktikan semua SR terpenuhi.
 
 | Dokumen | Kegunaan |
 | --- | --- |
-| [test-plan.md](test-plan.md) | Tujuan, cakupan, lingkungan, akun uji, metode, kriteria, jadwal, dan pembagian peran. |
-| [test-cases.md](test-cases.md) | 27 test case terencana; tiap kasus mencantumkan role yang diuji, data uji konkret, dan keterlacakan UC, AC, SR, RISK, TH, serta AS. |
-| [test-log.md](test-log.md) | Catatan eksekusi, bukti yang tersedia, status tiap test case, dan format pencatatan temuan. |
-| [metrics.md](metrics.md) | Jumlah test case per jenis/modul dan ringkasan status pengujian. |
+| [test-plan.md](test-plan.md) | Tujuan, cakupan, lingkungan uji, akun dummy, metode, kriteria lulus, jadwal, dan pembagian peran. |
+| [test-cases.md](test-cases.md) | 27 test case terencana lengkap dengan role, data uji, dan keterlacakan ke UC, AC, SR, RISK, TH, serta AS. |
+| [test-log.md](test-log.md) | Catatan eksekusi, daftar bukti yang ada, status tiap test case, dan format pencatatan temuan. |
+| [metrics.md](metrics.md) | Rekap jumlah test case per jenis/modul dan status pengujian terbaru. |
 
-Sumber keterlacakan adalah [matriks keamanan](../security/README.md#matriks-keterlacakan), [security requirements](../security/security-requirements.md), [abuse cases](../security/abuse-cases.md), dan dokumen desain. Fixture role serta data sintetis bersama dijelaskan di [test plan](test-plan.md); ID UC, AC, SR, RISK, TH, serta AS dipertahankan dari sumbernya.
+Acuan keterlacakannya diambil dari [matriks keamanan](../security/README.md#matriks-keterlacakan), [security requirements](../security/security-requirements.md), [abuse cases](../security/abuse-cases.md), dan dokumen desain. Fixture role dan data uji bersama dijelaskan di [test plan](test-plan.md), sedangkan ID `UC`, `AC`, `SR`, `RISK`, `TH`, dan `AS` tetap mengikuti dokumen sumbernya.
 
-Bukti keluaran CI/DAST dan screenshot disimpan di [`docs/evidence/`](../evidence/). Jangan menaruh rahasia, token aktif, kredensial, atau data pribadi nyata di log maupun bukti. Gap spesifikasi tetap ditandai; test tidak boleh mengarang kebijakan yang belum diputuskan.
+Semua bukti keluaran CI, hasil DAST, dan screenshot disimpan di [`docs/evidence/`](../evidence/). Jangan memasukkan secret, token aktif, password, atau data pribadi asli ke dalam log maupun bukti. Jika ada bagian yang masih berstatus gap di spesifikasi, tandai apa adanya dan jangan mengarang aturan sendiri saat menguji.

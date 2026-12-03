@@ -1,10 +1,10 @@
 # Attack surface Warung Komok
 
-Tahap SDL: Design. Inventaris berdasarkan [arsitektur](../design/architecture.md) dan [DFD](../design/dfd.md), bukan hasil pemindaian route atau port implementasi. `*` menunjukkan kelompok rute terencana, bukan wildcard otorisasi. Hanya metode/path yang sudah dinyatakan desain ditulis spesifik; rincian route lain mengikuti implementasi yang nanti ditinjau. **Tabel ini adalah inventaris rancangan, bukan laporan verifikasi.**
+Tahap SDL: Design. Daftar ini disusun dari [arsitektur](../design/architecture.md) dan [DFD](../design/dfd.md), bukan hasil pemindaian route atau port otomatis. Tanda `*` menandai kelompok rute yang direncanakan, bukan wildcard otorisasi. Hanya metode/path yang sudah ditentukan di desain yang ditulis spesifik; sisanya mengikuti implementasi. **Tabel ini masih berupa inventaris rancangan, bukan laporan hasil uji.**
 
 ## Titik masuk dan keluar
 
-Antarmuka HTTP publik berarti dapat dijangkau melalui Internet, tetapi sebagian operasi tetap mewajibkan autentikasi/role. “Internal” berarti bukan endpoint pengguna yang dirancang; keterjangkauan nyata harus dibuktikan pada konfigurasi demo/rilis. Tabel mencakup input sekaligus keluaran yang membawa data/file/token kembali ke browser.
+Antarmuka HTTP publik berarti bisa diakses dari internet, meski banyak operasinya tetap butuh login atau role tertentu. “Internal” berarti bukan endpoint untuk pengguna; apakah benar-benar tertutup dari luar tetap harus dicek di lingkungan demo/rilis. Tabel ini mencatat pintu masuk input maupun keluaran data/file/token ke browser.
 
 | ID | Antarmuka | Akses dan data masuk/keluar | Proses, penyimpanan, aset | Batas |
 | --- | --- | --- | --- | --- |
@@ -60,8 +60,8 @@ Antarmuka HTTP publik berarti dapat dijangkau melalui Internet, tetapi sebagian 
 
 ## Pemeriksaan pada implementasi berikutnya
 
-Cocokkan inventaris ini dengan daftar route, middleware/Policy, konfigurasi Nginx/Compose, konektor MySQL, volume, dan proses scheduler pada revisi yang diuji. Route/path/file baru atau perubahan metode/role harus memperbarui permukaan dan abuse case terkait. Pastikan route statis seperti `/akun/sesi/lainnya` tidak tertangkap sebagai handle dinamis; ini pemeriksaan routing, bukan penambahan endpoint.
+Saat implementasi diuji, cocokkan daftar ini dengan daftar route Laravel, middleware/Policy, konfigurasi Nginx/Compose, koneksi MySQL, volume, dan proses scheduler. Kalau ada route/file baru atau perubahan metode/role, update juga permukaan serangan dan abuse case terkait. Pastikan rute statis seperti `/akun/sesi/lainnya` tidak ketangkap sebagai parameter dinamis `{handle}`.
 
-Uji setiap permukaan dengan role yang diizinkan dan ditolak, bukan hanya tombol yang terlihat. Untuk file, verifikasi metadata/path/ID dari client tidak dapat menunjuk file arbitrer. Uji state akhir saat commit DB gagal: transaksi tidak mencakup sistem file sehingga cleanup perlu dibuktikan. Akses QRIS harus dibedakan antara konteks pesanan dan pengaturan owner.
+Uji setiap permukaan memakai role yang boleh maupun yang ditolak, jangan hanya mengandalkan tombol yang terlihat di UI. Untuk file, pastikan metadata, path, atau ID dari client tidak bisa dipakai mengakses file sembarangan. Uji juga kondisi saat commit DB gagal agar file baru tidak tertinggal, serta pisahkan akses QRIS untuk pesanan dan untuk pengaturan owner.
 
-Konfigurasi pengembangan HTTP tidak menjadi bukti HTTPS demo/rilis. Scheduler tidak diberi route HTTP atau container keempat; tetap proses kedua pada container app sesuai arsitektur. Tidak ditambahkan API bank, peta, geolokasi, ekspor statistik, atau pengaturan keamanan melalui halaman owner.
+Pengujian lokal lewat HTTP biasa tidak menggantikan verifikasi HTTPS di demo/rilis. Scheduler tetap berjalan sebagai proses kedua di container app tanpa route HTTP atau container baru, dan tidak ada penambahan API bank, peta, geolokasi, ekspor statistik, maupun pengaturan keamanan di halaman owner.

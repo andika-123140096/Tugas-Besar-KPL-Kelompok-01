@@ -2,35 +2,35 @@
 
 ## Tujuan
 
-Memverifikasi bahwa kontrol yang dirancang untuk Warung Komok diterapkan pada aplikasi, mengidentifikasi cacat sebelum demo, dan menyediakan bukti yang dapat ditelusuri ke UC, AC, SR, risiko, ancaman, serta attack surface. Dokumen ini adalah rencana; keberadaan kriteria bukan klaim bahwa kontrol sudah lulus.
+Memastikan semua kontrol keamanan yang dirancang di Warung Komok benar-benar berjalan di aplikasi, mencari bug sebelum demo, dan menyiapkan bukti uji yang nyambung ke UC, AC, SR, risiko, ancaman STRIDE, serta attack surface. Dokumen ini adalah rencana pengujian, bukan pernyataan bahwa semua kontrol sudah lulus.
 
 ## Cakupan
 
-- Pengujian fungsional keamanan untuk seluruh [SR-01–SR-27](../security/security-requirements.md#persyaratan-terukur), termasuk autentikasi, otorisasi, validasi, sesi, file, checkout, pembayaran manual, audit, scheduler, konfigurasi, dependensi, limiter, dan seed owner.
-- Minimal 27 test case pada [test-cases.md](test-cases.md), dibagi ke perspektif positif, negatif, skenario dunia nyata, dan kondisi batas.
-- Pengujian manual berbantuan browser/HTTP client, pemeriksaan state database dan file uji, fuzzing sederhana pada minimal dua input, serta DAST OWASP ZAP pada aplikasi lokal dan staging yang disetujui.
-- ZAP: baseline/spider dan active scan pada lingkungan lokal serta origin staging yang ditetapkan. Active scan staging wajib mengikuti batas cakupan, jendela uji, dan kontrol pemulihan pada bagian Lingkungan. Alert wajib ditinjau manual dan dicatat sebagai valid, false positive, atau perlu triase.
-- Pemeriksaan keluaran CI yang relevan: PHPUnit, Composer audit, dan Semgrep. Hasil alat bukan pengganti uji alur bisnis/otorisasi.
+- Pengujian fungsional keamanan untuk seluruh [SR-01–SR-27](../security/security-requirements.md#persyaratan-terukur): autentikasi, otorisasi, validasi input, sesi, upload/penyajian file, checkout, verifikasi bayar manual, audit log, scheduler, konfigurasi, dependensi, rate limiter, dan seed owner.
+- Minimal 27 test case di [test-cases.md](test-cases.md) yang mencakup skenario positif, negatif, dunia nyata, dan kondisi batas.
+- Pengujian manual lewat browser atau HTTP client, pengecekan langsung isi database dan file di storage, fuzzing sederhana minimal pada dua input, serta DAST OWASP ZAP di lingkungan lokal dan staging yang diizinkan.
+- Untuk ZAP: jalankan baseline/spider dan active scan di lokal maupun origin staging yang ditentukan. Active scan di staging harus mengikuti batasan cakupan, jadwal uji, dan prosedur pemulihan di bagian Lingkungan. Setiap alert ZAP wajib dicek manual dan ditandai apakah `valid`, `false positive`, atau `perlu triase`.
+- Pengecekan hasil CI: PHPUnit, `composer audit`, dan Semgrep. Meski begitu, hasil tool otomatis tidak menggantikan uji manual alur bisnis dan otorisasi.
 
 ## Di luar cakupan
 
-- Pengujian terhadap sistem, domain, atau infrastruktur pihak lain tanpa izin; pengujian produksi; beban/DoS skala besar.
-- Transaksi pembayaran atau pengiriman uang sungguhan. Bukti pembayaran seluruhnya data sintetis.
-- Menganggap upload gambar, hasil ZAP, WAF, atau HTTPS sebagai bukti bahwa transaksi pembayaran benar-benar terjadi.
-- Memutuskan sendiri detail yang masih menjadi gap spesifikasi, termasuk batas limiter upload/checkout, rincian upload non-QRIS, aturan race pada tenggat pembayaran, parameter biaya Argon2id, prosedur konfirmasi identitas untuk penyerahan link, dan residual transport staging.
+- Menguji domain, sistem, atau infrastruktur pihak lain tanpa izin; menguji langsung di production; atau uji beban/DoS skala besar.
+- Transaksi pembayaran atau transfer uang sungguhan (semua bukti bayar memakai gambar dummy).
+- Menganggap file gambar yang valid, hasil ZAP bersih, WAF, atau HTTPS sebagai bukti transaksi pembayaran sah.
+- Menentukan sendiri angka/aturan yang masih berstatus gap di spesifikasi (seperti batas limiter upload/checkout, detail upload non-QRIS, aturan race tenggat bayar, cost Argon2id, SOP konfirmasi identitas untuk link WhatsApp, dan risiko transport staging).
 
 ## Lingkungan
 
-1. Lingkungan utama: aplikasi lokal melalui Docker Compose, database dan file terisolasi, memakai konfigurasi uji serta data sintetis.
-2. Reset database dan storage privat dilakukan sebelum rangkaian uji yang mengubah state. Catat revisi aplikasi, konfigurasi (tanpa nilai rahasia), versi runtime, dan URL lokal.
-3. Target active scan staging dibatasi pada origin `https://warung-komok-staging.hengker.tech`. Jangan mengikuti redirect atau memindai host lain, production, maupun layanan pihak ketiga.
-4. Active scan staging wajib dijadwalkan pada jendela uji yang disetujui pemilik/operator dan dikoordinasikan dengan pihak yang memantau layanan. Sebelum mulai, pastikan data uji sintetis, akun uji khusus, pemulihan database/storage tersedia, serta konfigurasi cakupan, kekuatan, laju, konkurensi, dan batas durasi dicatat. Nilai konfigurasi spesifik ditetapkan sebelum setiap run; dokumen ini tidak menetapkan angka yang belum disepakati.
-5. Kecualikan aksi bisnis yang mengubah state, termasuk mutasi akun, pesanan, stok, pembayaran, perubahan password, logout, dan upload. Hentikan scan bila terjadi perubahan state tak terduga, lockout akun uji, lonjakan error/latensi, atau dampak layanan. Jangan menyimpan kredensial, cookie, token, atau data pribadi dalam plan maupun laporan; sanitasi bukti sebelum disimpan.
-6. Pemeriksaan khusus Cloudflare/Nginx/HTTPS staging pada SR-19 memerlukan lingkungan staging dan otorisasi operator. Jika tidak tersedia, hasilnya `Belum diuji` atau `Terhalang`, bukan lulus dari pengujian lokal.
+1. Lingkungan utama: aplikasi lokal via Docker Compose dengan database dan storage terisolasi, memakai konfigurasi uji dan data dummy.
+2. Sebelum menjalankan rangkaian uji yang mengubah data, reset database dan storage privat terlebih dahulu. Catat revisi commit, konfigurasi uji (tanpa secret), versi runtime, dan URL lokal yang dipakai.
+3. Target active scan staging hanya di origin `https://warung-komok-staging.hengker.tech`. Jangan mengikuti redirect keluar atau memindai host lain, production, maupun layanan pihak ketiga.
+4. Active scan di staging harus dijalankan pada jadwal yang disetujui pemilik/operator dan dikoordinasikan terlebih dulu. Sebelum mulai, pastikan data dummy, akun uji khusus, dan backup untuk restore database/storage sudah siap, lalu catat konfigurasi cakupan, kekuatan scan, rate, konkurensi, dan batas durasinya.
+5. Kecualikan rute aksi yang mengubah state penting (seperti mutasi akun, pesanan, stok, pembayaran, ganti password, logout, dan upload). Hentikan scan kalau muncul perubahan data tak terduga, akun uji terkunci, lonjakan error/latensi, atau gangguan layanan. Jangan menyimpan password, cookie, token, atau data pribadi asli di plan maupun laporan; sanitasi semua bukti sebelum disimpan.
+6. Pengecekan khusus Cloudflare/Nginx/HTTPS staging pada SR-19 butuh akses lingkungan staging dan izin operator. Kalau tidak tersedia, catat statusnya sebagai `Belum diuji` atau `Terhalang`, bukan dianggap lulus dari tes lokal.
 
 ## Akun dan data uji
 
-Buat akun khusus dengan password acak untuk pengujian; jangan menuliskan password, token aktif, atau kredensial lain dalam dokumen maupun bukti. Fixture berikut adalah identitas dan data sintetis untuk membedakan pelaku, bukan kredensial login:
+Buat akun uji khusus dengan password acak; jangan menulis password, token aktif, atau kredensial apa pun di dokumen maupun bukti. Alias di bawah hanya penanda peran dan data dummy selama pengujian:
 
 | Alias | Role / identitas fixture | Data akun sintetis |
 | --- | --- | --- |
@@ -76,35 +76,35 @@ Untuk uji password, token, cookie, dan CSRF, buat nilai acak/sekali pakai saat e
 
 ## Kriteria lulus
 
-- Hasil aktual memenuhi expected result pada masing-masing test case dan tidak ada perubahan data/file yang tidak diizinkan.
-- Setiap SR memiliki setidaknya satu test case yang dieksekusi dan bukti yang dapat ditelusuri sebelum SR dinyatakan terverifikasi. Status `Belum diuji` dan `Terhalang` bukan lulus.
-- Fuzzing tidak menimbulkan perubahan tidak sah, kebocoran rahasia/data lintas akun, atau error yang mengekspos detail sensitif. Catat respons dan state; jangan simpulkan aman hanya dari HTTP 4xx.
-- Alert ZAP ditinjau manual; temuan valid dicatat sesuai [bug bar](../security/bug-bar.md), lengkap dengan reproduksi aman, dampak, severity, status, dan uji ulang.
-- Sebelum demo/rilis: tidak ada temuan Critical/High terbuka atau belum ditriase; penundaan Medium/Low memiliki alasan, penanggung jawab bernama, target, penerimaan risiko, dan peninjauan sesuai bug bar. Semua gap yang memengaruhi hasil akhir tetap dinyatakan terbuka sampai diputuskan.
+- Hasil aktual sesuai dengan expected result di tiap test case, tanpa ada perubahan data atau file yang tidak diizinkan.
+- Setiap SR punya minimal satu test case yang sudah dijalankan dan ada buktinya sebelum dinyatakan terverifikasi. Status `Belum diuji` dan `Terhalang` tidak dihitung lulus.
+- Fuzzing tidak memicu perubahan data tak sah, kebocoran data lintas akun, atau pesan error yang membocorkan detail sensitif (cek juga state DB/file, jangan cuma lihat status HTTP 4xx).
+- Semua alert ZAP dicek manual; temuan yang valid dicatat sesuai [bug bar](../security/bug-bar.md) lengkap dengan cara reproduksi aman, dampak, severity, status, dan hasil uji ulang.
+- Syarat sebelum demo/rilis: tidak ada temuan Critical/High yang masih terbuka atau belum ditriase; penundaan Medium/Low punya alasan, penanggung jawab bernama, target waktu, persetujuan risiko, dan jadwal tinjau ulang. Gap yang memengaruhi hasil akhir tetap dicatat terbuka sampai ada keputusan.
 
 ## Jadwal pelaksanaan
 
-Urutan kerja dalam Minggu 4; tanggal aktual diisi oleh kelompok saat eksekusi.
+Urutan kerja di Minggu 4 (tanggal aktual diisi saat pengerjaan):
 
 | Tahap | Aktivitas | Keluaran |
 | --- | --- | --- |
-| 1 | Bekukan fitur; siapkan aplikasi lokal, data sintetis, akun uji, dan reset state. | Revisi/build dan konfigurasi uji tercatat. |
-| 2 | Jalankan PHPUnit/CI dan uji positif serta validasi input. | Hasil otomatis dan test log. |
-| 3 | Jalankan uji negatif, otorisasi, sesi, audit, serta dua atau lebih fuzz input. | Request/response, state, screenshot/log yang disanitasi. |
-| 4 | Jalankan ZAP baseline/spider dan active scan lokal serta staging sesuai batas lingkungan; verifikasi alert satu per satu. | Laporan ZAP tersanitasi dan triase. |
-| 5 | Uji ulang perbaikan, hitung metrik, periksa bug bar, siapkan demo. | Test log final dan ringkasan status. |
+| 1 | Bekukan fitur; siapkan aplikasi lokal, data dummy, akun uji, dan reset state. | Revisi/build dan konfigurasi uji tercatat. |
+| 2 | Jalankan PHPUnit/CI, uji positif, dan validasi input. | Hasil otomatis dan test log. |
+| 3 | Jalankan uji negatif, otorisasi, sesi, audit, serta minimal dua fuzz input. | Request/response, state, screenshot/log yang sudah disanitasi. |
+| 4 | Jalankan ZAP baseline/spider dan active scan di lokal maupun staging; cek alert satu per satu. | Laporan ZAP tersanitasi dan hasil triase. |
+| 5 | Uji ulang perbaikan, hitung metrik, cek bug bar, siapkan demo. | Test log final dan ringkasan status. |
 
 ## Pembagian penguji
 
-Nama tidak ditentukan dalam baseline ini. Kelompok menetapkan dan mengisi nama sebelum eksekusi; pelaksana sebaiknya berbeda dari peninjau temuan berisiko tinggi.
+Penanggung jawab diisi oleh kelompok sebelum pengujian dimulai; sebaiknya penguji/peninjau temuan berisiko tinggi berbeda dari yang menulis kodenya.
 
 | Tanggung jawab | Penanggung jawab |
 | --- | --- |
 | Menjalankan test case aplikasi dan merekam bukti | Belum ditetapkan kelompok |
-| Menjalankan ZAP dan melakukan verifikasi manual alert | Belum ditetapkan kelompok |
+| Menjalankan ZAP dan verifikasi manual alert | Belum ditetapkan kelompok |
 | Meninjau temuan, severity, dan bug bar | Belum ditetapkan kelompok |
-| Memperbaiki cacat serta menyiapkan uji ulang | Belum ditetapkan kelompok |
+| Memperbaiki bug dan menyiapkan uji ulang | Belum ditetapkan kelompok |
 
 ## Pelaporan
 
-Isi [test-log.md](test-log.md) untuk setiap eksekusi: tanggal/waktu, penguji, revisi, lingkungan, input sintetis, hasil harapan/aktual, status, bukti, serta temuan terkait. Simpan artefak di `docs/evidence/` dan sanitasi cookie, token, password, alamat, serta data pribadi sebelum commit.
+Catat setiap pengujian di [test-log.md](test-log.md): tanggal/waktu, penguji, revisi, lingkungan, input uji, hasil harapan vs aktual, status, bukti, dan temuan jika ada. Simpan semua artefak bukti di `docs/evidence/` dan pastikan cookie, token, password, serta data pribadi sudah disanitasi sebelum di-commit.

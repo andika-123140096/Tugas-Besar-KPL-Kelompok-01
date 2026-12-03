@@ -1,150 +1,56 @@
 # DFD Warung Komok
 
-Tahap SDL: Design (Minggu 2). DFD dipakai sebagai dasar threat modeling STRIDE (`docs/security/`). Setiap elemen di bawah (entitas, proses, penyimpanan, aliran data, trust boundary) ditelusuri satu per satu saat menyusun tabel STRIDE.
+Tahap SDL: Design (Minggu 2). DFD ini dipakai sebagai dasar threat modeling STRIDE di `docs/security/`. Semua elemen di bawah (entitas, proses, penyimpanan, aliran data, dan trust boundary) ditelusuri satu per satu saat menyusun tabel STRIDE.
 
 ## Trust boundary
 
 | ID | Batas | Alasan |
 | --- | --- | --- |
-| TB1 | Internet / browser dan server aplikasi (Nginx dan app) | Semua input dari browser tidak dipercaya, termasuk form, parameter, header, cookie, dan file upload. Jalur deployment SSH terpisah dari HTTP dan hanya untuk operator runtime; image GHCR memerlukan autentikasi serta digest rilis. |
-| TB2 | Proses aplikasi dan penyimpanan (MySQL, volume file privat) | Jalur bisnis hanya melalui aplikasi: query terparameter dan file melalui service upload. Backup operasional memakai akses runtime terprivilegi di server, disimpan privat dan tidak dilayani HTTP. |
-| TB3 | Cloudflare WAF/TLS dan Nginx origin staging | HTTPS berhenti di Cloudflare; koneksi ke port 80 origin berupa HTTP. Nginx memeriksa sumber IP Cloudflare, domain dan header rahasia sebelum menerima metadata pengunjung. Password, cookie dan token tetap dapat terpapar pada pihak yang menguasai jalur edge–origin. |
+| TB1 | Internet / browser dan server aplikasi (Nginx dan app) | Semua input dari browser dianggap tidak tepercaya (form, parameter, header, cookie, dan file upload). Jalur deploy SSH terpisah dari HTTP dan hanya untuk operator runtime; image GHCR memakai autentikasi dan digest rilis. |
+| TB2 | Proses aplikasi dan penyimpanan (MySQL, volume file privat) | Akses bisnis hanya lewat aplikasi: query terparameter dan upload lewat service. Backup operasional memakai akses runtime di server, disimpan privat dan tidak diekspos lewat HTTP. |
+| TB3 | Cloudflare WAF/TLS dan Nginx origin staging | HTTPS berhenti di Cloudflare; koneksi ke port 80 origin memakai HTTP biasa. Nginx mengecek IP Cloudflare, domain, dan header rahasia sebelum mempercayai metadata pengunjung. Password, cookie, dan token tetap rawan disadap jika ada yang menguasai jalur edge–origin. |
 
-Pada staging, semua aliran HTTP browser melewati Cloudflare WAF/TLS: HTTPS di sisi browser dan HTTP ke origin melalui TB3. DFD level 1 merinci aliran bisnis logis; konektor browser pada level itu juga melewati jalur ini. WAF tidak menggantikan autentikasi/otorisasi aplikasi atau mengenkripsi koneksi edge–origin.
+Di staging, semua traffic HTTP browser lewat Cloudflare WAF/TLS terlebih dahulu (HTTPS ke Cloudflare, lalu HTTP ke origin lewat TB3). DFD level 1 merinci aliran bisnis logisnya, yang juga melewati jalur ini. WAF tidak menggantikan autentikasi/otorisasi aplikasi dan tidak mengenkripsi koneksi edge–origin.
 
 ## DFD level 0 (konteks)
 
-```mermaid
-flowchart LR
-    V["Pengunjung"]
-    PB["Pembeli"]
-    ST["Staf"]
-    OW["Owner"]
-
-    CF["E6 Cloudflare WAF/TLS"]
-
-    subgraph TB1["TB1: server aplikasi"]
-        OP["E5 Operator setup<br/>akses runtime internal"]
-        P0("P0<br/>Aplikasi web<br/>Warung Komok")
-
-        subgraph TB2["TB2: penyimpanan"]
-            DB[("Database MySQL")]
-            FS[("File privat<br/>bukti bayar, foto produk, QRIS")]
-        end
-    end
-
-    V -- "registrasi, kredensial, lihat produk" --> CF
-    PB -- "kredensial, profil, desa/kelurahan,<br/>alamat lengkap/patokan, sesi sendiri, keranjang,<br/>checkout, bukti bayar" --> CF
-    ST -- "profil/keamanan sendiri, kelola produk, proses pesanan,<br/>sesi sendiri, reset dan blokir pembeli" --> CF
-    OW -- "profil/keamanan sendiri, kelola staf, sesi sendiri,<br/>pengaturan ongkir/QRIS, lihat statistik dan audit log" --> CF
-
-    CF -- "halaman publik, status, formulir reset" --> V
-    CF -- "halaman, status pesanan, QRIS, sesi sendiri" --> PB
-    CF -- "daftar, detail pesanan, link reset, sesi sendiri" --> ST
-    CF -- "chart sederhana, audit log,<br/>pengaturan, link setup, sesi sendiri" --> OW
-    CF <-->|"HTTP origin: request/respons,<br/>TB3, metadata dan header rahasia"| P0
-    OP -- "jalankan seed owner,<br/>kredensial environment" --> P0
-    P0 -- "hasil setup tanpa kredensial" --> OP
-
-    P0 <-->|"SQL terparameter"| DB
-    P0 <-->|"file hasil re-encode"| FS
-```
+![DFD level 0](diagram/dfd-level-0.jpg)
 
 ## DFD level 1
 
-```mermaid
-flowchart LR
-    V["Pengunjung"]
-    PB["Pembeli"]
-    ST["Staf"]
-    OW["Owner"]
+Untuk keterbacaan, DFD level 1 dipecah per proses (`P1` sampai `P8`).
 
-    subgraph TB1["TB1: server aplikasi"]
-        OP["E5 Operator setup<br/>akses runtime internal"]
-        P1("P1<br/>Autentikasi, akun,<br/>sesi sendiri")
-        P2("P2<br/>Katalog dan keranjang")
-        P3("P3<br/>Checkout")
-        P4("P4<br/>Pembayaran dan<br/>verifikasi pesanan")
-        P5("P5<br/>Administrasi akun")
-        P6("P6<br/>Produk, statistik,<br/>audit log")
-        P7("P7<br/>Scheduler")
-        P8("P8<br/>Pengaturan warung")
+### P1 — Autentikasi, akun, dan sesi sendiri
 
-        subgraph TB2["TB2: penyimpanan"]
-            D1[("D1 users, sessions,<br/>password_reset_tokens")]
-            D2[("D2 products,<br/>cart_items")]
-            D3[("D3 orders,<br/>order_items")]
-            D4[("D4 audit_logs")]
-            D5[("D5 file privat")]
-            D6[("D6 store_settings")]
-        end
-    end
+![DFD level 1: P1 — autentikasi dan akun](diagram/dfd-level-1-p1.jpg)
 
-    V -- "registrasi, kredensial" --> P1
-    PB -- "kredensial, profil, desa/kelurahan,<br/>alamat lengkap/patokan, password lama/baru,<br/>lihat/akhiri sesi sendiri" --> P1
-    ST -- "kredensial, profil, password lama/baru,<br/>lihat/akhiri sesi sendiri" --> P1
-    OW -- "kredensial, profil, password lama/baru,<br/>lihat/akhiri sesi sendiri" --> P1
-    P1 <--> D1
-    P1 -- "login.failed, password.changed, password.reset,<br/>session.revoked, session.others_revoked" --> D4
-    P1 -- "hasil akun, daftar sesi sendiri" --> PB
-    P1 -- "hasil akun, daftar sesi sendiri" --> ST
-    P1 -- "hasil akun, daftar sesi sendiri" --> OW
-    P1 -- "empat pilihan desa/kelurahan,<br/>wilayah otomatis, hasil simpan alamat" --> PB
+### P2 — Katalog dan keranjang
 
-    V -- "lihat produk" --> P2
-    PB -- "cari produk, item keranjang" --> P2
-    P2 <--> D2
+![DFD level 1: P2 — katalog dan keranjang](diagram/dfd-level-1-p2.jpg)
 
-    PB -- "data checkout" --> P3
-    D1 -- "profil dan alamat/patokan pembeli" --> P3
-    P3 <--> D2
-    D6 -- "ongkir dan referensi QRIS saat checkout" --> P3
-    P3 -- "pesanan, item, salinan alamat/patokan,<br/>wilayah hasil pemetaan server" --> D3
-    P3 -- "ringkasan pesanan atau hasil validasi alamat" --> PB
-    P3 -- "order.created" --> D4
+### P3 — Checkout
 
-    PB -- "gambar bukti bayar" --> P4
-    ST -- "konfirmasi, tolak + alasan,<br/>kirim, selesai" --> P4
-    P4 <--> D3
-    P4 -- "kembalikan stok produk yang masih ada saat ditolak" --> D2
-    P4 -- "bukti bayar" --> D5
-    D5 -- "bukti bayar, QRIS sesuai referensi pesanan" --> P4
-    P4 -- "detail/status pesanan, QRIS, bukti bayar" --> PB
-    P4 -- "detail/status pesanan, bukti bayar" --> ST
-    P4 -- "payment_proof.uploaded,<br/>order.status_changed" --> D4
+![DFD level 1: P3 — checkout](diagram/dfd-level-1-p3.jpg)
 
-    ST -- "reset, blokir, buka blokir pembeli" --> P5
-    OW -- "buat, reset, hapus staf" --> P5
-    OP -- "jalankan seed owner,<br/>kredensial environment" --> P5
-    P5 -- "hasil setup tanpa kredensial" --> OP
-    P5 <--> D1
-    P5 -- "audit aksi akun" --> D4
-    P5 -- "kunci id=1 untuk serialisasi seed owner" --> D6
-    P5 -- "link reset atau setup (sekali)" --> ST
-    P5 -- "link setup (sekali)" --> OW
+### P4 — Pembayaran dan verifikasi pesanan
 
-    ST -- "tambah, ubah, hapus produk, stok" --> P6
-    OW -- "minta statistik, audit log" --> P6
-    P6 <--> D2
-    P6 -- "foto produk" --> D5
-    D3 -- "agregat jumlah pesanan dan omzet produk" --> P6
-    P6 -- "putus referensi produk saat hapus permanen" --> D3
-    P6 -- "stock_changed, product.deleted" --> D4
-    D4 -- "audit log" --> P6
-    P6 -- "chart 7/30 hari, audit log" --> OW
+![DFD level 1: P4 — pembayaran dan pesanan](diagram/dfd-level-1-p4.jpg)
 
-    P7 -- "batalkan kedaluwarsa,<br/>kembalikan stok" --> D3
-    P7 -- "kembalikan stok produk yang masih ada" --> D2
-    P7 -- "hapus token kedaluwarsa,<br/>sesi tidak aktif 30 hari" --> D1
-    P7 -- "order.expired" --> D4
+### P5 — Administrasi akun
 
-    OW -- "lihat/ubah ongkir, unggah QRIS" --> P8
-    P8 <--> D6
-    P8 -- "gambar QRIS baru" --> D5
-    D5 -- "gambar QRIS pengaturan" --> P8
-    P8 -- "settings.updated" --> D4
-    P8 -- "pengaturan dan pratinjau QRIS" --> OW
-```
+![DFD level 1: P5 — administrasi akun](diagram/dfd-level-1-p5.jpg)
+
+### P6 — Produk, statistik, dan audit log
+
+![DFD level 1: P6 — produk, statistik, dan audit log](diagram/dfd-level-1-p6.jpg)
+
+### P7 — Scheduler
+
+![DFD level 1: P7 — scheduler](diagram/dfd-level-1-p7.jpg)
+
+### P8 — Pengaturan warung
+
+![DFD level 1: P8 — pengaturan warung](diagram/dfd-level-1-p8.jpg)
 
 ## Daftar elemen
 
@@ -199,12 +105,12 @@ flowchart LR
 
 ## Aturan lintas proses
 
-- **Password dan pemulihan.** P1 memvalidasi password 10–128 karakter. Perubahan melalui pengaturan mewajibkan password saat ini dan mengakhiri semua sesi akun termasuk perangkat saat ini, membatalkan token reset/setup yang belum dipakai secara atomik, dan tidak dapat dipulihkan request lama. P1/P5 menyerialisasi penerbitan ulang dan konsumsi token per akun agar link lama tidak dipakai sesudah digantikan; pembatalan dan penerbitan baru atomik. Kanal WhatsApp bersifat manual di luar aplikasi, tanpa API/integrasi atau data store baru; kerahasiaan dan kebenaran penerima tetap perlu prosedur operasional.
-- **Owner awal.** P5 menerima jalur seed internal dari E5, membuat owner pertama dengan kredensial environment dan hash Argon2id, mengunci baris D6 `id=1` untuk serialisasi, serta mencatat `owner.seeded` ke D4 dalam transaksi yang sama. E5 berada di dalam boundary server karena memerlukan akses runtime; tidak menambah trust boundary atau role aplikasi. Seed ulang tidak mengubah owner/akun lain dan seed bersamaan tidak membuat owner awal ganda. Jalur ini tidak menyediakan reset owner.
-- **Hapus permanen.** P6 menghapus produk, item keranjang terkait ikut terhapus dan referensi `order_items.product_id` menjadi NULL. P4 dan P7 hanya mengembalikan stok produk yang masih ada; pesanan lama tetap memakai salinan item. P5 menghapus akun staf beserta sesi dan token miliknya, sementara referensi staf pada pesanan dan audit menjadi NULL. Kewenangan tetap staf untuk produk dan owner untuk akun staf.
-- **Blokir pelanggan.** P5 menyimpan alasan wajib 1–255 karakter pada D1 dan salinannya pada D4 dalam transaksi perubahan. Blokir/buka blokir menaikkan versi sesi serta mencabut sesi dan token yang belum dipakai. Buka blokir langsung mengaktifkan password yang ada; sesi/link lama tidak pulih dan pesanan tidak dibatalkan.
-- **Sesi sendiri.** P1 melayani ketiga role untuk sesi masing-masing. Pengakhiran sesi sendiri tidak memberi staf/owner hak mengelola sesi akun lain. Baris sesi kedaluwarsa yang tersisa sampai pembersihan P7 tidak muncul sebagai sesi aktif.
-- **Empat wilayah layanan.** P1 dan P3 memakai pemetaan tetap sesuai [tabel wilayah layanan](README.md#wilayah-layanan-dan-alamat-pengiriman): Way Huwi → Jati Agung/Lampung Selatan; Perumnas Way Kandis, Pematang Wangi, dan Way Kandis → Tanjung Senang/Bandar Lampung. Provinsi Lampung dan negara Indonesia tetap. Server menolak pilihan di luar daftar dan menyusun kecamatan/kabupaten dari pemetaan, tanpa mempercayai nilai wilayah administratif kiriman browser. Daftar berada di konfigurasi aplikasi, bukan penyimpanan database atau proses pengelolaan wilayah tambahan.
-- **Alamat dan patokan.** P1 menyimpan alamat lengkap teks bebas wajib (setelah trim tidak kosong, maksimal 255 karakter), patokan opsional (maksimal 255 karakter), dan wilayah pembeli ke D1. P3 membaca profil dari D1, memvalidasi ulang kelengkapan dan wilayah, lalu menyalin alamat, patokan, serta wilayah hasil pemetaan ke D3. Perubahan profil berikutnya tidak mengubah salinan pesanan. Form mengingatkan pembeli agar alamat sesuai desa/kelurahan yang dipilih; tidak ada verifikasi lokasi fisik otomatis dari teks alamat.
-- **Pengaturan semua role.** P1 menangani profil, password, dan sesi sendiri untuk pembeli, staf, dan owner. Pengelolaan alamat pengiriman di P1 hanya untuk pembeli; P8 menangani ongkir dan QRIS khusus owner. Pembatasan berlaku pada tampilan dan otorisasi server.
-- **Pengaturan dan statistik.** P8 hanya mengubah ongkir tetap dan gambar QRIS. P3 menyalin nilai pengaturan ke pesanan. P4 menyajikan QRIS yang dirujuk pesanan tersebut, sehingga penggantian oleh owner tidak mengubah instruksi pembayaran pesanan lama. P6 menghitung chart jumlah pesanan dibuat dari `created_at` dan omzet produk pesanan selesai dari `completed_at`, mengikuti definisi di `architecture.md`.
+- **Password dan pemulihan.** P1 memvalidasi panjang password 10–128 karakter. Ganti password lewat pengaturan wajib memakai password saat ini, lalu langsung mengakhiri semua sesi akun (termasuk perangkat yang sedang dipakai) dan membatalkan token reset/setup yang belum terpakai dalam transaksi yang sama—request lama tidak boleh menghidupkan sesi lagi. P1/P5 menyerialisasi penerbitan ulang dan pemakaian token per akun agar link lama otomatis batal saat link baru dibuat. Pengiriman lewat WhatsApp dilakukan manual di luar aplikasi (tanpa API/integrasi), jadi verifikasi penerima tetap mengandalkan prosedur petugas.
+- **Owner awal.** P5 menerima perintah seed internal dari E5, membuat owner pertama memakai kredensial environment dan hash Argon2id, mengunci baris D6 `id=1` untuk serialisasi, dan mencatat `owner.seeded` ke D4 dalam satu transaksi. E5 berada di dalam boundary server lewat akses runtime, jadi tidak menambah trust boundary atau role baru. Seed ulang tidak mengubah owner/akun lain, seed bersamaan tidak membuat owner ganda, dan jalur ini tidak dipakai untuk reset owner.
+- **Hapus permanen.** Saat P6 menghapus produk, item keranjang terkait ikut hilang dan `order_items.product_id` menjadi NULL. P4 dan P7 hanya mengembalikan stok untuk produk yang masih ada, sedangkan riwayat pesanan lama tetap aman karena memakai salinan item. Saat P5 menghapus akun staf, sesi dan token milik staf tersebut ikut terhapus, sementara referensi staf di pesanan dan audit berubah jadi NULL. Hak hapus produk tetap di staf, dan hapus akun staf di owner.
+- **Blokir pelanggan.** P5 menyimpan alasan blokir (1–255 karakter) di D1 dan salinannya di D4 dalam satu transaksi. Aksi blokir/buka blokir menaikkan `session_version` serta membatalkan sesi dan token yang belum dipakai. Saat blokir dibuka, password lama langsung aktif kembali tanpa menghidupkan sesi atau link lama, dan pesanan yang ada tidak dibatalkan.
+- **Sesi sendiri.** P1 melayani ketiga role untuk melihat dan mengakhiri sesi miliknya sendiri, tanpa memberi akses ke sesi pengguna lain. Baris sesi kedaluwarsa yang belum sempat dibersihkan P7 tidak ditampilkan sebagai sesi aktif.
+- **Empat wilayah layanan.** P1 dan P3 memakai pemetaan tetap dari [tabel wilayah layanan](README.md#wilayah-layanan-dan-alamat-pengiriman): Way Huwi → Jati Agung/Lampung Selatan; Perumnas Way Kandis, Pematang Wangi, dan Way Kandis → Tanjung Senang/Bandar Lampung, dengan provinsi Lampung dan negara Indonesia. Server menolak pilihan di luar daftar dan mengisi kecamatan/kabupaten dari konfigurasi aplikasi, bukan dari input browser dan tanpa tabel wilayah tambahan.
+- **Alamat dan patokan.** P1 menyimpan alamat lengkap wajib (maks 255 karakter setelah trim), patokan opsional (maks 255 karakter), dan wilayah pembeli ke D1. P3 mengecek ulang profil dari D1 saat checkout lalu menyalinnya ke D3, sehingga perubahan profil di kemudian hari tidak mengubah pesanan lama. Form mengingatkan pembeli agar alamat sesuai dengan desa/kelurahan yang dipilih (tanpa verifikasi lokasi fisik otomatis).
+- **Pengaturan semua role.** P1 menangani profil, password, dan sesi sendiri untuk pembeli, staf, dan owner, sementara alamat pengiriman di P1 khusus untuk pembeli dan P8 khusus untuk owner (ongkir dan QRIS). Pembatasan ini dijaga di tampilan maupun otorisasi server.
+- **Pengaturan dan statistik.** P8 hanya mengatur ongkir tetap dan gambar QRIS. P3 menyalin nilainya ke pesanan saat checkout, dan P4 menampilkan QRIS berdasarkan salinan pesanan tersebut sehingga perubahan QRIS oleh owner tidak memengaruhi pesanan lama. P6 menghitung chart jumlah pesanan dari `created_at` dan omzet produk pesanan selesai dari `completed_at`, sesuai definisi di `architecture.md`.

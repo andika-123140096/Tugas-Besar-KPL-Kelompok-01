@@ -2,16 +2,16 @@
 
 ## Status saat dokumen disusun
 
-- **Eksekusi per test case TC-01–TC-27:** 27 berstatus `Lulus`, 0 `Terhalang`, 0 `Gagal`, dan 0 `Belum diuji` pada bukti yang tercatat. TC-19 lulus pada retest ketika Cloudflare Development Mode aktif; hasil header perlu diuji ulang setelah mode sementara itu dimatikan. TC-20 dan TC-21 lulus berdasarkan konfirmasi penguji Andika Dinata; ID run/artefak tidak disertakan.
-- **Suite PHPUnit penuh terakhir:** lulus melalui Docker Compose pada base revision `dc42f4b992320c6f4952d36e55d931de23082df5` beserta perubahan working tree yang disebut di bukti: 409 tests, 3.087 assertions, tanpa gagal/skip, exit code 0. Lingkungan dan keluaran ada di [`docs/evidence/unit-tests-2026-11-30.log`](../evidence/unit-tests-2026-11-30.log).
-- **Bukti CI sebelumnya:** [`docs/evidence/test-case.log`](../evidence/test-case.log) merekam PHPUnit melalui Docker pada commit `a34ca70f58032a2e19e1d688ad858ebc99f10799`, workflow run `46247158936`, attempt `1`: 386 tests, 2.809 assertions, 11 skipped. Itu merupakan hasil revisi/run lama, terpisah dari eksekusi terbaru.
-- **Fuzz vector otomatis:** PHPUnit menguji variasi bentuk/nilai kuantitas keranjang dan file upload MIME/isi tidak cocok atau rusak. Vector ditolak dengan respons validasi dan tanpa perubahan state/file parsial yang diuji; rinciannya dicatat di bawah. Ini bukan fuzzing manual/properti acak dan bukan ZAP.
-- **Uji terfokus setelah cutoff tenggat diperbaiki:** `OrderVerificationTest.php` dan `OrderExpiryTest.php`, 8 tests/129 assertions, lulus pada `32c44aa` + working tree; bukti ada di [`docs/evidence/order-deadline-2026-11-30.log`](../evidence/order-deadline-2026-11-30.log).
-- **ZAP staging terautentikasi:** passive scan 2026-12-03 menemukan 148 URL dengan 0 FAIL, 14 WARN, dan 48 PASS; active scan menghasilkan 16 grup alert dengan ringkasan 0 FAIL, 14 WARN, dan 48 PASS. Alert dari kedua run belum ditriase manual, sehingga hasil ini bukan pernyataan lulus keamanan.
+- **Eksekusi TC-01–TC-27:** Seluruh 27 test case berstatus `Lulus` (0 `Terhalang`, 0 `Gagal`, 0 `Belum diuji`) berdasarkan bukti yang tercatat. Catatan khusus: TC-19 lulus pada retest saat Cloudflare Development Mode sedang aktif (header tetap perlu dites ulang setelah mode sementara itu dimatikan), sedangkan TC-20 dan TC-21 dicatat lulus berdasarkan konfirmasi penguji Andika Dinata tanpa lampiran ID run/artefak.
+- **Suite PHPUnit penuh terakhir:** Lulus di Docker Compose pada base revision `dc42f4b992320c6f4952d36e55d931de23082df5` (+ perubahan working tree yang tercatat di log): 409 tests, 3.087 assertions, 0 gagal, 0 skip, exit code 0. Detailnya ada di [`docs/evidence/unit-tests-2026-11-30.log`](../evidence/unit-tests-2026-11-30.log).
+- **Bukti CI sebelumnya:** [`docs/evidence/test-case.log`](../evidence/test-case.log) mencatat hasil PHPUnit di Docker pada commit `a34ca70f58032a2e19e1d688ad858ebc99f10799` (workflow run `46247158936`, attempt `1`): 386 tests, 2.809 assertions, 11 skipped. Ini log dari run lama, terpisah dari eksekusi terbaru.
+- **Fuzz vector otomatis:** PHPUnit menguji variasi input kuantitas keranjang serta upload file dengan MIME/isi tidak cocok atau rusak. Semua vector ditolak oleh validasi tanpa mengubah state atau menyisakan file parsial. Pengujian ini berupa deterministic test vectors di PHPUnit, bukan fuzzing acak manual ataupun ZAP.
+- **Uji terfokus setelah perbaikan cutoff tenggat:** `OrderVerificationTest.php` dan `OrderExpiryTest.php` (8 tests, 129 assertions) lulus pada `32c44aa` + working tree; buktinya di [`docs/evidence/order-deadline-2026-11-30.log`](../evidence/order-deadline-2026-11-30.log).
+- **ZAP staging terautentikasi:** Passive scan tanggal 2026-12-03 mencatat 148 URL (0 FAIL, 14 WARN, 48 PASS), dan active scan menghasilkan 16 grup alert (0 FAIL, 14 WARN, 48 PASS). Karena alert dari kedua scan belum ditriase manual, hasil ini belum bisa dianggap sebagai pernyataan lulus keamanan.
 
 ## Log per test case
 
-Isi setiap baris setelah test dilakukan. Gunakan `Lulus`, `Gagal`, `Terhalang`, atau `Belum diuji`. `Terhalang` memerlukan alasan dan tindak lanjut; bukan hasil lulus.
+Isi tiap baris setelah pengujian dijalankan dengan status `Lulus`, `Gagal`, `Terhalang`, atau `Belum diuji`. Status `Terhalang` wajib disertai alasan dan tindak lanjut, bukan dihitung lulus.
 
 | ID | Status | Tanggal / penguji | Revisi & lingkungan | Bukti | Temuan / catatan |
 | --- | --- | --- | --- | --- | --- |
@@ -76,4 +76,4 @@ ID temuan dan uji ulang (jika ada):
 
 ## Pencatatan temuan
 
-Setiap hasil `Gagal` atau alert valid ZAP dibuat sebagai temuan tersendiri dengan ID, tanggal, revisi, lingkungan, keterlacakan UC/AC/SR/RISK/TH/AS, bukti tersanitasi, langkah reproduksi, dampak, severity, penanggung jawab, status perbaikan, dan bukti uji ulang. Gunakan kriteria serta format pada [bug bar](../security/bug-bar.md). Jangan menandai Critical/High selesai tanpa uji ulang; penundaan Medium/Low harus memenuhi seluruh persyaratan penerimaan risiko.
+Setiap status `Gagal` atau alert ZAP yang terbukti valid dicatat sebagai temuan tersendiri lengkap dengan ID, tanggal, revisi, lingkungan, keterlacakan UC/AC/SR/RISK/TH/AS, bukti tersanitasi, langkah reproduksi, dampak, severity, penanggung jawab, status perbaikan, dan bukti uji ulang. Penilaiannya mengacu pada [bug bar](../security/bug-bar.md): temuan Critical/High tidak boleh ditutup tanpa uji ulang, dan penundaan Medium/Low harus punya catatan persetujuan risiko yang lengkap.
