@@ -1,70 +1,66 @@
 Unable to find image 'composer:2' locally
 2: Pulling from library/composer
-881fc932939e: Pulling fs layer
-fa8181c2cd96: Pulling fs layer
-e81c43fcee13: Pulling fs layer
-0d6926b21271: Pulling fs layer
-ce76d85d80ca: Pulling fs layer
-21b824381d74: Pulling fs layer
-70aeb896379a: Pulling fs layer
-eb34cdb4b6ac: Pulling fs layer
-53d65f6f231d: Pulling fs layer
-eb51f96e996c: Pulling fs layer
-0d6926b21271: Waiting
-ce76d85d80ca: Waiting
-21b824381d74: Waiting
-70aeb896379a: Waiting
-bbdece32b8c1: Pulling fs layer
-0e73c2a5d3a2: Pulling fs layer
-818926440cc3: Pulling fs layer
-7670ac95c054: Pulling fs layer
-eb34cdb4b6ac: Waiting
-53d65f6f231d: Waiting
-eb51f96e996c: Waiting
-bbdece32b8c1: Waiting
-0e73c2a5d3a2: Waiting
-818926440cc3: Waiting
-7670ac95c054: Waiting
-e81c43fcee13: Download complete
-881fc932939e: Verifying Checksum
-881fc932939e: Download complete
-fa8181c2cd96: Verifying Checksum
-fa8181c2cd96: Download complete
-0d6926b21271: Verifying Checksum
-0d6926b21271: Download complete
-21b824381d74: Verifying Checksum
-21b824381d74: Download complete
-881fc932939e: Pull complete
-ce76d85d80ca: Verifying Checksum
-ce76d85d80ca: Download complete
-70aeb896379a: Verifying Checksum
-70aeb896379a: Download complete
-eb34cdb4b6ac: Verifying Checksum
-eb34cdb4b6ac: Download complete
-53d65f6f231d: Verifying Checksum
-53d65f6f231d: Download complete
-bbdece32b8c1: Verifying Checksum
-bbdece32b8c1: Download complete
-0e73c2a5d3a2: Verifying Checksum
-0e73c2a5d3a2: Download complete
-eb51f96e996c: Verifying Checksum
-eb51f96e996c: Download complete
-818926440cc3: Verifying Checksum
-818926440cc3: Download complete
-7670ac95c054: Verifying Checksum
-7670ac95c054: Download complete
-fa8181c2cd96: Pull complete
-e81c43fcee13: Pull complete
-0d6926b21271: Pull complete
-ce76d85d80ca: Pull complete
-21b824381d74: Pull complete
-70aeb896379a: Pull complete
-eb34cdb4b6ac: Pull complete
-53d65f6f231d: Pull complete
-eb51f96e996c: Pull complete
-bbdece32b8c1: Pull complete
-0e73c2a5d3a2: Pull complete
-818926440cc3: Pull complete
-7670ac95c054: Pull complete
-Digest: sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365
+916b0eb93fde: Pulling fs layer
+67b5f11f599d: Pulling fs layer
+2dce0980ab73: Pulling fs layer
+8b8ed5394f69: Pulling fs layer
+c08622f2f157: Pulling fs layer
+cafbb0c23aa6: Pulling fs layer
+e3655feb6ff9: Pulling fs layer
+31f20a86d41d: Pulling fs layer
+7477a7580900: Pulling fs layer
+3dfbaaf09726: Pulling fs layer
+e4263ef379a6: Pulling fs layer
+15a6814c6efa: Pulling fs layer
+38e2b1869b7d: Pulling fs layer
+aa636968f382: Pulling fs layer
+c08622f2f157: Waiting
+cafbb0c23aa6: Waiting
+e4263ef379a6: Waiting
+15a6814c6efa: Waiting
+e3655feb6ff9: Waiting
+38e2b1869b7d: Waiting
+aa636968f382: Waiting
+31f20a86d41d: Waiting
+3dfbaaf09726: Waiting
+7477a7580900: Waiting
+8b8ed5394f69: Waiting
+2dce0980ab73: Download complete
+916b0eb93fde: Verifying Checksum
+916b0eb93fde: Download complete
+8b8ed5394f69: Download complete
+67b5f11f599d: Verifying Checksum
+67b5f11f599d: Download complete
+cafbb0c23aa6: Verifying Checksum
+cafbb0c23aa6: Download complete
+916b0eb93fde: Pull complete
+31f20a86d41d: Verifying Checksum
+31f20a86d41d: Download complete
+7477a7580900: Download complete
+c08622f2f157: Verifying Checksum
+c08622f2f157: Download complete
+e4263ef379a6: Download complete
+67b5f11f599d: Pull complete
+2dce0980ab73: Pull complete
+8b8ed5394f69: Pull complete
+15a6814c6efa: Verifying Checksum
+15a6814c6efa: Download complete
+e3655feb6ff9: Verifying Checksum
+e3655feb6ff9: Download complete
+c08622f2f157: Pull complete
+cafbb0c23aa6: Pull complete
+38e2b1869b7d: Verifying Checksum
+38e2b1869b7d: Download complete
+aa636968f382: Verifying Checksum
+aa636968f382: Download complete
+3dfbaaf09726: Download complete
+e3655feb6ff9: Pull complete
+31f20a86d41d: Pull complete
+7477a7580900: Pull complete
+3dfbaaf09726: Pull complete
+e4263ef379a6: Pull complete
+15a6814c6efa: Pull complete
+38e2b1869b7d: Pull complete
+aa636968f382: Pull complete
+Digest: sha256:faffbcaa22e8687143d4d26d474105f78a9ab13cd2835e3292b52d2768d75e50
 Status: Downloaded newer image for composer:2
