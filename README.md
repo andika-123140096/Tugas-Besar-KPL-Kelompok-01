@@ -2,6 +2,8 @@
 
 Warung Komok adalah sebuah aplikasi web untuk satu warung yang memungkinkan pembeli melihat produk, memasukkannya ke keranjang, checkout, membayar lewat QRIS, lalu mengunggah bukti pembayaran. Penjual memverifikasi pembayaran secara manual, mengelola produk, dan memantau transaksi. Pesanan diantar ke alamat pembeli.
 
+https://warung-komok-staging.hengker.tech/
+
 ## Persiapan
 
 1. Install WSL2 lewat **PowerShell Administrator**: `wsl --install -d Ubuntu`. Restart jika diminta, lalu buka Ubuntu dan buat akun Linux.
