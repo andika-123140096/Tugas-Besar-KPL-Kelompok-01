@@ -18,29 +18,24 @@ aa636968f382: Pulling fs layer
 c08622f2f157: Waiting
 cafbb0c23aa6: Waiting
 e3655feb6ff9: Waiting
-15a6814c6efa: Waiting
 31f20a86d41d: Waiting
-38e2b1869b7d: Waiting
-aa636968f382: Waiting
 7477a7580900: Waiting
 3dfbaaf09726: Waiting
 e4263ef379a6: Waiting
+15a6814c6efa: Waiting
+38e2b1869b7d: Waiting
+aa636968f382: Waiting
 2dce0980ab73: Verifying Checksum
 2dce0980ab73: Download complete
 67b5f11f599d: Verifying Checksum
 67b5f11f599d: Download complete
 916b0eb93fde: Verifying Checksum
 916b0eb93fde: Download complete
-916b0eb93fde: Pull complete
-8b8ed5394f69: Verifying Checksum
 8b8ed5394f69: Download complete
+916b0eb93fde: Pull complete
 cafbb0c23aa6: Download complete
+c08622f2f157: Verifying Checksum
 c08622f2f157: Download complete
-67b5f11f599d: Pull complete
-2dce0980ab73: Pull complete
-8b8ed5394f69: Pull complete
-c08622f2f157: Pull complete
-cafbb0c23aa6: Pull complete
 31f20a86d41d: Verifying Checksum
 31f20a86d41d: Download complete
 e3655feb6ff9: Verifying Checksum
@@ -49,6 +44,7 @@ e3655feb6ff9: Download complete
 7477a7580900: Download complete
 e4263ef379a6: Verifying Checksum
 e4263ef379a6: Download complete
+15a6814c6efa: Verifying Checksum
 15a6814c6efa: Download complete
 3dfbaaf09726: Verifying Checksum
 3dfbaaf09726: Download complete
@@ -56,6 +52,11 @@ e4263ef379a6: Download complete
 38e2b1869b7d: Download complete
 aa636968f382: Verifying Checksum
 aa636968f382: Download complete
+67b5f11f599d: Pull complete
+2dce0980ab73: Pull complete
+8b8ed5394f69: Pull complete
+c08622f2f157: Pull complete
+cafbb0c23aa6: Pull complete
 e3655feb6ff9: Pull complete
 31f20a86d41d: Pull complete
 7477a7580900: Pull complete
@@ -64,5 +65,5 @@ e4263ef379a6: Pull complete
 15a6814c6efa: Pull complete
 38e2b1869b7d: Pull complete
 aa636968f382: Pull complete
-Digest: sha256:faffbcaa22e8687143d4d26d474105f78a9ab13cd2835e3292b52d2768d75e50
+Digest: sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f
 Status: Downloaded newer image for composer:2
