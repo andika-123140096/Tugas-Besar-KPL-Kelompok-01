@@ -33,6 +33,7 @@ RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/fra
 
 FROM runtime AS test
 ENV COMPOSER_ALLOW_SUPERUSER=1
+COPY docker/nginx/ /verification/docker/nginx/
 COPY docker/staging/ /verification/docker/staging/
 COPY docker-compose.staging.yml /verification/docker-compose.staging.yml
 COPY .github/workflows/staging.yml /verification/.github/workflows/staging.yml
