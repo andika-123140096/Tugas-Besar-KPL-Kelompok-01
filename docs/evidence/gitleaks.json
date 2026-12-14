@@ -1,0 +1,23 @@
+[
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 25,
+  "EndLine": 25,
+  "StartColumn": 7,
+  "EndColumn": 49,
+  "Match": "APP_KEY: \"REDACTED\"",
+  "Secret": "REDACTED",
+  "File": "docker-compose.test.yml",
+  "SymlinkFile": "",
+  "Commit": "32c44aa8dbd7068701c7cf4c0009ee9b12b012a4",
+  "Link": "https://github.com/andika-123140096/Tugas-Besar-KPL-Kelompok-01/blob/32c44aa8dbd7068701c7cf4c0009ee9b12b012a4/docker-compose.test.yml#L25",
+  "Entropy": 4,
+  "Author": "Andika Dinata",
+  "Email": "andika.123140096@student.itera.ac.id",
+  "Date": "2026-11-30T06:25:40Z",
+  "Message": "Fix test CI configuration",
+  "Tags": [],
+  "Fingerprint": "32c44aa8dbd7068701c7cf4c0009ee9b12b012a4:docker-compose.test.yml:generic-api-key:25"
+ }
+]
