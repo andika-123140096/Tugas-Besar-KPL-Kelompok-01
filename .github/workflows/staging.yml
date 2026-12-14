@@ -1,10 +1,8 @@
 name: CI and staging deploy
 
 on:
-  pull_request:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -120,64 +118,11 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-  commit_evidence:
-    name: Commit CI evidence
-    needs: [semgrep, tests, dependency_audit]
-    if: always() && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    concurrency:
-      group: commit-evidence-main
-      cancel-in-progress: false
-    steps:
-      - name: Check out main branch
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          ref: main
-          fetch-depth: 0
-
-      - name: Download evidence from check jobs
-        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
-        with:
-          pattern: docs-evidence-*
-          path: ${{ runner.temp }}/ci-evidence
-          merge-multiple: true
-
-      - name: Commit evidence to docs/evidence
-        shell: bash
-        run: |
-          set -euo pipefail
-          evidence_dir="docs/evidence"
-          mkdir -p "$evidence_dir"
-          rm -f \
-            "$evidence_dir/semgrep.json" \
-            "$evidence_dir/semgrep.log" \
-            "$evidence_dir/semgrep-metadata.txt" \
-            "$evidence_dir/test-case.log" \
-            "$evidence_dir/test-metadata.txt" \
-            "$evidence_dir/composer-audit.json" \
-            "$evidence_dir/composer-audit.log" \
-            "$evidence_dir/dependency-audit-metadata.txt" \
-            "$evidence_dir/workflow-run.txt"
-          cp -a "$RUNNER_TEMP/ci-evidence/." "$evidence_dir/"
-          printf 'workflow_run_url=%s\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$evidence_dir/workflow-run.txt"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add "$evidence_dir"
-          if git diff --cached --quiet; then
-            echo 'No evidence changes to commit.'
-            exit 0
-          fi
-          git commit -m "Update CI evidence"
-          git fetch origin main
-          git rebase origin/main
-          git push origin HEAD:main
 
   deploy:
     name: Deploy staging
     needs: [semgrep, tests, dependency_audit]
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'release' && github.event.action == 'published'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     environment: staging

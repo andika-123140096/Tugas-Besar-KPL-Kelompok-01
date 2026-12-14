@@ -62,7 +62,7 @@ Untuk keterbacaan, DFD level 1 dipecah per proses (`P1` sampai `P8`).
 | E2 | Pembeli | Tidak | Hanya data dan sesi miliknya |
 | E3 | Staf | Sebagian | Akun pembeli, pesanan, produk, serta sesi sendiri |
 | E4 | Owner | Sebagian | Akun staf, chart sederhana, audit log, pengaturan warung, serta sesi sendiri |
-| E5 | Operator setup | Akses runtime terprivilegi | Menjalankan seeder owner awal di dalam boundary server; bukan role aplikasi atau pengguna endpoint HTTP. Pada staging, akses operasional melalui user host `deploy` dan workflow `main` yang dipercaya; grup Docker memberikan hak setara root. |
+| E5 | Operator setup | Akses runtime terprivilegi | Menjalankan seeder owner awal di dalam boundary server; bukan role aplikasi atau pengguna endpoint HTTP. Pada staging, akses operasional melalui user host `deploy` dan workflow GitHub Actions yang dipicu saat GitHub Release dipublikasikan; grup Docker memberikan hak setara root. |
 | E6 | Cloudflare WAF/TLS | Metadata dipercaya terbatas pada peer/domain/header origin yang diverifikasi | Mengakhiri HTTPS browser, menerapkan WAF, dan meneruskan request/respons ke origin HTTP staging; bukan role aplikasi. Memiliki akses ke isi HTTP. |
 
 ### Proses
