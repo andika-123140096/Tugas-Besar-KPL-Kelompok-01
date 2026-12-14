@@ -1,5 +1,24 @@
 {
-    "advisories": [],
+    "advisories": {
+        "laravel/pint": [
+            {
+                "advisoryId": "PKSA-dsy9-9bhh-pkx6",
+                "packageName": "laravel/pint",
+                "affectedVersions": "<1.32.2",
+                "title": "Arbitrary file write outside the project",
+                "cve": null,
+                "link": "https://github.com/laravel/pint/security/advisories/GHSA-x3fj-vxgr-g763",
+                "reportedAt": "2026-11-18T12:41:34+00:00",
+                "sources": [
+                    {
+                        "name": "GitHubRepository",
+                        "remoteId": "GHSA-x3fj-vxgr-g763"
+                    }
+                ],
+                "severity": "medium"
+            }
+        ]
+    },
     "abandoned": [],
     "filter": [],
     "cooldown": []
