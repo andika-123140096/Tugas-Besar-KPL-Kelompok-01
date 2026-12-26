@@ -9,7 +9,7 @@ class DeploymentHeaderTest extends TestCase
     public function test_staging_responses_set_nosniff_header(): void
     {
         $repositoryRoot = getenv('TEST_REPO_ROOT') ?: dirname(base_path());
-        $nginxConfigPath = $repositoryRoot.DIRECTORY_SEPARATOR.'docker/staging/nginx.conf.template';
+        $nginxConfigPath = $repositoryRoot.DIRECTORY_SEPARATOR.'docker/railway/nginx.conf.template';
         $nginxConfig = file_get_contents($nginxConfigPath);
 
         $this->assertNotFalse($nginxConfig, 'Expected staging Nginx config to exist.');
@@ -21,7 +21,7 @@ class DeploymentHeaderTest extends TestCase
         $repositoryRoot = getenv('TEST_REPO_ROOT') ?: dirname(base_path());
         $configOccurrences = [
             'docker/nginx/default.conf' => 1,
-            'docker/staging/nginx.conf.template' => 2,
+            'docker/railway/nginx.conf.template' => 2,
         ];
 
         foreach ($configOccurrences as $configPath => $expectedCount) {

@@ -34,9 +34,8 @@ RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/fra
 FROM runtime AS test
 ENV COMPOSER_ALLOW_SUPERUSER=1
 COPY docker/nginx/ /verification/docker/nginx/
-COPY docker/staging/ /verification/docker/staging/
-COPY docker-compose.staging.yml /verification/docker-compose.staging.yml
-COPY .github/workflows/staging.yml /verification/.github/workflows/staging.yml
+COPY docker/railway/ /verification/docker/railway/
+COPY railway.json /verification/railway.json
 COPY warung-komok/.npmrc /verification/warung-komok/.npmrc
 COPY warung-komok/composer.json warung-komok/composer.lock ./
 RUN composer install --no-interaction --prefer-dist --no-scripts --no-autoloader
@@ -52,10 +51,3 @@ RUN mkdir -p storage/app/private storage/framework/cache/data storage/framework/
 USER www-data
 ENTRYPOINT ["app-entrypoint"]
 CMD ["/usr/bin/supervisord", "-n", "-c", "/etc/supervisor/supervisord.conf"]
-
-FROM nginx:1.28-alpine AS proxy
-COPY --from=app /var/www/html/public /var/www/html/public
-RUN rm /etc/nginx/conf.d/default.conf
-COPY docker/staging/nginx.conf.template /etc/nginx/templates/default.conf.template
-COPY docker/staging/cloudflare.conf /etc/nginx/cloudflare.conf
-COPY docker/staging/fastcgi.conf /etc/nginx/staging-fastcgi.conf
